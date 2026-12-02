@@ -24,7 +24,7 @@ export function resultView(outcome,active,label,e){
       <div><p class="lab-result-kicker">${outcome.practice?'练习结果':partial?'相似度较低的参考':active===0?'最接近的配方':'另一候选配方'}</p>
         <h3>${e(recipe.name)}</h3>
         ${original&&original!==recipe.name?`<p class="lab-result-original">${e(original)}</p>`:''}
-        <p class="help">${e(source)}</p></div>
+        <p class="help">${e(source)}</p>${outcome.practice?`<p class="help">练习 ${e(outcome.multiplier)} 份</p>`:''}</div>
       <div class="lab-score-ring" aria-label="${result.score===null?'选料分':'总分'} ${mainScore} 分">
         <strong>${mainScore}</strong><span>${result.score===null?'选料分':'满分 100'}</span>
       </div>

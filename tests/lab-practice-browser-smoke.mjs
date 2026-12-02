@@ -68,6 +68,39 @@ try{
     assert.equal(await get('#lab-results .lab-result-kicker').innerText(),'练习结果');
   });
 
+  await verify('调整份数与长按倒入时，实时差额和实倒量相互核对',async()=>{
+    await get('#lab-practice-scale').selectOption('2');
+    assert.equal(await get('#lab-volume').innerText(),'90 mL');
+    assert.equal(await get('#lab-results').isVisible(),false);
+    const reading=get('#lab-target-reading');
+    await tap('[data-lab-category="base"]');
+    await tap('[data-lab-material="gin"]');
+    assert.match(await reading.innerText(),/目标 60 mL · 还差 30 mL/);
+    await tap('[data-lab-mode="hold"]');
+    const hold=get('#lab-hold');
+    await hold.scrollIntoViewIfNeeded();
+    const box=await hold.boundingBox();
+    const finger={x:box.x+box.width/2,y:box.y+box.height/2,id:1};
+    const cdp=await context.newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[finger]});
+    await page.waitForFunction(()=>{
+      const progress=document.querySelector('#lab-target-progress');
+      return progress.value>50&&progress.value<100;
+    });
+    assert.equal(await hold.getAttribute('aria-pressed'),'true');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(()=>document.querySelector('#lab-hold').getAttribute('aria-pressed')==='false');
+    assert.ok(parseFloat(await get('#lab-volume').innerText())>90);
+    await tap('[data-lab-mode="fixed"]');
+    await action('reset');
+    await pour('base','gin',60);await pour('liqueur','campari',60);await pour('other','sweet-vermouth',60);
+    assert.equal(await get('#lab-volume').innerText(),'180 mL');
+    assert.match(await reading.innerText(),/目标 60 mL · 用量相符/);
+    await action('score');
+    assert.equal(await get('.lab-score-ring strong').innerText(),'100');
+    assert.match(await get('#lab-results').innerText(),/练习 2 份/);
+  });
+
   await verify('可从酒谱选择同名的指定版本，320 像素下可操作练习单',async()=>{
     const version=recipes.find(recipe=>recipe.familyId==='margarita'&&recipe.source.id==='published');
     assert.ok(version);

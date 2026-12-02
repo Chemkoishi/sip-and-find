@@ -1,5 +1,5 @@
 import {allUnitsForDisplay,doseLimit} from './measure-ui.mjs';
-import {assessPractice,canPracticeRecipe,doseMeasure,displayDose,rankCocktails} from './scoring.mjs';
+import {assessPractice,canPracticeRecipe,doseMeasure,displayDose,matchesPracticeIngredient,rankCocktails} from './scoring.mjs';
 import {allowsContinuousPour,labCategories,labIngredientIndex,normalizeSearch,suggestedMeasure,visualDose} from './ingredients.mjs';
 import {CupView} from './cup-view.mjs';
 import {liquidLayers} from './liquid-layers.mjs';
@@ -8,18 +8,20 @@ import {DEFAULT_GLASS,glasses,glassById,glassHasRoom,STAGE} from './glass-shapes
 import {boundedView,moveView,viewDegrees,VIEW_LIMIT} from './glass-view.mjs';
 import {resultView} from './result-view.mjs';
 import {formatNumber} from '../core/units.mjs';
+import {inventoryType} from '../core/catalog.mjs';
 import {airIngredients} from './air-effects.mjs';
 import {commonRecipeBank} from './recipe-bank.mjs';
 import {SHOWCASE_MS} from './studio.mjs';
 
 const maxPours=64;
 const pageSize=12;
+const practiceMultipliers=[0.5,1,2,4];
 
 export function createLabState() {
   return {
     doses:[],category:'base',query:'',page:0,
     selected:'',unit:'ml',quantity:30,mode:'fixed',mixedThrough:0,lastPourMl:0,outcome:null,matchIndex:0,airSnapshot:null,
-    glassId:DEFAULT_GLASS,camera:boundedView(),targetId:''
+    glassId:DEFAULT_GLASS,camera:boundedView(),targetId:'',practiceMultiplier:1
   };
 }
 
@@ -32,6 +34,7 @@ function template(icon){
       </div>
       <div id="lab-practice-reference" hidden>
         <div class="lab-practice-controls lab-practice-actions">
+          <label>目标份数<select id="lab-practice-scale">${practiceMultipliers.map(value=>`<option value="${value}">${value} 份</option>`).join('')}</select></label>
           <details><summary>查看参考用量</summary><ul id="lab-practice-amounts"></ul></details>
           <button type="button" class="text-button" id="lab-practice-recipe">查看目标配方</button>
         </div>
@@ -77,6 +80,10 @@ function template(icon){
           <p class="help" id="lab-hold-help">松手就停。键盘可按住空格。</p>
         </div>
         <div class="lab-flow-readout"><span>本次倒入</span><output id="lab-poured-ml" aria-live="off">0 mL</output></div>
+        <div class="lab-practice-meter" id="lab-target-meter" hidden>
+          <progress id="lab-target-progress" max="100" value="0" aria-label="目标用量进度"></progress>
+          <p id="lab-target-reading" class="help"></p>
+        </div>
         <p id="lab-status" class="lab-status help" role="status"></p>
       </form>
     </div><div class="lab-workflow-column">
@@ -125,6 +132,8 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   const holdButton=$('#lab-hold');
   const results=$('#lab-results');
   const practiceSelect=$('#lab-practice-target');
+  const practiceScale=$('#lab-practice-scale');
+  if(!practiceMultipliers.includes(state.practiceMultiplier))state.practiceMultiplier=1;
   let target=state.targetId?findRecipe(state.targetId):null;
   if(state.targetId&&!canPracticeRecipe(target,materials)){
     target=null;
@@ -136,6 +145,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   let activePour=null;
   let pourTimer=0;
   let revealTimer=0;
+  let lastTargetReading=0;
 
   for(const option of allUnitsForDisplay){
     unit.add(new Option(option.label,option.id));
@@ -234,6 +244,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     const quick=state.unit==='ml'?[5,15,30,45,60]:state.unit==='g'?[1,5,10,20]:[1,2,4,6];
     $('#lab-presets').innerHTML=picked&&fixed&&!busy&&!transferring?quick.map(amount=>`
       <button type="button" data-lab-value="${amount}">${displayDose(amount,state.unit)}</button>`).join(''):'';
+    renderTargetReading();
   }
 
   function cupContents(){
@@ -271,6 +282,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     returnButton.disabled=busy;
     const count=ingredientCount??new Set(state.doses.filter(dose=>dose.id!=='ice').map(dose=>dose.id)).size;
     practiceSelect.disabled=busy;
+    practiceScale.disabled=busy;
     $('[data-lab-action="offer-practice"]').disabled=busy||!practiceChoices.length;
     $('[data-lab-action="score"]').disabled=busy||count<(target?1:2);
     $('#lab-score-label').textContent=target?'对照练习配方':'对照常见配方';
@@ -290,21 +302,59 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       practiceSelect.add(exact);
     }
     practiceSelect.value=target?.id??'';
+    practiceScale.value=String(state.practiceMultiplier);
     if(!target){delete link.dataset.open;return;}
     link.dataset.open=target.id;
-    const {rows}=assessPractice(target,[],materials);
-    $('#lab-practice-amounts').innerHTML=rows.map(row=>`<li><strong>${e(row.options.map(label).join(' / '))}</strong><span>${e(row.expected)}</span></li>`).join('');
+    renderPracticeAmounts();
+  }
+
+  function renderPracticeAmounts(){
+    if(!target)return;
+    const {rows}=assessPractice(target,state.doses,materials,state.practiceMultiplier);
+    $('#lab-practice-amounts').innerHTML=rows.map(row=>`<li><strong>${e(row.options.map(label).join(' / '))}</strong>
+      <span>${e(row.actual)} / ${e(row.expected)} · ${e(row.note)}</span></li>`).join('');
+  }
+
+  function renderTargetReading(pending){
+    const meter=$('#lab-target-meter');
+    const progress=$('#lab-target-progress');
+    const reading=$('#lab-target-reading');
+    meter.hidden=!target||!state.selected;
+    if(meter.hidden)return;
+    const doses=pending?[...state.doses,pending]:state.doses;
+    const {rows}=assessPractice(target,doses,materials,state.practiceMultiplier);
+    const type=inventoryType(state.selected);
+    const row=rows.find(item=>item.addedId===type)??rows.find(item=>matchesPracticeIngredient(state.selected,item.options));
+    progress.hidden=!row?.measure;
+    if(!row){reading.textContent='所选原料没有对应的必需用量。';return;}
+    if(!row.measure){reading.textContent=`杯中 ${row.actual} · 原方 ${row.expected} · 按种类或比例核对`;return;}
+    const {kind,low,high,reading:actual}=row.measure;
+    const value=actual??0;
+    const status=row.note==='单位待统一'?row.note:row.note==='用量相符'?row.note:
+      value<low?`还差 ${displayDose(low-value,kind)}`:`多出 ${displayDose(Math.max(0,value-high),kind)}`;
+    progress.value=Math.min(100,value/low*100);
+    reading.textContent=`杯中 ${row.actual} · 目标 ${row.expected} · ${status}`;
   }
 
   function setPracticeTarget(id){
     const selectedTarget=id?findRecipe(id):null;
     target=canPracticeRecipe(selectedTarget,materials)?selectedTarget:null;
     state.targetId=target?.id??'';
+    state.practiceMultiplier=1;
     invalidateScore();
     renderPracticeTarget();
     renderCommands();
+    renderTargetReading();
   }
   practiceSelect.addEventListener('change',()=>setPracticeTarget(practiceSelect.value),{signal:listeners.signal});
+  practiceScale.addEventListener('change',()=>{
+    const value=Number(practiceScale.value);
+    if(!target||activePour||!practiceMultipliers.includes(value))return;
+    state.practiceMultiplier=value;
+    invalidateScore();
+    renderPracticeAmounts();
+    renderTargetReading();
+  },{signal:listeners.signal});
 
   function renderLedger(contents=cupContents()){
     renderVolumes(contents.milliliters);
@@ -318,6 +368,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       <li><b>${e(label(id))}</b><span>${e([...amounts].map(([unitId,n])=>displayDose(n,unitId)).join(' + '))}</span></li>`).join('')
       :'<li class="lab-empty-pours">杯子还是空的。</li>';
     renderCommands([...totals.keys()].filter(id=>id!=='ice').length);
+    renderPracticeAmounts();
     return contents;
   }
 
@@ -361,7 +412,8 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       return;
     }
     state.matchIndex=0;
-    state.outcome=target?{status:'matched',practice:true,matches:[assessPractice(target,state.doses,materials)]}
+    state.outcome=target?{status:'matched',practice:true,multiplier:state.practiceMultiplier,
+      matches:[assessPractice(target,state.doses,materials,state.practiceMultiplier)]}
       :rankCocktails(gameRecipes,state.doses,materials);
     redrawResult();
     if(state.outcome.status!=='matched'){
@@ -434,6 +486,10 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     }
     renderVolumes(running.baseline.milliliters+reading.ml,reading.ml);
     cup.feedStream(reading.ml,running.baseline.visibleMl+reading.ml);
+    if(target&&now-lastTargetReading>=80){
+      lastTargetReading=now;
+      renderTargetReading({id:running.item.id,quantity:wholeHundredths(reading.ml),unit:'ml'});
+    }
   }
 
   function startPour({item,effect,baseline,requested=null,startedAt,pointer,key}){
