@@ -9,13 +9,13 @@ const rgb=(color,alpha)=>'rgba('+color.map(Math.round).join(',')+','+alpha+')';
 const dots=paints.map(color=>rgb(color,0.78));
 const circle=Math.PI*2;
 
-export function drawBench(ctx,view,gauge=true){
+export function drawBench(ctx,view,gauge=true,offset=0){
   ctx.clearRect(0,0,STAGE.width,STAGE.height);
   const {glass}=view;
   const base=glass.stand?.[0]??glass.floor;
   const ground=Math.min(STAGE.height-8,view.height(base)+10);
   const width=glass.stand?glass.stand[1]+11:glass.bottomHalf+20;
-  ctx.beginPath();ctx.ellipse(STAGE.center,ground,width,6+Math.abs(view.tilt)*6,0,0,circle);
+  ctx.beginPath();ctx.ellipse(STAGE.center+offset,ground,width,6+Math.abs(view.tilt)*6,0,0,circle);
   ctx.fillStyle='rgba(6,4,5,.22)';ctx.fill();
   ctx.strokeStyle='rgba(239,193,149,.16)';ctx.lineWidth=1;
   ctx.beginPath();
@@ -199,7 +199,7 @@ function reflections(ctx,view){
   }
 }
 
-export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSample,air,head,look}){
+export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSample,air,head,look,interior}){
   const {rim,floor,topHalf}=view.glass;
   const plane=physics.sealed?shakerPlane(physics.volume/view.glass.capacity,physics.sloshAngle):null;
   ctx.save();
@@ -215,6 +215,7 @@ export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSamp
   ctx.fillStyle=glassLight;ctx.fill();ctx.save();ctx.clip();
   if(plane)shakenSurface(ctx,physics,layers,mixing,view);
   else pourSurface(ctx,physics,layers,mixing,view);
+  interior?.(ctx);
   for(let i=0;i<physics.count;i++)if(physics.y[i]>=rim)particle(ctx,physics,i,dropSample,view,plane);
   if(air&&(!plane||plane.y>0.55))drawBubbles(ctx,air,physics,view);
   if(head&&(!plane||plane.y>0.72))drawFoam(ctx,head,physics,view);

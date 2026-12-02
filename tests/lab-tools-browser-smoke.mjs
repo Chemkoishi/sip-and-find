@@ -63,9 +63,12 @@ try{
     assert.equal(await canvas.getAttribute('data-mixing'),'idle');
     await action('reset-view');
 
-    await touchAt('touchStart',point(180,33));
+    await touchAt('touchStart',point(180,41));
     assert.equal(await canvas.getAttribute('data-drag-action'),'stir');
-    for(const next of [[225,53],[109,47],[229,64],[123,46],[221,47]])await touchAt('touchMove',point(...next));
+    for(const next of [[214,37],[250,26],[210,15],[180,10],[147,15],[135,27],[149,37],[180,42]]){
+      await touchAt('touchMove',point(...next));
+      await page.waitForTimeout(35);
+    }
     await touchAt('touchEnd');
     assert.equal(await canvas.getAttribute('data-view-angle'),'0');
     await page.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.layers==='1');
@@ -78,8 +81,9 @@ try{
     const idle=await canvas.evaluate(node=>node.toDataURL());
     await touchAt('touchStart',point(180,132));
     assert.equal(await canvas.getAttribute('data-drag-action'),'shake');
-    for(const next of [[182,103],[180,70],[205,180]]){
+    for(const next of [[182,103],[180,64],[205,184],[162,65],[202,183]]){
       await touchAt('touchMove',point(...next));
+      await page.waitForTimeout(64);
     }
     await page.waitForFunction(()=>{
       const node=document.querySelector('#lab-canvas');

@@ -42,6 +42,7 @@ export class CupPhysics {
   energy=0;
   time=0;
   sealed=false;
+  shakerRoll=0;
   sloshAngle=0;
   sloshSpeed=0;
   driveX=0;
@@ -68,8 +69,10 @@ export class CupPhysics {
       return clamp((plane.level-x*plane.x)/plane.y,shakerChamber.top,shakerChamber.bottom);
     }
     const tilt=(x-SCENE.center)/glass.topHalf;
+    const vortex=glass.id==='mixing-glass'?Math.min(this.swirl*this.swirl*2.1,11)*Math.min(1,fill*4)*(0.47-tilt*tilt):0;
     return liquidLevel(glass,volume)
       + this.wave*tilt*fill
+      + vortex
       + Math.sin(tilt*4+this.time*5)*2.1*this.energy*fill;
   }
 
@@ -132,9 +135,16 @@ export class CupPhysics {
     }
   }
 
+  stirTurn(angle){
+    this.swirl=clamp(this.swirl+angle*2.8,-3,3);
+    this.waveVelocity=clamp(this.waveVelocity+angle*5,-26,26);
+    this.energy=Math.max(this.energy,Math.min(0.46,Math.abs(angle)*1.5));
+  }
+
   stepShaker(dt){
     const gravity=460;
-    const target=Math.atan2(this.driveX,gravity+this.driveY);
+    const target=Math.atan2(this.driveX+Math.sin(this.shakerRoll)*gravity,
+      this.driveY+Math.cos(this.shakerRoll)*gravity);
     const difference=Math.atan2(Math.sin(target-this.sloshAngle),Math.cos(target-this.sloshAngle));
     this.sloshSpeed=clamp(this.sloshSpeed+(difference*142-this.sloshSpeed*10.8)*dt,-13,13);
     const angle=this.sloshAngle+this.sloshSpeed*dt;
@@ -278,6 +288,7 @@ export class CupPhysics {
   }
 
   settleShaker(){
+    this.shakerRoll=0;
     this.sloshAngle=0;
     this.sloshSpeed=0;
     this.driveX=0;

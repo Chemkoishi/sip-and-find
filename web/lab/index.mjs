@@ -103,7 +103,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   const label=id=>ingredients.get(id)?.name??materials[id]?.name??id;
   const listeners=new AbortController();
   let glass=glassById(state.glassId);
-  const cup=new CupView($('#lab-canvas'),glass,state.camera);
+  const cup=new CupView($('#lab-canvas'),glass,state.camera,reportMix);
   const quantity=$('#lab-quantity'),unit=$('#lab-unit'),pourButton=$('#lab-pour'),search=$('#lab-search');
   const glassSelect=$('#lab-glass');
   const canvas=$('#lab-canvas');
@@ -529,10 +529,9 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     syncToolControls();
   }
 
-  function workTool(dx,dy,seconds){
-    if(!cup.dragTool(dx,dy,seconds))return;
+  function reportMix(mode){
     state.mixedThrough=state.doses.length;
-    const shaking=cup.tool==='shake';
+    const shaking=mode==='shake';
     const foam=shaking&&cup.contents.air.protein>0;
     status(foam?'摇和中的蛋清在形成泡沫。':shaking?'摇和后液层逐渐混合。':'搅拌后液层逐渐混合。');
   }
@@ -621,21 +620,16 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     if(kind!=='view'&&activePour)return;
     event.preventDefault();
     canvas.focus({preventScroll:true});
-    activeDrag={id:event.pointerId,kind,x:event.clientX,y:event.clientY,point,time:eventTime(event)};
+    activeDrag={id:event.pointerId,kind,x:event.clientX,y:event.clientY};
     canvas.dataset.dragging='true';
     canvas.dataset.dragAction=kind;
-    if(kind!=='view')cup.beginToolDrag();
+    if(kind!=='view')cup.beginToolDrag(point);
     try{canvas.setPointerCapture(event.pointerId);}catch{}
   },{signal:listeners.signal});
   canvas.addEventListener('pointermove',event=>{
     if(activeDrag?.id!==event.pointerId)return;
     if(activeDrag.kind==='view')setCamera(moveView(state.camera,event.clientX-activeDrag.x,event.clientY-activeDrag.y));
-    else{
-      const point=scenePosition(event),time=eventTime(event);
-      workTool(point.x-activeDrag.point.x,point.y-activeDrag.point.y,(time-activeDrag.time)/1000);
-      activeDrag.point=point;
-      activeDrag.time=time;
-    }
+    else cup.dragTool(scenePosition(event));
     activeDrag.x=event.clientX;activeDrag.y=event.clientY;
   },{signal:listeners.signal});
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
@@ -650,10 +644,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     }else if(event.key===' '&&cup.tool!=='cup'&&!cup.transfer&&!activePour&&!activeDrag){
       event.preventDefault();
       keyboardDirection*=-1;
-      cup.beginToolDrag();
-      const shaking=cup.tool==='shake';
-      workTool(keyboardDirection*(shaking?48:23),keyboardDirection*(shaking?23:4),0.035);
-      cup.endToolDrag();
+      cup.nudgeTool(keyboardDirection);
     }else if(direction){
       event.preventDefault();setCamera(moveView(state.camera,...direction));
     }else if(event.key==='Home'){

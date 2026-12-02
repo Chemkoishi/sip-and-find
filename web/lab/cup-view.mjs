@@ -6,6 +6,7 @@ import {glassById,toolGlasses} from './glass-shapes.mjs';
 import {GlassProjection,boundedView} from './glass-view.mjs';
 import {drawCupScene} from './cup-scene.mjs';
 import {drawTool,drawTransfer,toolAt} from './tool-scene.mjs';
+import {advanceTool,createToolMotion,grabTool,guideTool,releaseTool} from './tool-motion.mjs';
 import {stageLook} from './studio.mjs';
 
 export const CANVAS_WIDTH=480;
@@ -13,10 +14,9 @@ export const CANVAS_HEIGHT=336;
 const frameInterval=1000/30;
 const fizzFrameInterval=1000/22;
 const transferMs=860;
-const clamp=(value,low,high)=>Math.min(high,Math.max(low,value));
 
 export class CupView {
-  constructor(canvas,glass=glassById(),camera=boundedView()){
+  constructor(canvas,glass=glassById(),camera=boundedView(),onMix){
     this.canvas=canvas;
     canvas.width=CANVAS_WIDTH;canvas.height=CANVAS_HEIGHT;
     this.ctx=canvas.getContext('2d');
@@ -24,7 +24,9 @@ export class CupView {
     this.servingGlass=glass;
     this.tool='cup';
     this.transfer=null;
-    this.toolMotion={x:0,y:0,roll:0,spoon:0,vx:0,vy:0,work:0,held:false};
+    this.toolMotion=createToolMotion();
+    this.toolTime=0;
+    this.onMix=onMix;
     this.openUntil=0;
     this.camera=boundedView(camera.yaw,camera.pitch);
     this.projection=new GlassProjection(glass,this.camera);
@@ -120,7 +122,8 @@ export class CupView {
     this.contents=contents;
     this.openUntil=0;
     this.physics.sealed=this.tool==='shake';
-    Object.assign(this.toolMotion,{x:0,y:0,roll:0,spoon:0,vx:0,vy:0,held:false});
+    this.toolMotion=createToolMotion();
+    this.toolTime=performance.now();
     this.air.restore(performance.now(),contents,airSnapshot);
     this.setLayers(contents.layers);
     this.physics.clear();
@@ -218,6 +221,8 @@ export class CupView {
     this.cue=null;
     const glass=tool==='cup'?this.servingGlass:toolGlasses[tool];
     this.transfer={from:this.projection,to:new GlassProjection(glass,this.camera),ice:this.physics.iceCount,
+      startPose:{x:this.toolMotion.x,y:this.toolMotion.y,roll:this.toolMotion.roll,
+        spoon:this.toolMotion.spoon,dip:this.toolMotion.dip},
       fromTool:this.tool,toTool:tool,start:performance.now(),duration:transferMs,done};
     this.canvas.dataset.transfer=`${this.tool}-${tool}`;
     if(this.canAnimate())this.wake(0);
@@ -244,8 +249,9 @@ export class CupView {
     return !this.transfer&&toolAt(this.tool,this.projection,this.toolMotion,x,y);
   }
 
-  beginToolDrag(){
-    Object.assign(this.toolMotion,{held:true,vx:0,vy:0});
+  beginToolDrag(point){
+    if(this.canAnimate())this.stepToolTo(performance.now());
+    grabTool(this.toolMotion,this.tool,this.projection,point);
     if(this.tool==='shake'){
       this.openUntil=0;
       this.physics.sealed=true;
@@ -255,8 +261,12 @@ export class CupView {
   endToolDrag(){
     const motion=this.toolMotion;
     if(!motion.held)return;
-    motion.held=false;
-    if(this.canAnimate()&&this.tool==='shake'&&(motion.x||motion.y||motion.roll))this.wake(420);
+    if(this.canAnimate())this.stepToolTo(performance.now());
+    releaseTool(motion,this.tool);
+    if(this.canAnimate()){
+      if(this.tool==='shake'&&(motion.x||motion.y||motion.roll))this.wake(1200);
+      else if(this.tool==='stir'&&Math.abs(motion.spoonSpeed)>0.02)this.wake(680);
+    }
     else if(this.reduced){
       Object.assign(motion,{x:0,y:0,roll:0});
       this.settleLiquid();
@@ -264,40 +274,73 @@ export class CupView {
     }
   }
 
-  dragTool(dx,dy,seconds){
-    if(this.transfer||this.tool==='cup')return false;
-    const motion=this.toolMotion;
-    const mode=this.tool;
-    const dt=clamp(seconds,0.012,0.085);
-    let travel=Math.hypot(dx,dy);
-    if(travel<0.25)return false;
-
-    if(mode==='stir'){
-      const angle=clamp(dx*0.052-dy*0.043,-1.35,1.35);
-      motion.spoon+=angle;
-      this.physics.agitate(Math.min(0.56,Math.abs(angle)*0.34),Math.sign(angle),angle*1.4);
-      travel=Math.min(26,Math.abs(angle)*26);
-    }else{
-      const nextX=clamp(motion.x+dx,-54,54),nextY=clamp(motion.y+dy,-23,18);
-      const stepX=nextX-motion.x,stepY=nextY-motion.y;
-      const vx=clamp(stepX/dt,-1250,1250),vy=clamp(stepY/dt,-1250,1250);
-      this.physics.shakeImpulse(motion.vx-vx,motion.vy-vy);
-      const roll=clamp(nextX*0.007+vx*0.00011,-0.46,0.46);
-      Object.assign(motion,{x:nextX,y:nextY,roll,vx,vy});
-      travel=Math.hypot(stepX,stepY);
-    }
-    motion.work+=travel;
-    const worked=motion.work>=(mode==='stir'?74:112);
-    if(worked){
-      motion.work=0;
-      this.mixContents(mode);
-    }
-    if(this.canAnimate())this.wake(mode==='shake'?1600:worked?2200:900);
+  dragTool(point){
+    if(this.transfer||!this.toolMotion.held)return;
+    const time=performance.now();
+    if(this.canAnimate())this.stepToolTo(time);
+    guideTool(this.toolMotion,this.tool,this.projection,point);
+    if(this.canAnimate())this.wake(this.tool==='shake'?1600:1350);
     else if(this.reduced){
+      this.stepTool(1/30,performance.now(),true);
       this.physics.step(1/30);
       this.paint();
     }
-    return worked;
+  }
+
+  nudgeTool(direction){
+    if(this.transfer||this.tool==='cup')return;
+    const motion=this.toolMotion;
+    const now=performance.now();
+    if(this.canAnimate())this.stepToolTo(now);
+    if(this.tool==='stir'){
+      motion.targetSpoon=Math.min(motion.targetSpoon+0.79,motion.spoon+3.2);
+    }else{
+      this.openUntil=0;
+      this.physics.sealed=true;
+      motion.targetX=direction*45;
+      motion.targetY=direction>0?15:-24;
+      motion.keyUntil=now+155;
+    }
+    if(this.canAnimate())this.wake(1550);
+    else if(this.reduced){
+      this.stepTool(1/30,now,true);
+      this.physics.step(1/30);
+      if(this.tool==='shake'){
+        releaseTool(motion,this.tool);
+        Object.assign(motion,{x:0,y:0,roll:0});
+        this.settleLiquid();
+      }
+      this.paint();
+    }
+  }
+
+  stepToolTo(now){
+    if(now<=this.toolTime)return;
+    const elapsed=(now-this.toolTime)/1000;
+    this.toolTime=now;
+    this.stepTool(elapsed,now);
+  }
+
+  stepTool(seconds,now,immediate=false){
+    if(this.tool==='cup'||this.transfer)return;
+    const motion=this.toolMotion;
+    if(motion.keyUntil&&now>=motion.keyUntil)releaseTool(motion,this.tool);
+    const movement=advanceTool(motion,this.tool,seconds,immediate);
+    if(this.tool==='stir'){
+      const turn=movement.turn;
+      if(Math.abs(turn)>0.004)this.physics.stirTurn(turn);
+    }else{
+      const cos=Math.cos(motion.roll),sin=Math.sin(motion.roll);
+      this.physics.shakerRoll=motion.roll;
+      const x=movement.impulseX,y=movement.impulseY;
+      if(Math.hypot(x,y)>2)this.physics.shakeImpulse(x*cos+y*sin,y*cos-x*sin);
+    }
+    motion.work+=movement.travel;
+    if(motion.work>=(this.tool==='stir'?70:112)){
+      motion.work=0;
+      this.mixContents(this.tool);
+      this.onMix?.(this.tool);
+    }
   }
 
   mixContents(mode){
@@ -312,6 +355,7 @@ export class CupView {
     }
     if(target&&this.layers.length>1&&!this.mixing){
       this.mixing={target,start:performance.now(),duration:mode==='stir'?2050:1450,progress:0};
+      this.end=Math.max(this.end,this.mixing.start+this.mixing.duration+80);
       this.canvas.dataset.mixing='active';
     }
   }
@@ -379,12 +423,9 @@ export class CupView {
     }
     if(elapsed>=(movingLiquid||presenting?frameInterval:fizzFrameInterval)-1){
       this.lastFrame=time;
-      if(movingLiquid)this.physics.step(elapsed/1000);
-      if(this.tool==='shake'&&!this.toolMotion.held){
-        const decay=Math.exp(-elapsed/86);
-        this.toolMotion.x*=decay;
-        this.toolMotion.y*=decay;
-        this.toolMotion.roll*=decay;
+      if(movingLiquid){
+        this.stepToolTo(time);
+        this.physics.step(elapsed/1000);
       }
       this.air.step(elapsed/1000,time,this.physics);
       this.paint(time);
@@ -403,7 +444,11 @@ export class CupView {
     if(settle){
       if(this.transfer&&!this.canAnimate())this.finishTransfer();
       if(this.cue&&(!this.visible||document.hidden))this.cue.settled=true;
-      if(!this.visible||document.hidden)this.air.count=0;
+      if(!this.visible||document.hidden){
+        this.air.count=0;
+        const {spoon,work}=this.toolMotion;
+        this.toolMotion={...createToolMotion(),spoon,targetSpoon:spoon,work};
+      }
       this.settleLiquid();
       this.paint();
     }
@@ -414,6 +459,10 @@ export class CupView {
     this.physics.volume=this.physics.targetVolume;
     this.physics.wave=0;this.physics.waveVelocity=0;this.physics.swirl=0;this.physics.energy=0;
     this.physics.settleShaker();
+    if(this.physics.sealed){
+      this.physics.shakerRoll=this.toolMotion.roll;
+      this.physics.sloshAngle=this.toolMotion.roll;
+    }
     const {rim,floor}=this.physics.glass;
     for(let i=0;i<this.physics.count;i++){
       if(this.physics.y[i]>=rim)continue;

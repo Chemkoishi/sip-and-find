@@ -20,13 +20,16 @@ export async function sceneCoordinates(page){
 
 export async function dragTool(page,mode){
   const point=await sceneCoordinates(page);
-  const strokes=mode==='stir'?[[180,33],[226,48],[144,52],[205,39]]
-    :[[180,126],[225,158],[128,79],[232,159],[155,112]];
+  const strokes=mode==='stir'?[[180,41],[212,36],[226,26],[211,15],[180,11],[147,16],[136,26],[149,37],[180,41]]
+    :[[180,126],[220,74],[140,184],[227,66],[136,192],[155,112]];
   await page.mouse.move(...point(...strokes[0]));
   await page.mouse.down();
   assert.equal(await page.locator('#lab-canvas').getAttribute('data-drag-action'),mode);
   try{
-    for(const stroke of strokes.slice(1))await page.mouse.move(...point(...stroke),{steps:6});
+    for(const stroke of strokes.slice(1)){
+      await page.mouse.move(...point(...stroke),{steps:5});
+      if(mode==='shake')await page.waitForTimeout(47);
+    }
   }finally{
     await page.mouse.up();
   }
