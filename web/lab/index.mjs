@@ -11,6 +11,7 @@ import {formatNumber} from '../core/units.mjs';
 import {inventoryType} from '../core/catalog.mjs';
 import {airIngredients} from './air-effects.mjs';
 import {commonRecipeBank} from './recipe-bank.mjs';
+import {practiceFocus,practiceKey,previousPractice} from './practice-review.mjs';
 import {SHOWCASE_MS} from './studio.mjs';
 
 const maxPours=64;
@@ -21,7 +22,7 @@ export function createLabState() {
   return {
     doses:[],category:'base',query:'',page:0,
     selected:'',unit:'ml',quantity:30,mode:'fixed',mixedThrough:0,lastPourMl:0,outcome:null,matchIndex:0,airSnapshot:null,
-    glassId:DEFAULT_GLASS,camera:boundedView(),targetId:'',practiceMultiplier:1
+    glassId:DEFAULT_GLASS,camera:boundedView(),targetId:'',practiceMultiplier:1,savedPractice:null
   };
 }
 
@@ -114,7 +115,7 @@ function template(icon){
   </div>`;
 }
 
-export function mountLab(root,{state,recipes,materials,materialIndex,sourceAliases,findRecipe=id=>recipes.find(recipe=>recipe.id===id),icon,escape:e}) {
+export function mountLab(root,{state,recipes,materials,materialIndex,sourceAliases,findRecipe=id=>recipes.find(recipe=>recipe.id===id),reviews,icon,escape:e}) {
   root.innerHTML=template(icon);
   const $=selector=>root.querySelector(selector);
   const index=labIngredientIndex(materialIndex,sourceAliases);
@@ -393,7 +394,30 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   function redrawResult(){
     setReveal(null);
     results.hidden=!state.outcome;
-    results.innerHTML=state.outcome?resultView(state.outcome,state.matchIndex,label,e):'';
+    let review=null;
+    if(reviews&&state.outcome?.practice){
+      const result=state.outcome.matches[0],multiplier=state.outcome.multiplier;
+      const key=practiceKey(result.recipe,multiplier);
+      const attempts=reviews.list();
+      const saved=state.savedPractice?.key===key&&attempts.some(item=>item.id===state.savedPractice.id)?state.savedPractice:null;
+      const focus=practiceFocus(result.rows,result.extras);
+      review={saved:Boolean(saved),previous:previousPractice(attempts,result.recipe,multiplier,saved?.id),
+        focus:focus?{...focus,name:focus.addedId?label(focus.addedId):focus.options?.map(label).join(' / ')??label(focus.id)}:null};
+    }
+    results.innerHTML=state.outcome?resultView(state.outcome,state.matchIndex,label,e,review):'';
+  }
+
+  function savePractice(){
+    if(!reviews||!state.outcome?.practice)return;
+    const result=state.outcome.matches[0],multiplier=state.outcome.multiplier;
+    const key=practiceKey(result.recipe,multiplier);
+    if(state.savedPractice?.key===key&&reviews.list().some(item=>item.id===state.savedPractice.id))return;
+    const saved=reviews.save(result,multiplier,label);
+    if(!saved){status('练习结果未能保存。',true);return;}
+    state.savedPractice={key,id:saved.id};
+    redrawResult();
+    $('[data-lab-action="practice-history"]')?.focus({preventScroll:true});
+    status('练习结果已保存。');
   }
 
   function focusResult(){
@@ -467,7 +491,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     const ending=readPour(running.meter,time);
     const ml=ending.done?ending.ml:wholeHundredths(ending.ml);
     const dose=ml>0?(ending.done&&running.requested?running.requested:{id:running.item.id,quantity:ml,unit:'ml'}):null;
-    if(dose)state.doses.push(dose);
+    if(dose){state.doses.push(dose);state.savedPractice=null;}
     state.lastPourMl=ml;
     const contents=renderLedger();
     cup.endStream(contents,ml);
@@ -534,6 +558,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       startPour({item,effect,baseline,requested:dose,startedAt});return;
     }
     state.doses.push(dose);
+    state.savedPractice=null;
     state.lastPourMl=0;
     invalidateScore();
     const next=renderLedger();
@@ -694,6 +719,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       const air=action==='undo'?cup.airSnapshot():null;
       const removed=action==='undo'?state.doses.pop():null;
       if(action==='reset')state.doses=[];
+      state.savedPractice=null;
       state.mixedThrough=Math.min(state.mixedThrough,state.doses.length);
       state.lastPourMl=0;
       invalidateScore();
@@ -705,6 +731,10 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       status(removed?'已撤销 '+label(removed.id)+'。':'已清空杯子。');
     }else if(action==='score'){
       showScore();
+    }else if(action==='save-practice'){
+      savePractice();
+    }else if(action==='practice-history'){
+      reviews?.open();
     }
   },{signal:listeners.signal});
 

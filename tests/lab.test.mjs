@@ -13,6 +13,8 @@ import {glasses,glassById,glassHasRoom,liquidLevel,toolGlasses} from '../web/lab
 import {GlassProjection,boundedView,moveView,VIEW_LIMIT} from '../web/lab/glass-view.mjs';
 import {shakerBand,shakerChamber} from '../web/lab/shaker-liquid.mjs';
 import {advanceTool,createToolMotion,grabTool,guideTool,releaseTool,spoonPoints} from '../web/lab/tool-motion.mjs';
+import {practiceAttempt,practiceFocus,previousPractice} from '../web/lab/practice-review.mjs';
+import {defaultData,exportBackup,parseBackup} from '../web/core/user-data.mjs';
 
 const dose=(id,quantity,unit='ml')=>({id,quantity,unit});
 const recipe=id=>recipes.find(item=>item.id===id);
@@ -47,6 +49,25 @@ test('练习份数采用原方每份基准，比例配方按比例核对',()=>{
   const ratio={...single,ingredients:single.ingredients.map(item=>item.id==='ice'?item:{...item,amount:'1 part'})};
   assert.equal(assessPractice(ratio,negroni,undefined,4).score,100);
   assert.equal(assessPractice(ratio,negroni,undefined,4).ratioScored,true);
+});
+
+test('复盘按同版同份数比较，旧备份可读取，新复盘可往返保存',()=>{
+  const target=recipe('negroni');
+  const composition=negroni.slice(0,2);
+  const attempt=practiceAttempt(assessPractice(target,composition),1,id=>id,'trial-1','2026-12-02T12:00:00.000Z');
+  const past=practiceAttempt(assessPractice(target,negroni,undefined,2),2,id=>id,'trial-2','2026-12-01T12:00:00.000Z');
+  assert.equal(practiceFocus(attempt.rows,attempt.extras).name,'sweet-vermouth');
+  assert.equal(previousPractice([attempt,past],target,1).id,'trial-1');
+  assert.equal(previousPractice([attempt,past],target,1,'trial-1'),null);
+  assert.equal(previousPractice([attempt,past],target,2).id,'trial-2');
+  const changed={...target,ingredients:target.ingredients.map(item=>item.id==='gin'?{...item,amount:'35 ml'}:item)};
+  assert.equal(previousPractice([attempt],changed,1),null);
+  const data=defaultData();
+  delete data.practiceAttempts;
+  assert.deepEqual(parseBackup(exportBackup(data)).practiceAttempts,[]);
+  data.practiceAttempts=[attempt,past];
+  assert.deepEqual(parseBackup(exportBackup(data)).practiceAttempts,data.practiceAttempts);
+  assert.throws(()=>parseBackup(exportBackup({...data,practiceAttempts:[{...attempt,score:101}]})),/练习复盘格式/);
 });
 
 test('同料错量、缺料和多料分别反映到得分及明细',()=>{

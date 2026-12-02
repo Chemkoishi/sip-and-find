@@ -16,12 +16,14 @@ import {icon,drinkArt} from './icons.mjs';
 import {mountTranslation} from './translation-view.mjs';
 import {createTranslationCatalog} from './core/translation.mjs';
 import {canPracticeRecipe} from './lab/scoring.mjs';
+import {MAX_PRACTICE_ATTEMPTS,practiceAttempt} from './lab/practice-review.mjs';
+import {practiceHistoryView,practiceReviewView} from './lab/practice-history-view.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let nativeLoadWarning='';
 try{const snapshot=await readNativePersonalData();if(snapshot&&!localStorage.getItem(STORAGE_KEY))localStorage.setItem(STORAGE_KEY,snapshot);}catch{nativeLoadWarning='安卓资料备份暂未能读取，请检查本机保存并导出备份。';}
 const loaded=loadData(localStorage);let data=loaded.data,storageBlocked=!!loaded.corrupt;
-const state={view:'mix',query:'',materialQuery:'',source:'',alcohol:'',quality:'complete',limit:40,expanded:new Set(),detailId:null,factor:1,unit:'original',editor:null,practice:null,nameQuery:'',nameDirection:'auto',nameLimit:24};
+const state={view:'mix',query:'',materialQuery:'',source:'',alcohol:'',quality:'complete',limit:40,expanded:new Set(),detailId:null,factor:1,unit:'original',editor:null,practice:null,nameQuery:'',nameDirection:'auto',nameLimit:24,historyMode:'journal'};
 const publicMaterialAliases=sourceMaterialAliases(publicRecipes);
 let labState,labController,nextLabTarget;
 state.series='';
@@ -53,7 +55,15 @@ const selected=()=>new Set(data.selection.materials.length&&data.preferences.imp
 const fmtDate=s=>new Date(s).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
 let toastTimeout,timer;
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').classList.remove('show'),4200);}
-function persist(){refreshPersonalOverview();if(storageBlocked){toast('原有本地资料无法读取，请先导入备份恢复；当前修改只保留在本次窗口。');return;}try{saveData(localStorage,data);storeNativePersonalData(data).catch(()=>toast('安卓资料备份保存失败，请导出个人备份。'));}catch{toast('本机保存失败，请立即导出个人备份。');}}
+function persist(){
+ refreshPersonalOverview();
+ if(storageBlocked){toast('原有本地资料无法读取，请先导入备份恢复；当前修改只保留在本次窗口。');return false;}
+ try{
+   saveData(localStorage,data);
+   storeNativePersonalData(data).catch(()=>toast('安卓资料备份保存失败，请导出个人备份。'));
+   return true;
+ }catch{toast('本机保存失败，请立即导出个人备份。');return false;}
+}
 function download(filename,content,type='application/json'){return saveExport(filename,content,type).catch(()=>{toast('导出失败，请重试并选择可写的保存位置。');return false;});}
 function showUI(title,body){$('#ui-content').innerHTML=`<div class="dialog-top"><h2 id="ui-title">${e(title)}</h2><button class="icon-button" data-action="close-ui" aria-label="关闭窗口">${icon('close')}</button></div><div class="dialog-body">${body}</div>`;if(!$('#ui-dialog').open)$('#ui-dialog').showModal();}
 function fillDatalist(){ $('#material-options').innerHTML=allMaterials().filter(m=>m.category!=='method').map(m=>`<option value="${e(m.name)}">${e(m.english)} · ${e(m.id)}</option>`).join('');}
@@ -80,7 +90,7 @@ function refreshPersonalOverview(){
  }
  const menu=$('#mine-menu');
  if(!menu)return;
- const summaries={cabinet:profile().name,favorites:`${data.favorites.length} 款收藏`,history:`${data.logs.length} 条记录`,
+ const summaries={cabinet:profile().name,favorites:`${data.favorites.length} 款收藏`,history:`${data.logs.length+data.practiceAttempts.length} 条记录`,
   custom:`${data.recipes.length} 份配方`,shopping:`${pending} 项待购`};
  for(const label of menu.querySelectorAll('[data-mine-summary]'))label.textContent=summaries[label.dataset.mineSummary];
 }
@@ -124,18 +134,50 @@ async function renderLab(){
    if(!host.isConnected||state.view!=='lab')return;
    labState??=createLabState();
    if(nextLabTarget!==undefined){
-     labState.targetId=nextLabTarget;
-     labState.practiceMultiplier=1;
+     const {id,multiplier,fresh}=nextLabTarget;
+     if(fresh)labState={...createLabState(),camera:labState.camera,glassId:labState.glassId};
+     labState.targetId=id;
+     labState.practiceMultiplier=multiplier;
      labState.outcome=null;
      labState.matchIndex=0;
      nextLabTarget=undefined;
    }
    labController=mountLab(host,{state:labState,recipes:publicRecipes,materials:materialMap(),
-     materialIndex:allMaterials(),sourceAliases:publicMaterialAliases,findRecipe:recipe,icon,escape:e});
+     materialIndex:allMaterials(),sourceAliases:publicMaterialAliases,findRecipe:recipe,icon,escape:e,
+     reviews:{list:()=>data.practiceAttempts,save:saveLabPractice,open:openPracticeHistory}});
  }catch(error){
    if(host.isConnected)host.innerHTML='<div class="notice warn"><p>调酒台暂时无法打开。</p><button data-view="lab">重新打开</button></div>';
    console.error(error);
  }
+}
+function saveLabPractice(result,multiplier,label){
+ const attempt=practiceAttempt(result,multiplier,label,newId());
+ const previous=data.practiceAttempts;
+ data.practiceAttempts=[attempt,...previous].slice(0,MAX_PRACTICE_ATTEMPTS);
+ if(persist())return attempt;
+ data.practiceAttempts=previous;
+ return null;
+}
+function openPracticeHistory(){state.historyMode='practice';state.view='history';render();window.scrollTo(0,0);}
+function startLabTarget(id,{multiplier=1,fresh=false}={}){
+ if(!canPracticeRecipe(recipe(id),materialMap()))return;
+ nextLabTarget={id,multiplier,fresh};
+ for(const key of ['ui-dialog','detail-dialog'])if($('#'+key).open)$('#'+key).close();
+ state.view='lab';render();window.scrollTo(0,0);
+}
+function reviewPractice(id){
+ const attempt=data.practiceAttempts.find(item=>item.id===id);
+ if(!attempt)return;
+ showUI(attempt.name,practiceReviewView(attempt,e,fmtDate,canPracticeRecipe(recipe(attempt.recipeId),materialMap())));
+}
+function retryPractice(id,confirmed){
+ const attempt=data.practiceAttempts.find(item=>item.id===id);
+ if(!attempt||!canPracticeRecipe(recipe(attempt.recipeId),materialMap()))return;
+ if(labState?.doses.length&&!confirmed){
+   showUI('重练这杯',`<p>开始新杯会清空实验台目前的配料。</p><button class="danger" data-action="confirm-retry-practice" data-id="${e(id)}">清空并重练</button>`);
+   return;
+ }
+ startLabTarget(attempt.recipeId,{multiplier:attempt.multiplier,fresh:true});
 }
 function renderNameLookup(host){const index=buildNameIndex(allRecipes());host.innerHTML=nameLookupPage({query:state.nameQuery,direction:state.nameDirection,pairedCount:index.filter(x=>x.status==='paired').length,escape:e,icon});renderNameResults(index);}
 function renderNameResults(index=buildNameIndex(allRecipes())){const matches=lookupDrinkNames(index,state.nameQuery,state.nameDirection);$('#name-result-count').textContent=`${state.nameQuery.trim()?'查询结果':'已收录中文与原文名称'}：${matches.length} 组${state.nameQuery.trim()?'':' · 输入酒名可缩小范围'}`;$('#name-results').innerHTML=nameResultsTemplate({matches,limit:state.nameLimit,query:state.nameQuery,escape:e});$('#name-pagination').innerHTML=matches.length>state.nameLimit?'<button class="load-more" data-action="more-name-results">显示更多酒名</button>':'';}
@@ -224,7 +266,13 @@ function openDetail(id,{reset=true,remember=true}={}) {
  dialog.scrollTop=reset?0:oldScroll;
 }
 function renderCabinet(){const p=profile();$('#page').innerHTML=`<section class="surface"><div class="toolbar"><label>当前酒柜${profileSelect()}</label><button data-action="new-profile">新增酒柜</button><button data-action="rename-profile">重命名</button><button class="danger" data-action="delete-profile" ${data.profiles.length===1?'disabled':''}>删除酒柜</button></div><p class="help">数量仅作为备料记录；当前匹配检查是否拥有，不检查剩余量或自动扣减。</p><div class="toolbar"><button class="primary-button" data-action="save-cabinet">用当前选材更新酒柜</button><button data-action="load-cabinet">载入酒柜并去选材</button></div><form id="cabinet-add" class="inline-form"><label>添加已有材料<input name="material" list="material-options" placeholder="输入材料名并从列表选择" required></label><button type="submit">添加到酒柜</button></form><div class="table-scroll"><table><thead><tr><th>已存材料（${p.materials.length}）</th><th>数量（选填）</th><th>单位</th><th>操作</th></tr></thead><tbody>${p.materials.map(id=>`<tr><td><b>${e(name(id))}</b></td><td><input class="quantity-input" type="number" min="0" max="1000000000" step="any" data-quantity="${id}" aria-label="${e(name(id))} 数量" value="${p.quantities[id]?.value??''}" placeholder="未记录"></td><td><input class="unit-input" data-quantity-unit="${id}" aria-label="${e(name(id))} 单位" value="${e(p.quantities[id]?.unit??'ml')}" maxlength="30"></td><td><button class="text-button danger" data-action="remove-stock" data-id="${id}">移除</button></td></tr>`).join('')||'<tr><td colspan="4">酒柜还没有材料。可以添加材料，或先去选材再保存。</td></tr>'}</tbody></table></div><h3>我有的工具</h3><p class="help">可在选材页开启工具筛选。工具需求按调制方法推断，仅作参考。</p><div class="chips">${toolCatalog.map(t=>`<button class="chip ${p.tools.includes(t.id)?'selected':''}" data-tool="${t.id}" aria-pressed="${p.tools.includes(t.id)}">${e(t.name)}</button>`).join('')}</div></section>`;}
-function renderHistory(){const logs=[...data.logs].sort((a,b)=>b.at.localeCompare(a.at));$('#page').innerHTML=`<section class="surface"><div class="panel-heading"><h2>我的调酒日记</h2><span class="pill">${logs.length} 次尝试</span></div>${logs.map(l=>`<article class="log-card"><div><h3>${e(l.name)}</h3><span class="rating">${'★'.repeat(l.rating)}${'☆'.repeat(5-l.rating)}</span><p class="help">${fmtDate(l.at)} · ${l.servings} 份</p><p class="preserve">${e(l.note)||'这次还没有写心得。'}</p></div><div class="toolbar">${recipe(l.recipeId)?`<button data-open="${l.recipeId}">查看配方</button>`:'<span class="help">原个人配方已删除，记录仍保留。</span>'}<button data-action="edit-log" data-id="${l.id}">编辑记录</button><button class="text-button danger" data-action="delete-log" data-id="${l.id}">删除</button></div></article>`).join('')||'<div class="empty-state"><h3>还没有调酒记录</h3><p>打开一份配方，点击“记一次调酒”，记录评分和自己的调整。</p><button data-view="library">去看配方</button></div>'}</section>`;}
+function renderHistory(){
+ const tabs=`<div class="toolbar collection-tabs" role="group" aria-label="历史记录">
+   <button type="button" data-action="history-journal" class="${state.historyMode==='journal'?'active':''}" aria-pressed="${state.historyMode==='journal'}">调酒日记</button>
+   <button type="button" data-action="history-practice" class="${state.historyMode==='practice'?'active':''}" aria-pressed="${state.historyMode==='practice'}">练习复盘</button></div>`;
+ if(state.historyMode==='practice'){$('#page').innerHTML=tabs+practiceHistoryView(data.practiceAttempts,e,fmtDate);return;}
+ const logs=[...data.logs].sort((a,b)=>b.at.localeCompare(a.at));
+ $('#page').innerHTML=tabs+`<section class="surface"><div class="panel-heading"><h2>我的调酒日记</h2><span class="pill">${logs.length} 次尝试</span></div>${logs.map(l=>`<article class="log-card"><div><h3>${e(l.name)}</h3><span class="rating">${'★'.repeat(l.rating)}${'☆'.repeat(5-l.rating)}</span><p class="help">${fmtDate(l.at)} · ${l.servings} 份</p><p class="preserve">${e(l.note)||'这次还没有写心得。'}</p></div><div class="toolbar">${recipe(l.recipeId)?`<button data-open="${l.recipeId}">查看配方</button>`:'<span class="help">原个人配方已删除，记录仍保留。</span>'}<button data-action="edit-log" data-id="${l.id}">编辑记录</button><button class="text-button danger" data-action="delete-log" data-id="${l.id}">删除</button></div></article>`).join('')||'<div class="empty-state"><h3>还没有调酒记录</h3><p>打开一份配方，点击“记一次调酒”，记录评分和自己的调整。</p><button data-view="library">去看配方</button></div>'}</section>`;}
 function logForm(recipeId,logId){const old=data.logs.find(x=>x.id===logId),r=recipe(recipeId??old?.recipeId);const date=old?.at??new Date().toISOString();showUI(old?'编辑调酒记录':'记一次调酒',`<form id="log-form" data-recipe="${r?.id??old.recipeId}" data-log="${old?.id??''}"><p><b>${e(r?.name??old.name)}</b></p><div class="form-grid"><label>评分<select name="rating">${[5,4,3,2,1].map(n=>`<option value="${n}" ${(old?.rating??5)===n?'selected':''}>${n} / 5</option>`).join('')}</select></label><label>制作份数<input name="servings" type="number" min="0.1" max="100" step="0.1" value="${old?.servings??((r?.servings??1)*state.factor)}" required></label><label>日期与时间<input name="date" type="datetime-local" value="${new Date(new Date(date).getTime()-new Date(date).getTimezoneOffset()*60000).toISOString().slice(0,16)}" required></label></div><label>心得与调整<textarea name="note" rows="5" maxlength="5000" placeholder="例如：下次糖浆少放一点。">${e(old?.note??'')}</textarea></label><button class="primary-button" type="submit">保存记录</button></form>`);}
 function renderCustom(){$('#page').innerHTML=`<section class="surface"><div class="panel-heading"><h2>我的创作与修订</h2><button class="primary-button" data-action="new-recipe">${icon('plus')}新增个人配方</button></div><p class="help">公共配方保持原样。“建立个人修订版”会另存一份，并保留原版关联。个人配方也参与匹配、版本比较和补料建议。</p><div class="result-list">${data.recipes.map(r=>card({...matchRecipe(r,selected(),materialMap()),versions:[r]},false)).join('')||'<div class="empty-state"><h3>把自己的比例记下来</h3><p>可创建全新配方，也可以从任一公共配方建立个人修订版。</p></div>'}</div></section>`;}
 function beginEditor(id){const original=recipe(id),personal=original?.source.id==='personal';state.editor=original?structuredClone(original):{name:'',english:'',ingredients:[{id:'gin',amount:'',optional:false}],steps:[''],methods:['shake'],glass:'',servings:1,notes:'',garnishes:[]};const draft=state.editor;draft.ingredients.push(...(draft.garnishes??[]).map(i=>({...i,optional:true})));draft.garnishes=[];if(draft.garnishText){draft.notes=[draft.notes,`装饰：${draft.garnishText}`].filter(Boolean).join('\n');draft.garnishText='';}draft.editId=personal?id:null;draft.parentId=personal?original.parentId:original?.id;draft.familyId=original?.familyId;draft.servings=original?.servings??1;renderEditor();}
@@ -361,12 +409,10 @@ document.addEventListener('click',event=>{
  else if(action==='add-user-material'){const value=$('#new-material-name').value.trim(),category=$('#new-material-category').value;if(!value)return toast('请填写新材料名称');if(resolveMaterial(value))return toast('已有同名材料，请从列表选择');readEditor();const m={id:`user-${newId()}`,name:value,english:'',aliases:[],category};data.materials.push(m);state.editor.ingredients.push({id:m.id,amount:'',optional:false});persist();fillDatalist();renderEditor();}
  else if(action==='compare'||action==='compare-series')compare(id,action==='compare-series'?'series':'same');
  else if(action==='practice')startPractice(id);
- else if(action==='lab-practice'){
-   if(!canPracticeRecipe(recipe(id),materialMap()))return;
-   nextLabTarget=id;
-   $('#detail-dialog').close();
-   state.view='lab';render();window.scrollTo(0,0);
- }
+ else if(action==='lab-practice')startLabTarget(id);
+ else if(action==='history-journal'||action==='history-practice'){state.historyMode=action==='history-practice'?'practice':'journal';renderHistory();}
+ else if(action==='open-practice-review')reviewPractice(id);
+ else if(action==='retry-practice'||action==='confirm-retry-practice')retryPractice(id,action==='confirm-retry-practice');
  else if(action==='close-practice'){pauseTimer();$('#practice-dialog').close();}
  else if(action==='step-prev'||action==='step-next'){state.practice.index+=action==='step-next'?1:-1;renderPractice();}
  else if(action==='timer-toggle'){const p=state.practice;if(p.due)pauseTimer();else {const seconds=Number($('#timer-seconds').value);if(!Number.isInteger(seconds)||seconds<1||seconds>7200)return toast('请设置 1–7200 秒');if(seconds!==p.seconds||p.remaining===0){p.seconds=seconds;p.remaining=seconds;}p.due=Date.now()+p.remaining*1000;timer=setInterval(tick,250);}renderPractice();}

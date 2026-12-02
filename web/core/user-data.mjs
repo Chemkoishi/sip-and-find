@@ -1,9 +1,10 @@
 import {canonicalMaterial,byId} from './catalog.mjs';
 import {canonicalRecipeId,canonicalFamilyId} from '../data/legacy-ids.mjs';
+import {validatePracticeAttempts} from '../lab/practice-review.mjs';
 export const STORAGE_KEY='sip-and-find.user.v2';
 const id=()=>globalThis.crypto?.randomUUID?.()??`id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 export const newId=id;
-export function defaultData(){return {schemaVersion:2,profiles:[{id:'home',name:'家中酒柜',materials:[],quantities:{},tools:[]}],activeProfileId:'home',selection:{materials:[],methods:[]},preferences:{mode:'fuzzy',implicitBasics:false,hideZero:true,maxMissing:'',toolsFilter:false,recipeLanguage:'zh'},favorites:[],recent:[],logs:[],recipes:[],materials:[],shopping:[]};}
+export function defaultData(){return {schemaVersion:2,profiles:[{id:'home',name:'家中酒柜',materials:[],quantities:{},tools:[]}],activeProfileId:'home',selection:{materials:[],methods:[]},preferences:{mode:'fuzzy',implicitBasics:false,hideZero:true,maxMissing:'',toolsFilter:false,recipeLanguage:'zh'},favorites:[],recent:[],logs:[],recipes:[],materials:[],shopping:[],practiceAttempts:[]};}
 export function loadData(storage){
  try{const raw=storage.getItem(STORAGE_KEY);if(raw)return validateData(JSON.parse(raw));}catch(error){return {data:defaultData(),warning:`本地资料读取失败：${error.message}。请先导入备份，暂勿覆盖原资料。`,corrupt:true};}
  const data=defaultData();
@@ -23,6 +24,7 @@ export function validateRecipe(recipe,materialMap=byId){
 export function validateData(input){
  if(!input||input.schemaVersion!==2)throw new Error('仅支持本软件 v2 的备份');
  const data=structuredClone(input),base=defaultData();
+ data.practiceAttempts=validatePracticeAttempts(data.practiceAttempts??[]);
  for(const key of ['profiles','favorites','recent','logs','recipes','materials','shopping'])if(!Array.isArray(data[key])||data[key].length>10000)throw new Error(`备份中的 ${key} 格式不正确`);
  if(!data.profiles.length||data.profiles.length>50)throw new Error('酒柜数量须为 1–50');
  const safeId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,160}$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
