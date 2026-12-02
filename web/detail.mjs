@@ -8,7 +8,7 @@ export function versionLabel(recipe) {
   return recipe.variantLabel || (recipe.source.id==='iba' ? 'IBA 官方' : recipe.source.name);
 }
 
-export function detailTemplate({r,match,versions,related,series,materials,escape:e,icon,favorite,factor,unit,hasInventory,logs,language}) {
+export function detailTemplate({r,match,versions,related,series,materials,escape:e,icon,favorite,factor,unit,hasInventory,logs,language,labPractice}) {
   const name = id => materials[id]?.name ?? id;
   const row = (ingredient,garnish=false) => {
     const amount = scaleAmount({...ingredient,garnish},factor,unit);
@@ -51,6 +51,7 @@ export function detailTemplate({r,match,versions,related,series,materials,escape
         <button data-action="favorite" data-id="${r.id}" aria-pressed="${favorite}">${icon('heart')}${favorite?'已收藏':'收藏配方'}</button>
         <button data-action="log" data-id="${r.id}">${icon('plus')}记一次调酒</button>
         <button class="primary-button" data-action="practice" data-id="${r.id}">${icon('shaker')}新手跟做</button>
+        ${labPractice?`<button data-action="lab-practice" data-id="${e(r.id)}">${icon('shaker')}到实验台练习</button>`:''}
       </div>
     </div>
     <div class="detail-body">
