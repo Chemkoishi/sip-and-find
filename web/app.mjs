@@ -1,6 +1,6 @@
 import publicRecipes from './data/recipes.mjs';
 import libraryMeta from './data/library-meta.mjs';
-import {catalog,byId,categories,canonicalMaterial,inventoryType,inventoryLabel,legacyStockSelection} from './core/catalog.mjs';
+import {catalog,byId,categories,stockClasses,canonicalMaterial,inventoryType,inventoryLabel,legacyStockSelection} from './core/catalog.mjs';
 import {findRecipes,matchRecipe,groupMatches,toolCatalog} from './core/matching.mjs';
 import {loadData,saveData,newId,exportBackup,parseBackup,validateRecipe,STORAGE_KEY} from './core/user-data.mjs';
 import {isAndroid,readNativePersonalData,storeNativePersonalData,saveExport,copyText,openExternal,exitAndroid} from './platform.mjs';
@@ -13,6 +13,8 @@ import {languageButtons,recipeName,secondaryRecipeName,recipeSteps,practiceSteps
 import {classicSeries,seriesById,recipeSeries,sameNameVersions,seriesRepresentatives} from './core/classics.mjs';
 import {compareView} from './compare-view.mjs';
 import {icon,drinkArt} from './icons.mjs';
+import {mountTranslation} from './translation-view.mjs';
+import {createTranslationCatalog} from './core/translation.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let nativeLoadWarning='';
@@ -22,7 +24,7 @@ const state={view:'mix',query:'',materialQuery:'',source:'',alcohol:'',quality:'
 const publicMaterialAliases=sourceMaterialAliases(publicRecipes);
 let labState,labController;
 state.series='';
-const views=[['mix','选材','选材调酒','shaker','选好手边的材料，让下一杯灵感自然发生。'],['lab','试调','调酒实验台','shaker','自己选料、按量倒入，再和酒谱比一比。'],['library','酒谱','全部酒谱','book','同名配方合并展示，打开后可查看和比较不同来源的版本。'],['names','互译','酒名互译','book','一个名字，两种语言。查到熟悉的一杯。'],['cabinet','酒柜','我的酒柜','bottle','保存家中、聚会等不同场景的库存和工具。'],['favorites','收藏','收藏与最近','heart','常喝的一杯、刚看过的配方，都放在这里。'],['history','记录','调酒记录','clock','记下评分和心得，慢慢找到喜欢的比例。'],['custom','配方','个人配方','plus','记录自己的创作，或在保留原版的基础上修订。'],['shopping','清单','补料清单','list','少买一项，也许就多了一杯选择。']];
+const views=[['mix','选材','选材调酒','shaker','选好手边的材料，让下一杯灵感自然发生。'],['lab','试调','调酒实验台','shaker','自己选料、按量倒入，再和酒谱比一比。'],['library','酒谱','全部酒谱','book','同名配方合并展示，打开后可查看和比较不同来源的版本。'],['cabinet','酒柜','我的酒柜','bottle','保存家中、聚会等不同场景的库存和工具。'],['favorites','收藏','收藏与最近','heart','常喝的一杯、刚看过的配方，都放在这里。'],['history','记录','调酒记录','clock','记下评分和心得，慢慢找到喜欢的比例。'],['custom','配方','个人配方','plus','记录自己的创作，或在保留原版的基础上修订。'],['shopping','清单','补料清单','list','少买一项，也许就多了一杯选择。']];
 const allRecipes=()=>[...publicRecipes,...data.recipes];
 const allMaterials=()=>[...catalog,...data.materials];
 const materialMap=()=>({...byId,...Object.fromEntries(data.materials.map(m=>[m.id,m]))});
@@ -52,7 +54,6 @@ function render(){
  $('#breadcrumb').textContent=view[2];$('#page-heading').innerHTML=`<section class="page-heading"><div class="page-heading-copy"><span class="eyebrow">YOUR HOME BAR</span><h1>${view[2]}</h1><p>${view[4]}</p></div><div class="heading-art">${drinkArt('coupe','#d98a5f')}</div></section>${storageBlocked?`<div class="notice warn"><p>${e(loaded.warning)}</p><button data-action="export-recovery">导出未能读取的原始资料</button><button data-action="import">导入有效备份恢复</button></div>`:''}`;
  if(['mix','library','favorites'].includes(state.view))renderWorkbench();
  else if(state.view==='lab')renderLab();
- else if(state.view==='names')renderNameLookup();
  else if(state.view==='cabinet')renderCabinet();
  else if(state.view==='history')renderHistory();
  else if(state.view==='custom')renderCustom();
@@ -75,7 +76,7 @@ async function renderLab(){
    console.error(error);
  }
 }
-function renderNameLookup(){const index=buildNameIndex(allRecipes());$('#page').innerHTML=nameLookupPage({query:state.nameQuery,direction:state.nameDirection,pairedCount:index.filter(x=>x.status==='paired').length,escape:e,icon});renderNameResults(index);}
+function renderNameLookup(host){const index=buildNameIndex(allRecipes());host.innerHTML=nameLookupPage({query:state.nameQuery,direction:state.nameDirection,pairedCount:index.filter(x=>x.status==='paired').length,escape:e,icon});renderNameResults(index);}
 function renderNameResults(index=buildNameIndex(allRecipes())){const matches=lookupDrinkNames(index,state.nameQuery,state.nameDirection);$('#name-result-count').textContent=`${state.nameQuery.trim()?'查询结果':'已收录中文与原文名称'}：${matches.length} 组${state.nameQuery.trim()?'':' · 输入酒名可缩小范围'}`;$('#name-results').innerHTML=nameResultsTemplate({matches,limit:state.nameLimit,query:state.nameQuery,escape:e});$('#name-pagination').innerHTML=matches.length>state.nameLimit?'<button class="load-more" data-action="more-name-results">显示更多酒名</button>':'';}
 async function copyName(value){try{await copyText(value);toast(`已复制：${value}`);}catch{showUI('复制酒名',`<label>${isAndroid?'长按文本复制':'选中后按 Ctrl+C 复制'}<input id="copy-name-value" readonly value="${e(value)}"></label>`);$('#copy-name-value').focus();$('#copy-name-value').select();}}
 function profileSelect(){return `<select id="profile-select" aria-label="当前酒柜">${data.profiles.map(p=>`<option value="${p.id}" ${p.id===data.activeProfileId?'selected':''}>${e(p.name)}</option>`).join('')}</select>`;}
@@ -229,8 +230,9 @@ function pauseTimer(){if(state.practice?.due){tick();state.practice.due=null;}cl
 function about() {
  const counts=libraryMeta.v4?.stepCounts??{};
  const textCount=(counts.edited??0)+(counts.reference??0)+(counts.source??0);
- showUI('微醺手册 4.6',`
+ showUI(`微醺手册 ${libraryMeta.appVersion}`,`
    <p>${libraryMeta.drinkCount} 组酒名，${libraryMeta.recipeCount} 份离线配方。${textCount} 份有完整中文步骤。</p>
+   <h3>随手翻译</h3><p>右侧的「译」可以选句、翻译当前页或互查酒名。内置译文离线可用，未收录的文字可手动联网翻译。</p>
    <h3>切换语言</h3><p>在配方列表、详情或跟做中点击「中文」「原文」或「中外文对照」。参考译文与来源译文会注明，出处可在详情查看。</p>
    <h3>按规格选材</h3><p>白朗姆、金朗姆、黑朗姆等规格分开选择。搜索品牌可找到对应规格，原方写法保留在配方详情。旧版未细分库存可在选材页重新确认。</p>
    <h3>比较配方</h3><p>配方详情可切换同名版本，展开同系列变体后也能挑选两至四份对比。</p>
@@ -253,7 +255,7 @@ document.addEventListener('click',event=>{
  }
  if(b.dataset.nameExample){state.nameQuery=b.dataset.nameExample;state.nameDirection='auto';state.nameLimit=24;$('#name-query').value=state.nameQuery;$('#name-direction').value='auto';renderNameResults();return;}
  if(b.dataset.copyName){copyName(b.dataset.copyName);return;}
- if(b.dataset.open){if(b.dataset.compareOpen)$('#ui-dialog').close();openDetail(b.dataset.open);return;}
+ if(b.dataset.open){if(b.closest('#translate-names-content'))translation.close(false);if(b.dataset.compareOpen)$('#ui-dialog').close();openDetail(b.dataset.open);return;}
  if(b.dataset.material){
    const rawId=canonicalMaterial(b.dataset.material), method=byId[rawId]?.category==='method';
    const id=method?rawId:inventoryType(rawId), key=method?'methods':'materials', previous=data.selection[key];
@@ -343,9 +345,16 @@ document.addEventListener('toggle',event=>{
  const target=event.target;
  if(target.classList?.contains('filter-drawer'))state.filtersOpen=target.open;
 },true);
-document.addEventListener('keydown',event=>{if(event.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)&&!$$('dialog[open]').length){event.preventDefault();(state.view==='names'?$('#name-query'):$('#recipe-search'))?.focus();}});
+document.addEventListener('keydown',event=>{if(event.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)&&!$$('dialog[open]').length){event.preventDefault();$('#recipe-search')?.focus();}});
 let lastNativeBack=0;
 window.addEventListener('native-back',()=>{if(!isAndroid)return;for(const id of ['ui-dialog','practice-dialog','detail-dialog'])if($('#'+id).open){$('#'+id).close();return;}if(state.view!=='mix'){state.view='mix';render();return;}if(Date.now()-lastNativeBack<2000)exitAndroid();else {lastNativeBack=Date.now();toast('再按一次返回键退出。');}});
 document.addEventListener('visibilitychange',()=>{if(isAndroid&&document.hidden&&state.practice){pauseTimer();if($('#practice-dialog').open)renderPractice();}});
 $('#app-brand-version').textContent = `SIP & FIND · ${libraryMeta.appVersion}`;
+let translationCatalog;
+const translation=mountTranslation({
+ lookup(text,target){
+  translationCatalog??=createTranslationCatalog({recipes:publicRecipes,materials:[...catalog,...stockClasses],series:classicSeries,personal:()=>data});
+  return translationCatalog(text,target);
+ },renderNames:renderNameLookup,copy:copyText
+});
 $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));$('#library-size').textContent=libraryMeta.recipeCount+' 份配方版本 · 离线可用';fillDatalist();render();if(loaded.warning||nativeLoadWarning)toast(loaded.warning||nativeLoadWarning);
