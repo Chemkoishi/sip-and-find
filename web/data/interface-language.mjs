@@ -26,6 +26,23 @@ export const interfacePairs = `微醺手册|Sip & Find
 到实验台练习|Practice in the lab
 对照练习配方|Score this practice
 练习结果|Practice result
+练习复盘|Practice review
+调酒日记|Cocktail journal
+还没有练习复盘|No saved practice reviews yet
+在实验台给目标配方评分后，可以保存这杯的结果。|After scoring a target recipe in the lab, you can save the result here.
+去实验台|Open the Cocktail Lab
+查看复盘|Open review
+先调整|Work on first
+同目标上次|Last attempt at this target
+本次变化|Change this time
+本次已保存|Saved
+保存本次练习|Save this practice
+查看练习复盘|View practice reviews
+练习结果已保存。|Practice result saved.
+练习结果未能保存。|Could not save the practice result.
+重练这杯|Try this drink again
+开始新杯会清空实验台目前的配料。|Starting a new drink clears the ingredients in the lab glass.
+清空并重练|Empty the glass and retry
 按当前练习目标核对选料和实倒用量。|Check your ingredients and actual amounts against the practice recipe.
 加入一种原料即可查看练习结果。|Add an ingredient to see the practice result.
 自己选料、按量倒入，再和酒谱比一比。|Choose your ingredients, measure your pours and compare with a recipe.

@@ -1,6 +1,6 @@
 function scoreText(value){return value===null?'未计分':value+' 分';}
 
-export function resultView(outcome,active,label,e){
+export function resultView(outcome,active,label,e,review=null){
   if(outcome.status!=='matched'){
     return `<div class="empty-state lab-no-match">
       <h3>${outcome.status==='need-ingredients'?'先选两种原料':'酒谱里没有相近配方'}</h3>
@@ -19,6 +19,8 @@ export function resultView(outcome,active,label,e){
       <td data-label="对照"><span class="lab-check ${row.note==='用量相符'||row.note==='按种类核对'?'good-text':row.matched?'muted':'warn-text'}">${e(row.note)}</span></td></tr>`).join('');
   const extras=result.extras.map(row=>`<tr><th scope="row">${e(label(row.id))}</th><td data-label="杯中">${e(row.actual)}</td>
     <td data-label="原方">—</td><td data-label="对照"><span class="warn-text">多加</span></td></tr>`).join('');
+  const previousScore=review?.previous?(review.previous.score??review.previous.typeScore):null;
+  const delta=previousScore===null?null:mainScore-previousScore;
   return `
     <div class="lab-result-heading">
       <div><p class="lab-result-kicker">${outcome.practice?'练习结果':partial?'相似度较低的参考':active===0?'最接近的配方':'另一候选配方'}</p>
@@ -33,13 +35,19 @@ export function resultView(outcome,active,label,e){
       <div><b>选料</b><span>${scoreText(result.typeScore)}</span><meter min="0" max="100" value="${result.typeScore}" aria-label="选料得分"></meter></div>
       <div><b>用量</b><span>${scoreText(result.amountScore)}</span>${result.amountScore===null?'':`<meter min="0" max="100" value="${result.amountScore}" aria-label="用量得分"></meter>`}</div>
     </div>
+    ${delta===null?'':`<p class="notice lab-review-compare"><span>同目标上次</span> <strong>${previousScore} 分</strong> · <span>本次变化</span> <strong>${delta>0?'+':''}${delta} 分</strong></p>`}
+    ${review?.focus?`<p class="notice"><strong>先调整</strong> ${e(review.focus.name)} · ${e(review.focus.note)}</p>`:''}
     <p class="help">${result.measurable?`${result.requiredCount} 项必需用料中，${result.measurable} 项有可评分的用量，${result.comparable} 项已加入且单位可比。`:'来源没有足够的可计量数据，本次只显示选料分。'}
       ${result.ratioScored?'原方的“份”按比例核对。':''}</p>
     <div class="table-scroll lab-difference" tabindex="0" aria-label="杯中用料与原方对照">
       <table><thead><tr><th scope="col">原料</th><th scope="col">杯中</th><th scope="col">原方</th><th scope="col">对照</th></tr></thead>
       <tbody>${rows}${extras}</tbody></table>
     </div>
-    <div class="lab-result-actions"><button data-open="${e(recipe.id)}">打开原配方</button></div>
+    <div class="toolbar lab-result-actions">
+      <button data-open="${e(recipe.id)}">打开原配方</button>
+      ${review?`<button type="button" data-lab-action="save-practice" ${review.saved?'disabled':''}>${review.saved?'本次已保存':'保存本次练习'}</button>
+        <button type="button" class="text-button" data-lab-action="practice-history">查看练习复盘</button>`:''}
+    </div>
     ${outcome.matches.length>1 ? `<div class="lab-other-matches" role="group" aria-label="相近配方">
       ${outcome.matches.map((match,index)=>`<button type="button" data-lab-match="${index}" aria-pressed="${active===index}">${e(match.recipe.name)} · ${match.score===null?'选料 ':''}${match.score??match.typeScore} 分</button>`).join('')}
     </div>`:''}

@@ -101,6 +101,37 @@ try{
     assert.match(await get('#lab-results').innerText(),/练习 2 份/);
   });
 
+  await verify('保存差额，本地复盘后从同目标重练并比较得分',async()=>{
+    await action('undo');
+    await action('score');
+    assert.match(await get('#lab-results .notice').innerText(),/先调整.*缺少/s);
+    const previous=Number(await get('.lab-score-ring strong').innerText());
+    assert.ok(previous<100);
+    await action('save-practice');
+    assert.equal(await get('[data-lab-action="save-practice"]').isDisabled(),true);
+    await action('practice-history');
+    await tap('[data-action="open-practice-review"]');
+    assert.match(await get('#ui-content').innerText(),/60 mL/);
+    assert.match(await get('#ui-content').innerText(),/缺少/);
+    await tap('[data-action="retry-practice"]');
+    await tap('[data-action="confirm-retry-practice"]');
+    await target.waitFor();
+    assert.equal(await target.inputValue(),'negroni');
+    assert.equal(await get('#lab-practice-scale').inputValue(),'2');
+    assert.equal(await get('#lab-volume').innerText(),'0 mL');
+    await pour('base','gin',60);await pour('liqueur','campari',60);await pour('other','sweet-vermouth',60);
+    await action('score');
+    assert.equal(await get('.lab-score-ring strong').innerText(),'100');
+    assert.match(await get('.lab-review-compare').innerText(),new RegExp(`同目标上次.*${previous} 分.*\\+${100-previous} 分`,'s'));
+    await page.screenshot({path:'test-output/lab-practice-review-mobile.png'});
+    await action('save-practice');
+    await page.reload();
+    await tap('#navigation [data-view="mine"]');
+    await tap('#mine-menu [data-view="history"]');
+    await tap('[data-action="history-practice"]');
+    assert.equal(await page.locator('[data-action="open-practice-review"]').count(),2);
+  });
+
   await verify('可从酒谱选择同名的指定版本，320 像素下可操作练习单',async()=>{
     const version=recipes.find(recipe=>recipe.familyId==='margarita'&&recipe.source.id==='published');
     assert.ok(version);

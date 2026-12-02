@@ -73,7 +73,7 @@ const numericEnglish=[
   [/^已加入 (\d+) 项缺料;可替代材料采用首选项。$/u,'Added $1 missing ingredients. The first alternative was selected where available.'],
   [/^(\d+) 项必需用料中,(\d+) 项有可评分的用量,(\d+) 项已加入且单位可比。$/u,'Of $1 required ingredients, $2 have measurable amounts and $3 were added in comparable units.'],
   [/^选择对比配方$/u,'Select recipes to compare'],
-  [/^(\d+) 分$/u,'$1 points'],
+  [/^([+−-]?\d+) 分$/u,'$1 points'],
   [/^(\d+) 组酒名,(\d+) 份离线配方。(\d+) 份有完整中文步骤。$/u,'$1 drink names and $2 offline recipes. $3 include complete Chinese steps.']
 ];
 
