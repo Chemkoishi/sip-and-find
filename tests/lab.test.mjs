@@ -9,8 +9,9 @@ import {blendOptics,liquidAppearance,opticalSample} from '../web/lab/optics.mjs'
 import {AirEffects,airIngredients} from '../web/lab/air-effects.mjs';
 import {visualDose} from '../web/lab/ingredients.mjs';
 import {commonRecipeBank} from '../web/lab/recipe-bank.mjs';
-import {glasses,glassById,glassHasRoom,liquidLevel} from '../web/lab/glass-shapes.mjs';
+import {glasses,glassById,glassHasRoom,liquidLevel,toolGlasses} from '../web/lab/glass-shapes.mjs';
 import {GlassProjection,boundedView,moveView,VIEW_LIMIT} from '../web/lab/glass-view.mjs';
+import {shakerBand,shakerChamber} from '../web/lab/shaker-liquid.mjs';
 
 const dose=(id,quantity,unit='ml')=>({id,quantity,unit});
 const recipe=id=>recipes.find(item=>item.id===id);
@@ -248,4 +249,49 @@ test('自由视角可双轴转动，斜向拖动也被限制在45度范围内',(
   const angled=new GlassProjection(cup,view);
   assert.notDeepEqual(angled.worldPoint(SCENE.center,120,40),base.worldPoint(SCENE.center,120,40));
   assert.deepEqual(boundedView(NaN,3),{yaw:0,pitch:0});
+});
+
+test('密闭摇酒壶的大幅倾斜保留各层体积',()=>{
+  const {left,right,top,bottom}=shakerChamber;
+  const chamberArea=(right-left)*(bottom-top);
+  const area=points=>Math.abs(points.reduce((sum,point,index)=>{
+    const next=points[(index+1)%points.length];
+    return sum+point[0]*next[1]-point[1]*next[0];
+  },0))/2;
+  for(const angle of [0,Math.PI/4,Math.PI/2,Math.PI,-Math.PI*0.79]){
+    for(const [lower,upper] of [[0,0.09],[0.09,0.27],[0.27,0.69],[0.69,1]]){
+      assert.ok(Math.abs(area(shakerBand(lower,upper,angle))-chamberArea*(upper-lower))<0.001);
+    }
+  }
+});
+
+test('摇酒壶往复加速时液滴能到达壶盖并受到封闭边界约束',()=>{
+  const cup=new CupPhysics(()=>0.52,toolGlasses.shake);
+  cup.sealed=true;
+  cup.setVolume(120);
+  cup.volume=cup.targetVolume;
+  cup.add({settled:true,size:120});
+  cup.add({phase:'ice',settled:true,size:2});
+  const start=Math.min(...cup.y.slice(0,cup.count));
+  let highest=start,largestTilt=0;
+  const {left,right,top,bottom}=shakerChamber;
+  for(let frame=0;frame<100;frame++){
+    if(frame%12===0){
+      const direction=frame%24===0?-1:1;
+      cup.shakeImpulse(direction*420,direction*1080);
+    }
+    cup.step(1/30);
+    largestTilt=Math.max(largestTilt,Math.abs(cup.sloshAngle));
+    for(let i=0;i<cup.count;i++){
+      highest=Math.min(highest,cup.y[i]);
+      const radius=cup.radius[i];
+      assert.ok(cup.y[i]>=top+radius-0.001&&cup.y[i]<=bottom-radius+0.001);
+      assert.ok(cup.x[i]>=left+radius-0.001&&cup.x[i]<=right-radius+0.001);
+    }
+  }
+  assert.ok(start-highest>100);
+  assert.ok(highest<top+20);
+  assert.ok(largestTilt>Math.PI/2);
+  assert.equal(cup.volume,120);
+  assert.ok(cup.count<=MAX_CUP_PARTICLES);
 });

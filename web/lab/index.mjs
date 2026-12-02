@@ -4,7 +4,7 @@ import {allowsContinuousPour,labCategories,labIngredientIndex,normalizeSearch,su
 import {CupView} from './cup-view.mjs';
 import {liquidLayers} from './liquid-layers.mjs';
 import {createPourMeter,readPour,wholeHundredths} from './pour-meter.mjs';
-import {DEFAULT_GLASS,glasses,glassById,glassHasRoom} from './glass-shapes.mjs';
+import {DEFAULT_GLASS,glasses,glassById,glassHasRoom,STAGE} from './glass-shapes.mjs';
 import {boundedView,moveView,viewDegrees,VIEW_LIMIT} from './glass-view.mjs';
 import {resultView} from './result-view.mjs';
 import {formatNumber} from '../core/units.mjs';
@@ -28,7 +28,7 @@ function template(icon){
     <section class="lab-station" aria-labelledby="lab-station-title">
       <div class="lab-station-head"><h2 id="lab-station-title">调酒台</h2><span id="lab-volume">0 mL</span></div>
       <div class="lab-glass-controls">
-        <label>杯型 <select id="lab-glass" aria-label="杯型"></select></label>
+        <label><span id="lab-glass-label">杯型</span> <select id="lab-glass" aria-label="杯型"></select></label>
         <div class="lab-view-controls">
           <output id="lab-view-angle" aria-label="当前视角"></output>
           <button type="button" data-lab-action="reset-view">复位视角</button>
@@ -39,8 +39,9 @@ function template(icon){
       </canvas>
       <div class="lab-gestures">
         <button type="button" data-lab-action="ice">${icon('plus')}加冰</button>
-        <button type="button" data-lab-action="stir">搅拌</button>
-        <button type="button" data-lab-action="shake">${icon('shaker')}摇和</button>
+        <button type="button" data-lab-action="stir" aria-pressed="false">搅拌</button>
+        <button type="button" data-lab-action="shake" aria-pressed="false">${icon('shaker')}摇和</button>
+        <button type="button" data-lab-action="return" hidden>${icon('back')}倒回原杯</button>
       </div>
       <p class="lab-capacity-note" id="lab-capacity-note"></p>
       <p class="lab-glass-warning" id="lab-glass-warning" role="status" hidden></p>
@@ -88,7 +89,7 @@ function template(icon){
     <section class="surface lab-results" id="lab-results" aria-label="配方匹配与评分" tabindex="-1" hidden></section>
     <details class="lab-rules"><summary>评分规则</summary>
     <p>能比较用量时，总分由选料 65% 与用量 35% 组成。选料看缺料和多加项，用量按原方数值或范围比较，多加的液体也会扣用量分。标注份数的配方按每份核对，只有比例的配方按比例核对。</p>
-    <p>原方写“适量”或“补满”的材料按种类核对。可选装饰与适量冰块不要求加入。吧匙、dash、滴等按各自单位核对。搅拌与摇和影响杯中动画。</p>
+    <p>原方写“适量”或“补满”的材料按种类核对。可选装饰与适量冰块不要求加入。吧匙、dash、滴等按各自单位核对。</p>
     </details>
   </div>`;
 }
@@ -108,7 +109,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   const canvas=$('#lab-canvas');
   const holdButton=$('#lab-hold');
   const results=$('#lab-results');
-  let lastDirection=1;
+  let keyboardDirection=1;
   let activeDrag=null;
   let activePour=null;
   let pourTimer=0;
@@ -123,8 +124,17 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   function renderGlass(){
     glassSelect.value=glass.id;
     canvas.dataset.glass=glass.id;
-    canvas.setAttribute('aria-label',glass.name+'中的模拟液体与冰块，可拖动或按方向键转动视角');
-    $('#lab-capacity-note').textContent='杯容量 '+glass.capacity+' mL · 拖动画面或用方向键转动视角';
+    const activeTool=cup.transfer?.toTool??cup.tool;
+    const toolLabel=activeTool==='shake'?'摇酒壶':activeTool==='stir'?'搅拌杯':'';
+    $('#lab-station-title').textContent=toolLabel||'调酒台';
+    $('#lab-glass-label').textContent=toolLabel?'原杯':'杯型';
+    glassSelect.setAttribute('aria-label',toolLabel?'原杯杯型':'杯型');
+    let instruction='杯容量 '+glass.capacity+' mL · 拖动背景或按方向键转动视角';
+    if(cup.transfer)instruction=toolLabel?'正在倒入'+toolLabel+'…':'正在倒回'+glass.name+'…';
+    else if(cup.tool==='stir')instruction='拖动搅拌棒或按空格搅拌 · 拖动背景转动视角';
+    else if(cup.tool==='shake')instruction='拖住摇酒壶往返摇动，也可按空格 · 拖动背景转动视角';
+    canvas.setAttribute('aria-label',(cup.tool==='shake'?'摇酒壶':cup.tool==='stir'?'搅拌杯与搅拌棒':glass.name)+' · '+instruction);
+    $('#lab-capacity-note').textContent=instruction;
   }
 
   function setCamera(view){
@@ -144,7 +154,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
 
   glassSelect.addEventListener('change',()=>{
     const next=glassById(glassSelect.value);
-    if(activePour){glassSelect.value=glass.id;return;}
+    if(activePour||cup.transfer){glassSelect.value=glass.id;return;}
     const contents=cupContents();
     if(!glassHasRoom(next,contents.milliliters)){
       glassWarning(next.name+'最多装 '+next.capacity+' mL，当前有 '+formatNumber(contents.milliliters)+' mL。可先撤销上一次倒入或清空杯子。');
@@ -179,6 +189,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   function renderMeasure(){
     const picked=ingredients.get(state.selected);
     const busy=Boolean(activePour);
+    const transferring=Boolean(cup.transfer);
     const holding=activePour?.mode==='hold';
     const fixed=state.mode==='fixed';
     const allowsHold=allowsContinuousPour(picked);
@@ -187,18 +198,18 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     $('#lab-hold-controls').hidden=fixed;
     for(const button of root.querySelectorAll('[data-lab-mode]'))
       button.setAttribute('aria-pressed',String(button.dataset.labMode===state.mode));
-    pourButton.disabled=!picked||!fixed||holding;
+    pourButton.disabled=transferring||!picked||!fixed||holding;
     pourButton.textContent=busy&&fixed?'停止倒入':picked&&!allowsHold?'定量加入':'自动倒入';
-    holdButton.disabled=!allowsHold||fixed||Boolean(activePour&& !holding);
+    holdButton.disabled=transferring||!allowsHold||fixed||Boolean(activePour&& !holding);
     holdButton.setAttribute('aria-pressed',String(holding));
     holdButton.textContent=holding?'正在倒入，松手即停':'按住倒入';
     $('#lab-hold-help').textContent=picked&&!allowsHold?'冰块和固体请用定量加入。':'松手就停。键盘可按住空格。';
-    quantity.disabled=!picked||!fixed||busy;unit.disabled=quantity.disabled;
+    quantity.disabled=!picked||!fixed||busy||transferring;unit.disabled=quantity.disabled;
     quantity.value=Number.isFinite(state.quantity)?state.quantity:'';
     quantity.max=doseLimit(state.unit,glass.capacity);
     unit.value=state.unit;
     const quick=state.unit==='ml'?[5,15,30,45,60]:state.unit==='g'?[1,5,10,20]:[1,2,4,6];
-    $('#lab-presets').innerHTML=picked&&fixed&&!busy?quick.map(amount=>`
+    $('#lab-presets').innerHTML=picked&&fixed&&!busy&&!transferring?quick.map(amount=>`
       <button type="button" data-lab-value="${amount}">${displayDose(amount,state.unit)}</button>`).join(''):'';
   }
 
@@ -225,13 +236,19 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   }
 
   function renderCommands(ingredientCount){
-    const busy=Boolean(activePour);
+    const busy=Boolean(activePour||cup.transfer);
     glassSelect.disabled=busy;
     for(const action of ['undo','reset','stir','shake'])$(`[data-lab-action="${action}"]`).disabled=busy||!state.doses.length;
     $('[data-lab-action="ice"]').disabled=busy;
+    for(const mode of ['stir','shake']){
+      $(`[data-lab-action="${mode}"]`).setAttribute('aria-pressed',String((cup.transfer?.toTool??cup.tool)===mode));
+    }
+    const returnButton=$('[data-lab-action="return"]');
+    returnButton.hidden=cup.tool==='cup'&&!cup.transfer;
+    returnButton.disabled=busy;
     const count=ingredientCount??new Set(state.doses.filter(dose=>dose.id!=='ice').map(dose=>dose.id)).size;
     $('[data-lab-action="score"]').disabled=busy||count<2;
-    $('#lab-score-hint').textContent=busy?'倒入结束后可评分。':count>=2
+    $('#lab-score-hint').textContent=cup.transfer?'倒液完成后可评分。':activePour?'倒入结束后可评分。':count>=2
       ?'从 '+gameRecipes.length+' 份常见配方中找最接近的一杯。':'至少加入两种非冰块原料。';
   }
 
@@ -280,6 +297,10 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   }
 
   function showScore(){
+    if(cup.tool!=='cup'){
+      changeTool('cup',showScore);
+      return;
+    }
     if(revealTimer){
       cancelReveal();
       focusResult();
@@ -361,7 +382,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   }
 
   function startPour({item,effect,baseline,requested=null,startedAt,pointer,key}){
-    if(activePour||document.hidden)return false;
+    if(activePour||cup.transfer||document.hidden)return false;
     if(state.doses.length>=maxPours){
       status('这杯记录已满。可撤销上一次或清空杯子。',true);return false;
     }
@@ -384,7 +405,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   }
 
   function changeCup(dose,startedAt=performance.now()){
-    if(activePour)return;
+    if(activePour||cup.transfer)return;
     const item=ingredients.get(dose.id);
     const measurement=doseMeasure(dose.quantity,dose.unit);
     if(!item||!measurement||dose.quantity<0.01||dose.quantity>doseLimit(dose.unit,glass.capacity)){
@@ -457,7 +478,11 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       event.preventDefault();finishPour(eventTime(event));
     }
   },{signal:listeners.signal});
-  function interrupt(event){finishPour(eventTime(event),'interrupted');cancelReveal();}
+  function interrupt(event){
+    finishPour(eventTime(event),'interrupted');
+    endDrag();
+    cancelReveal();
+  }
   window.addEventListener('blur',interrupt,{signal:listeners.signal});
   window.addEventListener('pagehide',interrupt,{signal:listeners.signal});
   document.addEventListener('visibilitychange',event=>{if(document.hidden)interrupt(event);},{signal:listeners.signal});
@@ -488,6 +513,30 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     if(activePour?.mode==='fixed')finishPour(eventTime(event),'interrupted');
     else if(state.mode==='fixed')changeCup({id:state.selected,quantity:quantity.valueAsNumber,unit:unit.value},eventTime(event));
   },{signal:listeners.signal});
+
+  function syncToolControls(){
+    renderGlass();
+    renderCommands();
+    renderMeasure();
+  }
+
+  function changeTool(tool,done){
+    if(activePour||cup.transfer||tool===cup.tool)return;
+    endDrag();
+    const finish=()=>{syncToolControls();done?.();};
+    if(tool==='cup'||cup.tool==='cup')cup.transferTo(tool,finish);
+    else cup.transferTo('cup',()=>{cup.transferTo(tool,finish);syncToolControls();});
+    syncToolControls();
+  }
+
+  function workTool(dx,dy,seconds){
+    if(!cup.dragTool(dx,dy,seconds))return;
+    state.mixedThrough=state.doses.length;
+    const shaking=cup.tool==='shake';
+    const foam=shaking&&cup.contents.air.protein>0;
+    status(foam?'摇和中的蛋清在形成泡沫。':shaking?'摇和后液层逐渐混合。':'搅拌后液层逐渐混合。');
+  }
+
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button||button.disabled)return;
@@ -525,10 +574,9 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     }else if(action==='ice'){
       changeCup({id:'ice',quantity:1,unit:'cube'});
     }else if(action==='stir'||action==='shake'){
-      state.mixedThrough=state.doses.length;
-      lastDirection*=-1;cup.move(action,lastDirection);
-      const foam=action==='shake'&&cup.contents.air.protein>0;
-      status(foam?'已摇和，蛋清类泡沫正在形成。':action==='stir'?'已搅拌，液层逐渐混合。':'已摇和，液层逐渐混合。');
+      changeTool(action);
+    }else if(action==='return'){
+      changeTool('cup');
     }else if(action==='undo'||action==='reset'){
       const air=action==='undo'?cup.airSnapshot():null;
       const removed=action==='undo'?state.doses.pop():null;
@@ -538,6 +586,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       invalidateScore();
       const next=renderLedger();
       cup.restore(next,air);
+      syncToolControls();
       if(action==='reset')cup.playCue('arrival');
       glassWarning();
       status(removed?'已撤销 '+label(removed.id)+'。':'已清空杯子。');
@@ -545,30 +594,67 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
       showScore();
     }
   },{signal:listeners.signal});
+
+  function scenePosition(event){
+    const bounds=canvas.getBoundingClientRect();
+    const scale=Math.max(0.001,Math.min(bounds.width/STAGE.width,bounds.height/STAGE.height));
+    return {
+      x:(event.clientX-bounds.left-(bounds.width-STAGE.width*scale)/2)/scale,
+      y:(event.clientY-bounds.top-(bounds.height-STAGE.height*scale)/2)/scale
+    };
+  }
+
+  function endDrag(pointer){
+    if(!activeDrag||(pointer!==undefined&&activeDrag.id!==pointer))return;
+    const drag=activeDrag;
+    activeDrag=null;
+    delete canvas.dataset.dragging;
+    delete canvas.dataset.dragAction;
+    if(drag.kind!=='view')cup.endToolDrag();
+    try{if(canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);}catch{}
+  }
+
   canvas.addEventListener('pointerdown',event=>{
-    if(!event.isPrimary||event.button!==0)return;
+    if(!event.isPrimary||event.button!==0||activeDrag)return;
+    const point=scenePosition(event);
+    const kind=cup.isToolPoint(point.x,point.y)?cup.tool:'view';
+    if(kind!=='view'&&activePour)return;
     event.preventDefault();
     canvas.focus({preventScroll:true});
-    activeDrag={id:event.pointerId,x:event.clientX,y:event.clientY};
+    activeDrag={id:event.pointerId,kind,x:event.clientX,y:event.clientY,point,time:eventTime(event)};
     canvas.dataset.dragging='true';
+    canvas.dataset.dragAction=kind;
+    if(kind!=='view')cup.beginToolDrag();
     try{canvas.setPointerCapture(event.pointerId);}catch{}
   },{signal:listeners.signal});
   canvas.addEventListener('pointermove',event=>{
     if(activeDrag?.id!==event.pointerId)return;
-    const deltaX=event.clientX-activeDrag.x,deltaY=event.clientY-activeDrag.y;
+    if(activeDrag.kind==='view')setCamera(moveView(state.camera,event.clientX-activeDrag.x,event.clientY-activeDrag.y));
+    else{
+      const point=scenePosition(event),time=eventTime(event);
+      workTool(point.x-activeDrag.point.x,point.y-activeDrag.point.y,(time-activeDrag.time)/1000);
+      activeDrag.point=point;
+      activeDrag.time=time;
+    }
     activeDrag.x=event.clientX;activeDrag.y=event.clientY;
-    setCamera(moveView(state.camera,deltaX,deltaY));
   },{signal:listeners.signal});
   for(const type of ['pointerup','pointercancel','lostpointercapture']){
     document.addEventListener(type,event=>{
-      if(activeDrag?.id!==event.pointerId)return;
-      activeDrag=null;
-      delete canvas.dataset.dragging;
+      endDrag(event.pointerId);
     },{capture:true,signal:listeners.signal});
   }
   canvas.addEventListener('keydown',event=>{
     const direction={ArrowLeft:[-9,0],ArrowRight:[9,0],ArrowUp:[0,-9],ArrowDown:[0,9]}[event.key];
-    if(direction){
+    if(event.key==='Escape'&&cup.tool!=='cup'&&!cup.transfer){
+      event.preventDefault();changeTool('cup');
+    }else if(event.key===' '&&cup.tool!=='cup'&&!cup.transfer&&!activePour&&!activeDrag){
+      event.preventDefault();
+      keyboardDirection*=-1;
+      cup.beginToolDrag();
+      const shaking=cup.tool==='shake';
+      workTool(keyboardDirection*(shaking?48:23),keyboardDirection*(shaking?23:4),0.035);
+      cup.endToolDrag();
+    }else if(direction){
       event.preventDefault();setCamera(moveView(state.camera,...direction));
     }else if(event.key==='Home'){
       event.preventDefault();setCamera(boundedView());
@@ -585,6 +671,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   return {dispose(){
     cancelReveal();
     finishPour(performance.now(),'interrupted');
+    endDrag();
     state.airSnapshot=cup.airSnapshot();
     listeners.abort();
     cup.dispose();

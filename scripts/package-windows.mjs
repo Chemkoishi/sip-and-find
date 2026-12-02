@@ -59,7 +59,7 @@ await cp('database/v4-coverage.json',resolve(appDir,'database/v4-coverage.json')
 await cp('database/name-translation-report.json',resolve(appDir,'database/name-translation-report.json'));
 await cp('database/drink-names.csv',resolve(appDir,'database/drink-names.csv'));
 await cp('database/licenses',resolve(appDir,'database/licenses'),{recursive:true});
-await writeFile(resolve(output,'开始使用.txt'), `微醺手册 v${packageData.version}\r\n\r\n解压后双击「微醺手册.exe」启动。请保留整个文件夹。\r\n\r\n进入「调酒实验台」可按量选料、倒料、加冰和摇和，再点击「匹配酒谱并打分」。\r\n在列表、详情或跟做中点击中文、原文或中外文对照，立即切换酒名与步骤。\r\n白朗姆、金朗姆、黑朗姆等规格各自可选。搜索品牌可找到对应规格，配方详情保留原方指定材料。\r\n在详情切换同名配方版本，或打开同系列配方对比。\r\n\r\n内置 ${recipeData.length} 份离线配方，逐条保存来源。部分步骤使用参考译文。\r\n支持多酒柜、库存匹配、收藏、个人配方、用量换算、调酒记录和清单。\r\n个人资料存放在本机。可通过右上角的导出、导入备份在设备间转移。\r\n`);
+await writeFile(resolve(output,'开始使用.txt'), `微醺手册 v${packageData.version}\r\n\r\n解压后双击「微醺手册.exe」启动。请保留整个文件夹。\r\n\r\n进入「调酒实验台」可选料、倒料和加冰。点击「搅拌」或「摇和」后拖动工具，拖动背景可转动视角。倒回原杯后点击「对照常见配方」评分。\r\n在列表、详情或跟做中点击中文、原文或中外文对照，立即切换酒名与步骤。\r\n白朗姆、金朗姆、黑朗姆等规格各自可选。搜索品牌可找到对应规格，配方详情保留原方指定材料。\r\n在详情切换同名配方版本，或打开同系列配方对比。\r\n\r\n内置 ${recipeData.length} 份离线配方，逐条保存来源。部分步骤使用参考译文。\r\n支持多酒柜、库存匹配、收藏、个人配方、用量换算、调酒记录和清单。\r\n个人资料存放在本机。可通过右上角的导出、导入备份在设备间转移。\r\n`);
 const checksum=await import('node:crypto');
 const fs=await import('node:fs/promises');
 const data=await fs.readFile(resolve(output,'微醺手册.exe'));

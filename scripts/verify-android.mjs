@@ -53,7 +53,7 @@ const webFiles=['index.html','app.mjs','data/library-meta.mjs','data/recipes.mjs
   'data/classic-series.mjs','core/recipe-text.mjs','styles.css','lab/lab.css','lab/index.mjs','lab/ingredients.mjs',
   'lab/cup-view.mjs','lab/physics.mjs','lab/scoring.mjs','lab/measure-ui.mjs','lab/result-view.mjs',
   'lab/pour-meter.mjs','lab/liquid-layers.mjs','lab/optics.mjs','lab/air-effects.mjs','lab/render-air.mjs','lab/recipe-bank.mjs',
-  'lab/glass-shapes.mjs','lab/glass-view.mjs','lab/cup-scene.mjs','lab/studio.mjs'];
+  'lab/glass-shapes.mjs','lab/glass-view.mjs','lab/cup-scene.mjs','lab/studio.mjs','lab/tool-scene.mjs','lab/shaker-liquid.mjs'];
 const databaseFiles=['cocktails.sqlite','v4-coverage.json','licenses/SOURCES.md'];
 const assets=Object.fromEntries([
   ...webFiles.map(file=>['assets/public/'+file,'web/'+file]),
@@ -98,6 +98,7 @@ const pours=await readJson('test-output/lab-pour-browser-results.json').catch(()
 const visuals=await readJson('test-output/lab-visual-browser-results.json').catch(()=>null);
 const glass=await readJson('test-output/lab-glass-browser-results.json').catch(()=>null);
 const studio=await readJson('test-output/lab-studio-browser-results.json').catch(()=>null);
+const tools=await readJson('test-output/lab-tools-browser-results.json').catch(()=>null);
 const bank=commonRecipeBank(await readJson(resolve(temp,'assets/public/data/recipes.json')));
 assert.ok(bank.length>=200&&bank.length<=300);
 Object.assign(report,{
@@ -110,6 +111,7 @@ Object.assign(report,{
   visualBrowserChecks:visuals?.failed===0?visuals.passed.length:null,gameReferenceRecipes:bank.length,
   glassBrowserChecks:glass?.failed===0?glass.passed.length:null,
   studioBrowserChecks:studio?.failed===0?studio.passed.length:null,
+  toolBrowserChecks:tools?.failed===0?tools.passed.length:null,
   androidRuntimeTested:Boolean(runtime?.apkSha256===report.sha256 && runtime.passed),
   physicalDeviceTested:Boolean(runtime?.apkSha256===report.sha256 && runtime.passed && runtime.physicalDevice)
 });

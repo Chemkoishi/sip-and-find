@@ -80,6 +80,9 @@
   font-size: 14px;
 }
 .lab-gestures button:hover:not(:disabled) { color: #fff; border-color: #f6d0a0; background: rgba(250,222,198,.18); }
+.lab-gestures button[aria-pressed="true"] { color: #ffe6b8; border-color: #edbc7a; background: rgba(236,173,104,.22); }
+.lab-gestures button[data-lab-action="return"] { grid-column: 1 / -1; }
+.lab-gestures button[hidden] { display: none; }
 .lab-gestures button:disabled { opacity: .5; }
 .lab-capacity-note { margin: 8px 0 0; color: #e6c4ad; font-size: 12px; text-align: center; line-height: 1.45; }
 .lab-glass-warning { margin: 5px 0 0; color: #ffe1ad; font-size: 14px; line-height: 1.45; }
