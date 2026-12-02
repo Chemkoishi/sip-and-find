@@ -1,4 +1,5 @@
 import {STAGE,glassById,glassRadius,liquidLevel} from './glass-shapes.mjs';
+import {shakerChamber,shakerPlane} from './shaker-liquid.mjs';
 
 export const MAX_PARTICLES=192;
 export const MAX_BUBBLES=44;
@@ -40,6 +41,11 @@ export class CupPhysics {
   swirl=0;
   energy=0;
   time=0;
+  sealed=false;
+  sloshAngle=0;
+  sloshSpeed=0;
+  driveX=0;
+  driveY=0;
 
   constructor(random=Math.random,glass=originalGlass) {
     this.random=random;
@@ -57,6 +63,10 @@ export class CupPhysics {
   surface(x,volume=this.volume) {
     const {glass}=this;
     const fill=clamp(volume/glass.capacity,0,1);
+    if(this.sealed && Math.cos(this.sloshAngle)>0.24){
+      const plane=shakerPlane(fill,this.sloshAngle);
+      return clamp((plane.level-x*plane.x)/plane.y,shakerChamber.top,shakerChamber.bottom);
+    }
     const tilt=(x-SCENE.center)/glass.topHalf;
     return liquidLevel(glass,volume)
       + this.wave*tilt*fill
@@ -111,6 +121,43 @@ export class CupPhysics {
     }
   }
 
+  shakeImpulse(x,y){
+    if(!this.sealed)return;
+    this.driveX=clamp(this.driveX+x*4.8,-4900,4900);
+    this.driveY=clamp(this.driveY+y*4.8,-4900,4900);
+    this.energy=Math.max(this.energy,Math.min(1,Math.hypot(x,y)/620));
+    for(let i=0;i<this.count;i++){
+      this.vx[i]=clamp(this.vx[i]+x*0.49,-630,630);
+      this.vy[i]=clamp(this.vy[i]+y*0.58,-680,680);
+    }
+  }
+
+  stepShaker(dt){
+    const gravity=460;
+    const target=Math.atan2(this.driveX,gravity+this.driveY);
+    const difference=Math.atan2(Math.sin(target-this.sloshAngle),Math.cos(target-this.sloshAngle));
+    this.sloshSpeed=clamp(this.sloshSpeed+(difference*142-this.sloshSpeed*10.8)*dt,-13,13);
+    const angle=this.sloshAngle+this.sloshSpeed*dt;
+    this.sloshAngle=Math.atan2(Math.sin(angle),Math.cos(angle));
+    this.driveX*=Math.exp(-dt*4.6);
+    this.driveY*=Math.exp(-dt*4.6);
+    const plane=shakerPlane(this.volume/this.glass.capacity,this.sloshAngle);
+    const pulling=Math.min(1400,gravity+Math.hypot(this.driveX,this.driveY)*0.26);
+    for(let i=0;i<this.count;i++){
+      const projected=plane.x*this.x[i]+plane.y*this.y[i];
+      const submerged=projected>=plane.level;
+      const depth=this.kind[i]===ice?0.17:this.depth[i];
+      const targetDepth=plane.level+(plane.end-plane.level)*depth;
+      const force=submerged?clamp((targetDepth-projected)*19,-1350,1350):pulling;
+      const damping=Math.exp(-dt*(submerged?3.15:0.58));
+      this.vx[i]=clamp((this.vx[i]+(force*plane.x+this.driveX*0.14)*dt)*damping,-640,640);
+      this.vy[i]=clamp((this.vy[i]+(force*plane.y+this.driveY*0.14)*dt)*damping,-690,690);
+      this.x[i]+=this.vx[i]*dt;
+      this.y[i]+=this.vy[i]*dt;
+      this.boundary(i);
+    }
+  }
+
   step(seconds) {
     const dt=clamp(seconds,0,0.04);
     if(!dt)return;
@@ -121,6 +168,13 @@ export class CupPhysics {
     this.swirl*=Math.max(0,1-dt*1.25);
     this.energy*=Math.max(0,1-dt*1.4);
 
+    if(this.sealed)this.stepShaker(dt);
+    else this.stepOpenGlass(dt);
+    this.collide();
+    for(let i=0;i<this.count;i++)this.boundary(i);
+  }
+
+  stepOpenGlass(dt){
     const {rim,floor}=this.glass;
     for(let i=0;i<this.count;i++){
       const y=this.y[i], x=this.x[i], r=this.radius[i], kind=this.kind[i];
@@ -144,12 +198,26 @@ export class CupPhysics {
       this.y[i]+=this.vy[i]*dt;
       this.boundary(i);
     }
-    this.collide();
-    for(let i=0;i<this.count;i++)this.boundary(i);
   }
 
   boundary(index) {
     const radius=this.radius[index];
+    if(this.sealed){
+      const {left,right,top,bottom}=shakerChamber;
+      const x=clamp(this.x[index],left+radius,right-radius);
+      const y=clamp(this.y[index],top+radius,bottom-radius);
+      if(x!==this.x[index]){
+        this.vx[index]*=-0.46;
+        this.vy[index]*=0.92;
+      }
+      if(y!==this.y[index]){
+        this.vy[index]*=-0.41;
+        this.vx[index]*=0.89;
+      }
+      this.x[index]=x;
+      this.y[index]=y;
+      return;
+    }
     const {rim,floor}=this.glass;
     if(this.y[index]>floor-radius){
       this.y[index]=floor-radius;
@@ -206,6 +274,14 @@ export class CupPhysics {
     this.count=0;this.iceCount=0;this.recycled=0;
     this.volume=0;this.targetVolume=0;
     this.wave=0;this.waveVelocity=0;this.swirl=0;this.energy=0;this.time=0;
+    this.settleShaker();
+  }
+
+  settleShaker(){
+    this.sloshAngle=0;
+    this.sloshSpeed=0;
+    this.driveX=0;
+    this.driveY=0;
   }
 
   get bufferBytes() {

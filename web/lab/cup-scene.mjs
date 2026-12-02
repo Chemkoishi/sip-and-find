@@ -3,12 +3,14 @@ import {paints} from './liquid-layers.mjs';
 import {blendOptics,opticalSample} from './optics.mjs';
 import {drawBubbles,drawFoam} from './render-air.mjs';
 import {drawStudioAmbience,drawStudioReflection} from './studio.mjs';
+import {shakerBand,shakerPlane} from './shaker-liquid.mjs';
 
 const rgb=(color,alpha)=>'rgba('+color.map(Math.round).join(',')+','+alpha+')';
 const dots=paints.map(color=>rgb(color,0.78));
 const circle=Math.PI*2;
 
-function background(ctx,view){
+export function drawBench(ctx,view,gauge=true){
+  ctx.clearRect(0,0,STAGE.width,STAGE.height);
   const {glass}=view;
   const base=glass.stand?.[0]??glass.floor;
   const ground=Math.min(STAGE.height-8,view.height(base)+10);
@@ -21,6 +23,7 @@ function background(ctx,view){
   ctx.moveTo(STAGE.center+width+8,ground);ctx.lineTo(321,ground);
   ctx.stroke();
 
+  if(!gauge)return;
   const guide=Math.min(STAGE.width-43,STAGE.center+glass.topHalf+15);
   ctx.font='11px system-ui, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
   for(let mark=4;mark>=1;mark--){
@@ -29,6 +32,40 @@ function background(ctx,view){
     ctx.fillStyle='#dec0ab';ctx.fillText(String(ml),guide+13,y);
     ctx.strokeStyle='rgba(239,193,149,.44)';
     ctx.beginPath();ctx.moveTo(guide,y);ctx.lineTo(guide+9,y);ctx.stroke();
+  }
+}
+
+function shakenSurface(ctx,physics,layers,mixing,view){
+  const total=layers.reduce((sum,layer)=>sum+layer.ml,0);
+  if(total<0.001)return;
+  const filled=physics.volume/view.glass.capacity;
+  let below=0;
+  for(const layer of layers){
+    if(layer.ml<0.001)continue;
+    const lower=filled*below/total;
+    below+=layer.ml;
+    const upper=filled*below/total;
+    const points=shakerBand(lower,upper,physics.sloshAngle);
+    const optics=mixing?blendOptics(layer.optics,mixing.target.optics,mixing.progress):layer.optics;
+    const sample=opticalSample(optics,1.05);
+    ctx.beginPath();
+    for(const [index,[x,y]] of points.entries()){
+      const point=view.worldPoint(x,y);
+      if(index===0)ctx.moveTo(point.x,point.y);else ctx.lineTo(point.x,point.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle=rgb(sample.rgb,Math.min(0.97,sample.alpha+0.1));ctx.fill();
+    if(below<total-0.001)continue;
+
+    const plane=shakerPlane(upper,physics.sloshAngle);
+    const surface=points.filter(([x,y])=>Math.abs(plane.x*x+plane.y*y-plane.level)<0.01);
+    if(surface.length<2)continue;
+    const from=view.worldPoint(...surface[0]),to=view.worldPoint(...surface.at(-1));
+    const ripple=Math.sin(physics.time*13)*physics.energy*6;
+    ctx.beginPath();ctx.moveTo(from.x,from.y);
+    ctx.quadraticCurveTo((from.x+to.x)/2+plane.x*ripple,(from.y+to.y)/2+plane.y*ripple,to.x,to.y);
+    ctx.strokeStyle=rgb(sample.rgb.map(channel=>channel+(255-channel)*0.46),0.72);
+    ctx.lineWidth=1.6;ctx.stroke();
   }
 }
 
@@ -105,7 +142,7 @@ function fallingStream(ctx,physics,sample,view){
   ctx.lineWidth=1.35;ctx.strokeStyle='rgba(255,245,222,.42)';ctx.stroke();ctx.lineCap='butt';
 }
 
-function particle(ctx,physics,i,dropSample,view){
+function particle(ctx,physics,i,dropSample,view,plane){
   const worldX=physics.x[i],worldY=physics.y[i],r=physics.radius[i];
   const point=worldY<view.glass.rim?view.worldPoint(worldX,worldY)
     :view.particle(worldX,worldY,(physics.depth[i]*3.618)%1,r);
@@ -125,7 +162,7 @@ function particle(ctx,physics,i,dropSample,view){
     ctx.strokeStyle='rgba(244,255,255,.55)';ctx.stroke();ctx.restore();
     return;
   }
-  const submerged=physics.volume>0.2&&worldY>=physics.surface(worldX);
+  const submerged=physics.volume>0.2&&(plane?worldX*plane.x+worldY*plane.y>=plane.level:worldY>=physics.surface(worldX));
   if(physics.kind[i]===0&&submerged){
     if(physics.energy<0.09)return;
     ctx.beginPath();ctx.arc(x,y,r*0.4,0,circle);
@@ -162,11 +199,9 @@ function reflections(ctx,view){
   }
 }
 
-export function drawCupScene(ctx,physics,view,{layers,mixing,streamSample,dropSample,air,head,look}){
+export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSample,air,head,look}){
   const {rim,floor,topHalf}=view.glass;
-  ctx.clearRect(0,0,STAGE.width,STAGE.height);
-  background(ctx,view);
-  drawStudioAmbience(ctx,view,look);
+  const plane=physics.sealed?shakerPlane(physics.volume/view.glass.capacity,physics.sloshAngle):null;
   ctx.save();
   ctx.globalAlpha=look.opacity;
   if(look.lift)ctx.translate(0,look.lift);
@@ -178,10 +213,11 @@ export function drawCupScene(ctx,physics,view,{layers,mixing,streamSample,dropSa
   glassLight.addColorStop(0.82,'rgba(238,208,196,.035)');
   glassLight.addColorStop(1,'rgba(227,195,190,.16)');
   ctx.fillStyle=glassLight;ctx.fill();ctx.save();ctx.clip();
-  pourSurface(ctx,physics,layers,mixing,view);
-  for(let i=0;i<physics.count;i++)if(physics.y[i]>=rim)particle(ctx,physics,i,dropSample,view);
-  drawBubbles(ctx,air,physics,view);
-  drawFoam(ctx,head,physics,view);
+  if(plane)shakenSurface(ctx,physics,layers,mixing,view);
+  else pourSurface(ctx,physics,layers,mixing,view);
+  for(let i=0;i<physics.count;i++)if(physics.y[i]>=rim)particle(ctx,physics,i,dropSample,view,plane);
+  if(air&&(!plane||plane.y>0.55))drawBubbles(ctx,air,physics,view);
+  if(head&&(!plane||plane.y>0.72))drawFoam(ctx,head,physics,view);
   reflections(ctx,view);
   drawStudioReflection(ctx,view,look);
   ctx.restore();
@@ -194,4 +230,10 @@ export function drawCupScene(ctx,physics,view,{layers,mixing,streamSample,dropSa
   ctx.strokeStyle='rgba(255,231,210,'+(0.65+look.glow*0.22)+')';ctx.lineWidth=1.35;ctx.stroke();
   if(streamSample)fallingStream(ctx,physics,streamSample,view);
   ctx.restore();
+}
+
+export function drawCupScene(ctx,physics,view,data){
+  drawBench(ctx,view);
+  drawStudioAmbience(ctx,view,data.look);
+  drawVessel(ctx,physics,view,data);
 }

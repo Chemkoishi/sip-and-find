@@ -46,11 +46,17 @@ function makeLevels(glass){
   return levels;
 }
 
-export const glasses=shapes.map(shape=>{
+function withLevels(shape){
   const glass={...shape,rim:shape.profile[0][0],floor:shape.profile.at(-1)[0],
     topHalf:shape.profile[0][1],bottomHalf:shape.profile.at(-1)[1]};
   return {...glass,levels:makeLevels(glass)};
-});
+}
+
+export const glasses=shapes.map(withLevels);
+export const toolGlasses={
+  stir:withLevels({id:'mixing-glass',name:'搅拌杯',capacity:640,profile:[[65,71],[92,68],[210,65],[222,62]],facets:10}),
+  shake:withLevels({id:'shaker',name:'摇酒壶',capacity:800,profile:[[59,56],[80,57],[198,51],[222,48]]})
+};
 const byId=new Map(glasses.map(glass=>[glass.id,glass]));
 export const glassById=id=>byId.get(id)??byId.get(DEFAULT_GLASS);
 

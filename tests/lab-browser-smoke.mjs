@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
+import {dragTool,enterTool} from './lab-tool-gestures.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
 const origin='http://127.0.0.1:4317';
@@ -53,16 +54,21 @@ try{
     await labAction('ice');
     assert.match(await text('#lab-pours'),/冰块\s*1 块/);
     const before=await page.locator('#lab-canvas').evaluate(canvas=>canvas.toDataURL());
-    await labAction('stir');
+    await enterTool(page,'stir');
+    assert.equal(await page.locator('#lab-canvas').getAttribute('data-mixing'),'idle');
+    await dragTool(page,'stir');
     await page.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.motion==='active');
     await page.waitForFunction(initial=>document.querySelector('#lab-canvas')?.toDataURL()!==initial,before);
-    await labAction('shake');
+    await enterTool(page,'shake');
+    await dragTool(page,'shake');
     await page.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.motion==='idle',null,{timeout:6000});
     assert.match(await text('#lab-volume'),/^90 mL$/);
     await page.screenshot({path:'test-output/v4.2-lab-desktop.png',fullPage:true});
   });
   await verify('自动识别尼格罗尼，显示用量明细和真实原配方',async()=>{
     await labAction('score');
+    await page.locator('#lab-results [data-open="negroni"]').waitFor();
+    assert.equal(await page.locator('#lab-canvas').getAttribute('data-tool'),'cup');
     assert.match(await text('#lab-results'),/尼格罗尼[\s\S]*100/);
     assert.match(await text('.lab-difference'),/用量相符/);
     assert.equal(await page.locator('#lab-results [data-open="negroni"]').count(),1);

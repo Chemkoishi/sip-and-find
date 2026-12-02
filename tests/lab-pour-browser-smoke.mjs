@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
+import {dragTool,enterTool} from './lab-tool-gestures.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
 const origin='http://127.0.0.1:4317';
@@ -48,7 +49,7 @@ async function holdAt(page,cdp){
   await page.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='true');
   return point;
 }
-function colorDifference(){
+function colorDifference([x,top,bottom]){
   const canvas=document.querySelector('#lab-canvas');
   const ctx=canvas.getContext('2d');
   const hue=(x,y)=>{
@@ -59,7 +60,7 @@ function colorDifference(){
     }
     return green/all;
   };
-  return Math.abs(hue(151,188)-hue(151,211));
+  return Math.abs(hue(x,top)-hue(x,bottom));
 }
 
 await mkdir('test-output',{recursive:true});
@@ -86,18 +87,22 @@ try{
     await desktop.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.motion==='idle');
     const canvas=get(desktop,'#lab-canvas');
     assert.equal(await canvas.getAttribute('data-layers'),'2');
-    const before=await desktop.evaluate(colorDifference);
+    const before=await desktop.evaluate(colorDifference,[151,188,211]);
     assert.ok(before>0.04,`Layers are not visually distinct: ${before}`);
     await desktop.screenshot({path:'test-output/v4.3-layers.png',fullPage:true});
-    await click(desktop,'[data-lab-action="stir"]');
+    await enterTool(desktop,'stir');
+    const sample=[129,200,214];
+    const toolBefore=await desktop.evaluate(colorDifference,sample);
+    assert.ok(toolBefore>0.035,`The liquid arrived in separate layers: ${toolBefore}`);
+    await dragTool(desktop,'stir');
     assert.equal(await canvas.getAttribute('data-mixing'),'active');
     assert.equal(await canvas.getAttribute('data-layers'),'2');
     await desktop.waitForTimeout(750);
-    const middle=await desktop.evaluate(colorDifference);
-    assert.ok(middle>0.012&&middle<before,`Expected a visible intermediate blend: ${before} → ${middle}`);
+    const middle=await desktop.evaluate(colorDifference,sample);
+    assert.ok(middle>0.008&&middle<toolBefore,`Expected a visible intermediate blend: ${toolBefore} → ${middle}`);
     await desktop.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.mixing==='idle');
     assert.equal(await canvas.getAttribute('data-layers'),'1');
-    const after=await desktop.evaluate(colorDifference);
+    const after=await desktop.evaluate(colorDifference,sample);
     assert.ok(after<0.025&&after<middle,`Final blend is uneven: ${middle} → ${after}`);
     assert.equal(await ml(desktop,'#lab-volume'),100);
     await click(desktop,'#navigation [data-view="library"]');await openLab(desktop);

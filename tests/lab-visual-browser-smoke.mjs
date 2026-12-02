@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
+import {dragTool,enterTool} from './lab-tool-gestures.mjs';
 import recipes from '../web/data/recipes.mjs';
 import {commonRecipeBank} from '../web/lab/recipe-bank.mjs';
 const require=createRequire(import.meta.url);
@@ -71,11 +72,14 @@ try{
     await pour('other','egg-white',20);
     await whenStill();
     assert.equal(await canvas.getAttribute('data-foam'),'none');
-    await action('stir');await whenStill();
+    await enterTool(page,'stir');await dragTool(page,'stir');await whenStill();
     assert.equal(await canvas.getAttribute('data-foam'),'none');
-    await action('shake');
+    await enterTool(page,'shake');
+    assert.equal(await canvas.getAttribute('data-foam'),'none');
+    await dragTool(page,'shake');
     await page.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.foam==='protein');
     await whenStill();
+    await enterTool(page,'cup');
     const cap=await shade(155,170),liquid=await shade(155,196);
     assert.ok(cap[0]>218&&cap[1]>201&&cap[2]>175,`Foam pixel: ${cap.join(',')}`);
     assert.ok(cap[2]>liquid[2]+30);
