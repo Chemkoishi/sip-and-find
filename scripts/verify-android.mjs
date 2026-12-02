@@ -49,7 +49,8 @@ for(const version of ['3.0.0','4.0.0','4.1.0','4.2.0','4.3.0','4.4.0','4.5.0','4
   checkedEarlierVersions.push(version);
 }
 
-const webFiles=['index.html','app.mjs','data/library-meta.mjs','data/recipes.mjs','data/recipes.json','data/drink-names.json','data/stock-groups.mjs',
+const webFiles=['index.html','app.mjs','translation-view.mjs','translation.css','core/translation.mjs',
+  'core/page-translation.mjs','data/interface-language.mjs','data/library-meta.mjs','data/recipes.mjs','data/recipes.json','data/drink-names.json','data/stock-groups.mjs',
   'data/classic-series.mjs','core/recipe-text.mjs','styles.css','lab/lab.css','lab/index.mjs','lab/ingredients.mjs',
   'lab/cup-view.mjs','lab/physics.mjs','lab/scoring.mjs','lab/measure-ui.mjs','lab/result-view.mjs',
   'lab/pour-meter.mjs','lab/liquid-layers.mjs','lab/optics.mjs','lab/air-effects.mjs','lab/render-air.mjs','lab/recipe-bank.mjs',
