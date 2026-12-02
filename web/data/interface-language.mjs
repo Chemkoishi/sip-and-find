@@ -18,12 +18,16 @@ export const interfacePairs = `微醺手册|Sip & Find
 全部酒谱|All recipes
 同名配方合并展示，打开后可查看和比较不同来源的版本。|Recipes with the same name are grouped together. Open a recipe to view and compare versions from different sources.
 酒柜|Bar
+我的|Me
+我的功能|My features
+返回我的|Back to Me
 我的酒柜|My bar
 保存家中、聚会等不同场景的库存和工具。|Save separate ingredient and tool inventories for home, parties and other occasions.
 收藏|Saved
 收藏与最近|Favorites and recent
 常喝的一杯、刚看过的配方，都放在这里。|Find your favorites and recently viewed recipes here.
 记录|Log
+历史记录|Mixing history
 调酒记录|Mixing log
 记下评分和心得，慢慢找到喜欢的比例。|Save ratings and notes as you find the proportions you like.
 配方|Recipe

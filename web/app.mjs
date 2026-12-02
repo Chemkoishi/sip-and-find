@@ -24,7 +24,21 @@ const state={view:'mix',query:'',materialQuery:'',source:'',alcohol:'',quality:'
 const publicMaterialAliases=sourceMaterialAliases(publicRecipes);
 let labState,labController;
 state.series='';
-const views=[['mix','选材','选材调酒','shaker','选好手边的材料，让下一杯灵感自然发生。'],['lab','试调','调酒实验台','shaker','自己选料、按量倒入，再和酒谱比一比。'],['library','酒谱','全部酒谱','book','同名配方合并展示，打开后可查看和比较不同来源的版本。'],['cabinet','酒柜','我的酒柜','bottle','保存家中、聚会等不同场景的库存和工具。'],['favorites','收藏','收藏与最近','heart','常喝的一杯、刚看过的配方，都放在这里。'],['history','记录','调酒记录','clock','记下评分和心得，慢慢找到喜欢的比例。'],['custom','配方','个人配方','plus','记录自己的创作，或在保留原版的基础上修订。'],['shopping','清单','补料清单','list','少买一项，也许就多了一杯选择。']];
+const mainViews=[
+ ['mix','选材','选材调酒','shaker','选好手边的材料，让下一杯灵感自然发生。'],
+ ['lab','试调','调酒实验台','shaker','自己选料、按量倒入，再和酒谱比一比。'],
+ ['library','酒谱','全部酒谱','book','同名配方合并展示，打开后可查看和比较不同来源的版本。'],
+ ['mine','我的','我的','person','']
+];
+const personalViews=[
+ ['cabinet','酒柜','我的酒柜','bottle','保存家中、聚会等不同场景的库存和工具。'],
+ ['favorites','收藏','收藏与最近','heart','常喝的一杯、刚看过的配方，都放在这里。'],
+ ['history','历史记录','调酒记录','clock','记下评分和心得，慢慢找到喜欢的比例。'],
+ ['custom','配方','个人配方','plus','记录自己的创作，或在保留原版的基础上修订。'],
+ ['shopping','清单','补料清单','list','少买一项，也许就多了一杯选择。']
+];
+const views=[...mainViews,...personalViews];
+const personalRoutes=new Set(personalViews.map(([id])=>id));
 const allRecipes=()=>[...publicRecipes,...data.recipes];
 const allMaterials=()=>[...catalog,...data.materials];
 const materialMap=()=>({...byId,...Object.fromEntries(data.materials.map(m=>[m.id,m]))});
@@ -38,7 +52,7 @@ const selected=()=>new Set(data.selection.materials.length&&data.preferences.imp
 const fmtDate=s=>new Date(s).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
 let toastTimeout,timer;
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').classList.remove('show'),4200);}
-function persist(){if(storageBlocked){toast('原有本地资料无法读取，请先导入备份恢复；当前修改只保留在本次窗口。');return;}try{saveData(localStorage,data);storeNativePersonalData(data).catch(()=>toast('安卓资料备份保存失败，请导出个人备份。'));}catch{toast('本机保存失败，请立即导出个人备份。');}}
+function persist(){refreshPersonalOverview();if(storageBlocked){toast('原有本地资料无法读取，请先导入备份恢复；当前修改只保留在本次窗口。');return;}try{saveData(localStorage,data);storeNativePersonalData(data).catch(()=>toast('安卓资料备份保存失败，请导出个人备份。'));}catch{toast('本机保存失败，请立即导出个人备份。');}}
 function download(filename,content,type='application/json'){return saveExport(filename,content,type).catch(()=>{toast('导出失败，请重试并选择可写的保存位置。');return false;});}
 function showUI(title,body){$('#ui-content').innerHTML=`<div class="dialog-top"><h2 id="ui-title">${e(title)}</h2><button class="icon-button" data-action="close-ui" aria-label="关闭窗口">${icon('close')}</button></div><div class="dialog-body">${body}</div>`;if(!$('#ui-dialog').open)$('#ui-dialog').showModal();}
 function fillDatalist(){ $('#material-options').innerHTML=allMaterials().filter(m=>m.category!=='method').map(m=>`<option value="${e(m.name)}">${e(m.english)} · ${e(m.id)}</option>`).join('');}
@@ -47,17 +61,56 @@ function resolveMaterial(value){
  const exact=items.find(m=>[m.id,m.name,m.english].some(label=>label.toLowerCase()===term));
  return exact?.id??items.find(m=>m.aliases.some(label=>label.toLowerCase()===term))?.id;
 }
+function renderNavigation(){
+ const activeTab=personalRoutes.has(state.view)?'mine':state.view;
+ $('#navigation').innerHTML=mainViews.map(([id,short,label,ic])=>`
+  <button type="button" class="nav-button ${activeTab===id?'active':''}" data-view="${id}" ${activeTab===id?'aria-current="page"':''}>
+   ${icon(ic)}<span class="nav-label">${label}</span><span class="nav-short">${short}</span>
+   ${id==='mine'?'<span class="nav-count" id="mine-shopping-count" hidden></span>':''}
+  </button>`).join('');
+}
+function pendingShopping(){return data.shopping.filter(item=>!item.checked).length;}
+function refreshPersonalOverview(){
+ const pending=pendingShopping();
+ const badge=$('#mine-shopping-count');
+ if(badge){
+  badge.textContent=pending;
+  badge.hidden=pending===0;
+ }
+ const menu=$('#mine-menu');
+ if(!menu)return;
+ const summaries={cabinet:profile().name,favorites:`${data.favorites.length} 款收藏`,history:`${data.logs.length} 条记录`,
+  custom:`${data.recipes.length} 份配方`,shopping:`${pending} 项待购`};
+ for(const label of menu.querySelectorAll('[data-mine-summary]'))label.textContent=summaries[label.dataset.mineSummary];
+}
+function renderMine(){
+ $('#page').innerHTML=`<nav class="surface mine-menu" id="mine-menu" aria-label="我的功能">
+  ${personalViews.map(([id,label,,ic])=>`<button type="button" class="mine-entry" data-view="${id}">
+   <span class="mine-icon">${icon(ic)}</span>
+   <span class="mine-copy"><strong>${label}</strong><small data-mine-summary="${id}"></small></span>
+   ${icon('arrow','mine-arrow')}
+  </button>`).join('')}
+ </nav>`;
+}
 function render(){
  labController?.dispose();
  labController=null;
- const view=views.find(v=>v[0]===state.view);$('#navigation').innerHTML=views.map(([id,short,label,ic])=>`<button class="nav-button ${state.view===id?'active':''}" data-view="${id}" ${state.view===id?'aria-current="page"':''}>${icon(ic)}<span class="nav-label">${label}</span><span class="nav-short">${short}</span>${id==='shopping'&&data.shopping.length?`<span class="nav-count">${data.shopping.filter(x=>!x.checked).length}</span>`:''}</button>`).join('');
- $('#breadcrumb').textContent=view[2];$('#page-heading').innerHTML=`<section class="page-heading"><div class="page-heading-copy"><span class="eyebrow">YOUR HOME BAR</span><h1>${view[2]}</h1><p>${view[4]}</p></div><div class="heading-art">${drinkArt('coupe','#d98a5f')}</div></section>${storageBlocked?`<div class="notice warn"><p>${e(loaded.warning)}</p><button data-action="export-recovery">导出未能读取的原始资料</button><button data-action="import">导入有效备份恢复</button></div>`:''}`;
+ const [,,title,,description]=views.find(([id])=>id===state.view);
+ const mine=state.view==='mine',personal=personalRoutes.has(state.view);
+ renderNavigation();
+ $('#breadcrumb').textContent=personal?`我的 · ${title}`:title;
+ $('#page-heading').innerHTML=`<section class="page-heading${mine?' mine-heading':''}"><div class="page-heading-copy">
+  ${personal?`<button type="button" class="mine-back" id="mine-back" data-view="mine">${icon('back')}返回我的</button>`:mine?'':'<span class="eyebrow">YOUR HOME BAR</span>'}
+  <h1>${title}</h1>${description?`<p>${description}</p>`:''}</div>${mine?'':`<div class="heading-art">${drinkArt('coupe','#d98a5f')}</div>`}</section>
+  ${storageBlocked?`<div class="notice warn"><p>${e(loaded.warning)}</p><button data-action="export-recovery">导出未能读取的原始资料</button><button data-action="import">导入有效备份恢复</button></div>`:''}`;
  if(['mix','library','favorites'].includes(state.view))renderWorkbench();
  else if(state.view==='lab')renderLab();
+ else if(mine)renderMine();
  else if(state.view==='cabinet')renderCabinet();
  else if(state.view==='history')renderHistory();
  else if(state.view==='custom')renderCustom();
  else renderShopping();
+ refreshPersonalOverview();
 }
 async function renderLab(){
  const page=$('#page');
@@ -243,7 +296,7 @@ function about() {
 document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="https:"]');if(isAndroid&&link){event.preventDefault();openExternal(link.href).catch(()=>toast('未能打开外部浏览器。'));return;}
  const b=event.target.closest('button,[data-action="home"]');if(!b||b.disabled)return;
- if(b.dataset.view){state.view=b.dataset.view;state.limit=40;state.query='';state.source='';state.series='';render();return;}
+ if(b.dataset.view){state.view=b.dataset.view;state.limit=40;state.query='';state.source='';state.series='';render();window.scrollTo(0,0);return;}
  if(b.dataset.recipeLanguage){
    data.preferences.recipeLanguage=b.dataset.recipeLanguage;persist();
    if($('#detail-dialog').open)openDetail(state.detailId,{reset:false,remember:false});
@@ -347,7 +400,7 @@ document.addEventListener('toggle',event=>{
 },true);
 document.addEventListener('keydown',event=>{if(event.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName)&&!$$('dialog[open]').length){event.preventDefault();$('#recipe-search')?.focus();}});
 let lastNativeBack=0;
-window.addEventListener('native-back',()=>{if(!isAndroid)return;for(const id of ['ui-dialog','practice-dialog','detail-dialog'])if($('#'+id).open){$('#'+id).close();return;}if(state.view!=='mix'){state.view='mix';render();return;}if(Date.now()-lastNativeBack<2000)exitAndroid();else {lastNativeBack=Date.now();toast('再按一次返回键退出。');}});
+window.addEventListener('native-back',()=>{if(!isAndroid)return;for(const id of ['ui-dialog','practice-dialog','detail-dialog'])if($('#'+id).open){$('#'+id).close();return;}if(state.view!=='mix'){state.view=personalRoutes.has(state.view)?'mine':'mix';render();window.scrollTo(0,0);return;}if(Date.now()-lastNativeBack<2000)exitAndroid();else {lastNativeBack=Date.now();toast('再按一次返回键退出。');}});
 document.addEventListener('visibilitychange',()=>{if(isAndroid&&document.hidden&&state.practice){pauseTimer();if($('#practice-dialog').open)renderPractice();}});
 $('#app-brand-version').textContent = `SIP & FIND · ${libraryMeta.appVersion}`;
 let translationCatalog;

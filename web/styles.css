@@ -164,6 +164,28 @@ footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line);
 .panel-heading h2 .icon { color: var(--wine); }
 .surface h3 { margin-top: 18px; }
 .collection-tabs { margin: 0 0 14px; }
+.mine-heading, .mine-menu { max-width: 720px; }
+.surface.mine-menu { padding: 0; overflow: hidden; }
+.mine-entry {
+  display: grid; grid-template-columns: 42px minmax(0,1fr) 20px; align-items: center; gap: 12px;
+  width: 100%; min-height: 66px; padding: 10px 16px;
+  border: 0; border-radius: 0; background: transparent; text-align: left; color: var(--ink);
+}
+.mine-entry + .mine-entry { border-top: 1px solid var(--line); }
+.mine-entry:hover:not(:disabled) { background: var(--paper); }
+.mine-entry:focus-visible { outline-offset: -3px; }
+.mine-icon {
+  display: grid; place-items: center; width: 42px; height: 42px;
+  border-radius: 12px; background: var(--amber-soft); color: var(--wine);
+}
+.mine-copy { display: grid; gap: 2px; min-width: 0; }
+.mine-copy small { color: var(--muted); overflow-wrap: anywhere; }
+.mine-arrow { color: var(--wine); }
+.mine-back {
+  min-height: 42px; padding: 3px 8px; margin: -6px 0 1px -8px;
+  background: transparent; color: #ffe2af; border: 1px solid transparent;
+}
+.mine-back:hover:not(:disabled) { color: #fff; border-color: rgba(255,239,207,.45); background: rgba(255,239,207,.12); }
 
 /* ---------- 选材工作台 ---------- */
 .workbench { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: 22px; align-items: start; }
