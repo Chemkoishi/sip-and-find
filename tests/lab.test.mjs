@@ -12,6 +12,7 @@ import {commonRecipeBank} from '../web/lab/recipe-bank.mjs';
 import {glasses,glassById,glassHasRoom,liquidLevel,toolGlasses} from '../web/lab/glass-shapes.mjs';
 import {GlassProjection,boundedView,moveView,VIEW_LIMIT} from '../web/lab/glass-view.mjs';
 import {shakerBand,shakerChamber} from '../web/lab/shaker-liquid.mjs';
+import {advanceTool,createToolMotion,grabTool,guideTool,releaseTool,spoonPoints} from '../web/lab/tool-motion.mjs';
 
 const dose=(id,quantity,unit='ml')=>({id,quantity,unit});
 const recipe=id=>recipes.find(item=>item.id===id);
@@ -294,4 +295,45 @@ test('摇酒壶往复加速时液滴能到达壶盖并受到封闭边界约束',
   assert.ok(largestTilt>Math.PI/2);
   assert.equal(cup.volume,120);
   assert.ok(cup.count<=MAX_CUP_PARTICLES);
+});
+
+test('摇壶有加速和制动，松手后沿连续轨迹回位',()=>{
+  const motion=createToolMotion();
+  const view=new GlassProjection(toolGlasses.shake,boundedView());
+  grabTool(motion,'shake',view,{x:180,y:120});
+  guideTool(motion,'shake',view,{x:225,y:135});
+  assert.equal(motion.x,0);
+  const first=advanceTool(motion,'shake',1/30);
+  assert.ok(motion.x>0&&motion.x<45);
+  assert.ok(first.impulseX<0);
+  for(let tick=0;tick<4;tick++)advanceTool(motion,'shake',1/30);
+  guideTool(motion,'shake',view,{x:135,y:109});
+  const brake=advanceTool(motion,'shake',1/30);
+  assert.ok(brake.impulseX>0);
+  assert.ok(motion.x>0);
+  releaseTool(motion,'shake');
+  advanceTool(motion,'shake',1/30);
+  assert.ok(Math.abs(motion.x)>0.1);
+  for(let tick=0;tick<38;tick++)advanceTool(motion,'shake',1/30);
+  assert.ok(Math.hypot(motion.x,motion.y)<0.1);
+  assert.ok(Math.hypot(motion.velocityX,motion.velocityY)<0.2);
+});
+
+test('吧勺沿投影轨道绕杯，越过角度边界时平顺跟随',()=>{
+  const view=new GlassProjection(toolGlasses.stir,boundedView(19,13));
+  const motion=createToolMotion();
+  const start=2.91;
+  motion.spoon=start;
+  grabTool(motion,'stir',view,spoonPoints(view,start,0).grip);
+  guideTool(motion,'stir',view,spoonPoints(view,-2.86,0).grip);
+  const target=motion.targetSpoon;
+  assert.ok(target>Math.PI&&target-start<0.65);
+  const step=advanceTool(motion,'stir',1/30);
+  assert.ok(step.turn>0&&motion.spoon<target);
+  const before=motion.spoon;
+  releaseTool(motion,'stir');
+  advanceTool(motion,'stir',1/30);
+  assert.ok(motion.spoon>before);
+  for(let tick=0;tick<25;tick++)advanceTool(motion,'stir',1/30);
+  assert.ok(Math.abs(motion.spoon-motion.targetSpoon)<0.005);
 });

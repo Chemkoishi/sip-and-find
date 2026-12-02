@@ -42,7 +42,7 @@ const fingerprint=digest(verified);
 assert.ok(fingerprint);
 assert.match(verified,/APK Signature Scheme v[23]\): true/);
 const checkedEarlierVersions=[];
-for(const version of ['3.0.0','4.0.0','4.1.0','4.2.0','4.3.0','4.4.0','4.5.0','4.6.0','4.6.1','0.9.0'].filter(version=>version!==pkg.version)){
+for(const version of ['3.0.0','4.0.0','4.1.0','4.2.0','4.3.0','4.4.0','4.5.0','4.6.0','4.6.1','0.9.0','0.9.1'].filter(version=>version!==pkg.version)){
   const previous=resolve(process.env.SIP_PREVIOUS_RELEASES??'release','微醺手册-v'+version+'-Android-release.apk');
   if(!await access(previous).then(()=>true,()=>false))continue;
   assert.equal(fingerprint,digest(signature(previous)),'Signing certificate changed since '+version);
@@ -53,7 +53,8 @@ const webFiles=['index.html','app.mjs','data/library-meta.mjs','data/recipes.mjs
   'data/classic-series.mjs','core/recipe-text.mjs','styles.css','lab/lab.css','lab/index.mjs','lab/ingredients.mjs',
   'lab/cup-view.mjs','lab/physics.mjs','lab/scoring.mjs','lab/measure-ui.mjs','lab/result-view.mjs',
   'lab/pour-meter.mjs','lab/liquid-layers.mjs','lab/optics.mjs','lab/air-effects.mjs','lab/render-air.mjs','lab/recipe-bank.mjs',
-  'lab/glass-shapes.mjs','lab/glass-view.mjs','lab/cup-scene.mjs','lab/studio.mjs','lab/tool-scene.mjs','lab/shaker-liquid.mjs'];
+  'lab/glass-shapes.mjs','lab/glass-view.mjs','lab/cup-scene.mjs','lab/studio.mjs','lab/tool-scene.mjs',
+  'lab/tool-motion.mjs','lab/shaker-liquid.mjs'];
 const databaseFiles=['cocktails.sqlite','v4-coverage.json','licenses/SOURCES.md'];
 const assets=Object.fromEntries([
   ...webFiles.map(file=>['assets/public/'+file,'web/'+file]),
