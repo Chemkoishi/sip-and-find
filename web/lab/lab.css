@@ -7,6 +7,15 @@
 }
 .lab-layout > section, .lab-cup-column, .lab-workflow-column { min-width: 0; }
 .lab-cup-column, .lab-workflow-column { display: grid; align-content: start; gap: 10px; }
+.lab-practice { grid-column: 1 / -1; padding: 11px 14px; }
+.lab-practice-controls { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; }
+.lab-practice-controls label { flex: 1 1 190px; min-width: 0; }
+.lab-practice-controls select { width: 100%; }
+.lab-practice-controls > button { min-height: 42px; }
+.lab-practice-actions { align-items: center; margin-top: 6px; }
+.lab-practice-actions details { flex: 1 1 180px; min-width: 0; }
+#lab-practice-amounts { display: grid; gap: 5px; list-style: none; margin: 8px 0; padding: 0; }
+#lab-practice-amounts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
 .lab-cup-column, #lab-shelf-title { scroll-margin-top: calc(64px + var(--safe-top)); }
 .lab-station {
   overflow: hidden;

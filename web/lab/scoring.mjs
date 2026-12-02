@@ -166,17 +166,21 @@ function referenceLabel(group,portions,ref) {
   return (low===high?low:low+'–'+high)+' '+label+'／份';
 }
 
-function evaluate(recipe,stock,materials) {
+export function canPracticeRecipe(recipe,materials=byId){
+  return Boolean(recipe&&requirements(recipe,materials).groups.filter(group=>group.id!=='ice').length>=2);
+}
+
+function evaluate(recipe,stock,materials,practice=false) {
   const {groups,optional}=requirements(recipe,materials);
   if(groups.filter(group=>group.id!=='ice').length<2)return null;
   const {pairs,unused}=pairTypes(groups,stock);
   const shared=[...pairs].filter(([i])=>groups[i].id!=='ice').length;
-  if(!shared)return null;
+  if(!shared&&!practice)return null;
   const extras=unused.filter(row=>row.id!=='ice'&&!optional.some(id=>canUse(id,row.id)));
   const extraWeight=extras.reduce((n,row)=>n+typeWeight(row.id,materials),0);
   const requiredWeight=groups.reduce((n,group)=>n+group.weight,0);
   const matchedWeight=[...pairs.keys()].reduce((n,index)=>n+groups[index].weight,0);
-  const types=Math.round(100*(0.7*matchedWeight/requiredWeight+0.3*matchedWeight/(matchedWeight+extraWeight)));
+  const types=matchedWeight?Math.round(100*(0.7*matchedWeight/requiredWeight+0.3*matchedWeight/(matchedWeight+extraWeight))):0;
   const ratio=compareRatio(groups,pairs);
   let quantityWeight=0,quantityPoints=0,measurable=0,comparable=0;
   const portions=typeof recipe.servings==='number'&&recipe.servings>0 ? recipe.servings : 1;
@@ -215,6 +219,10 @@ function evaluate(recipe,stock,materials) {
   return {recipe,typeScore:types,amountScore,score,shared,measurable,comparable,requiredCount:groups.length,
     ratioScored:ratio.indices.size>0,extras:extras.map(row=>({id:row.id,actual:presentDose(row)})),rows,
     rank:score??Math.round(0.65*types)};
+}
+
+export function assessPractice(recipe,doses,materials=byId){
+  return evaluate(recipe,preparedStock(doses),materials,true);
 }
 
 export function rankCocktails(recipes,doses,materials=byId,{limit=3}={}) {

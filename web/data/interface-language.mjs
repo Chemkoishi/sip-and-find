@@ -13,6 +13,17 @@ export const interfacePairs = `微醺手册|Sip & Find
 选好手边的材料，让下一杯灵感自然发生。|Pick the ingredients you have and find your next drink.
 试调|Lab
 调酒实验台|Cocktail Lab
+配方练习|Recipe practice
+练习目标|Practice target
+自由试调|Free mixing
+随机点单|Random order
+查看参考用量|Show reference amounts
+查看目标配方|Open target recipe
+到实验台练习|Practice in the lab
+对照练习配方|Score this practice
+练习结果|Practice result
+按当前练习目标核对选料和实倒用量。|Check your ingredients and actual amounts against the practice recipe.
+加入一种原料即可查看练习结果。|Add an ingredient to see the practice result.
 自己选料、按量倒入，再和酒谱比一比。|Choose your ingredients, measure your pours and compare with a recipe.
 酒谱|Recipes
 全部酒谱|All recipes

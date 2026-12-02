@@ -21,7 +21,7 @@ export function resultView(outcome,active,label,e){
     <td data-label="原方">—</td><td data-label="对照"><span class="warn-text">多加</span></td></tr>`).join('');
   return `
     <div class="lab-result-heading">
-      <div><p class="lab-result-kicker">${partial?'相似度较低的参考':active===0?'最接近的配方':'另一候选配方'}</p>
+      <div><p class="lab-result-kicker">${outcome.practice?'练习结果':partial?'相似度较低的参考':active===0?'最接近的配方':'另一候选配方'}</p>
         <h3>${e(recipe.name)}</h3>
         ${original&&original!==recipe.name?`<p class="lab-result-original">${e(original)}</p>`:''}
         <p class="help">${e(source)}</p></div>

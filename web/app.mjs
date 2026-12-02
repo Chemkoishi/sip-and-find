@@ -15,6 +15,7 @@ import {compareView} from './compare-view.mjs';
 import {icon,drinkArt} from './icons.mjs';
 import {mountTranslation} from './translation-view.mjs';
 import {createTranslationCatalog} from './core/translation.mjs';
+import {canPracticeRecipe} from './lab/scoring.mjs';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let nativeLoadWarning='';
@@ -22,7 +23,7 @@ try{const snapshot=await readNativePersonalData();if(snapshot&&!localStorage.get
 const loaded=loadData(localStorage);let data=loaded.data,storageBlocked=!!loaded.corrupt;
 const state={view:'mix',query:'',materialQuery:'',source:'',alcohol:'',quality:'complete',limit:40,expanded:new Set(),detailId:null,factor:1,unit:'original',editor:null,practice:null,nameQuery:'',nameDirection:'auto',nameLimit:24};
 const publicMaterialAliases=sourceMaterialAliases(publicRecipes);
-let labState,labController;
+let labState,labController,nextLabTarget;
 state.series='';
 const mainViews=[
  ['mix','选材','选材调酒','shaker','选好手边的材料，让下一杯灵感自然发生。'],
@@ -122,8 +123,14 @@ async function renderLab(){
    const {createLabState,mountLab}=await import('./lab/index.mjs');
    if(!host.isConnected||state.view!=='lab')return;
    labState??=createLabState();
+   if(nextLabTarget!==undefined){
+     labState.targetId=nextLabTarget;
+     labState.outcome=null;
+     labState.matchIndex=0;
+     nextLabTarget=undefined;
+   }
    labController=mountLab(host,{state:labState,recipes:publicRecipes,materials:materialMap(),
-     materialIndex:allMaterials(),sourceAliases:publicMaterialAliases,icon,escape:e});
+     materialIndex:allMaterials(),sourceAliases:publicMaterialAliases,findRecipe:recipe,icon,escape:e});
  }catch(error){
    if(host.isConnected)host.innerHTML='<div class="notice warn"><p>调酒台暂时无法打开。</p><button data-view="lab">重新打开</button></div>';
    console.error(error);
@@ -209,7 +216,7 @@ function openDetail(id,{reset=true,remember=true}={}) {
    favorite:data.favorites.includes(id),factor:state.factor,unit:state.unit,
    hasInventory:!!data.selection.materials.length,
    logs:data.logs.filter(l=>l.recipeId===id).sort((a,b)=>b.at.localeCompare(a.at)),
-   language:currentLanguage()
+   language:currentLanguage(),labPractice:canPracticeRecipe(r,materials)
  });
  if(!dialog.open)dialog.showModal();
  if(!reset&&relatedOpen&&$('.series-panel'))$('.series-panel').open=true;
@@ -353,6 +360,12 @@ document.addEventListener('click',event=>{
  else if(action==='add-user-material'){const value=$('#new-material-name').value.trim(),category=$('#new-material-category').value;if(!value)return toast('请填写新材料名称');if(resolveMaterial(value))return toast('已有同名材料，请从列表选择');readEditor();const m={id:`user-${newId()}`,name:value,english:'',aliases:[],category};data.materials.push(m);state.editor.ingredients.push({id:m.id,amount:'',optional:false});persist();fillDatalist();renderEditor();}
  else if(action==='compare'||action==='compare-series')compare(id,action==='compare-series'?'series':'same');
  else if(action==='practice')startPractice(id);
+ else if(action==='lab-practice'){
+   if(!canPracticeRecipe(recipe(id),materialMap()))return;
+   nextLabTarget=id;
+   $('#detail-dialog').close();
+   state.view='lab';render();window.scrollTo(0,0);
+ }
  else if(action==='close-practice'){pauseTimer();$('#practice-dialog').close();}
  else if(action==='step-prev'||action==='step-next'){state.practice.index+=action==='step-next'?1:-1;renderPractice();}
  else if(action==='timer-toggle'){const p=state.practice;if(p.due)pauseTimer();else {const seconds=Number($('#timer-seconds').value);if(!Number.isInteger(seconds)||seconds<1||seconds>7200)return toast('请设置 1–7200 秒');if(seconds!==p.seconds||p.remaining===0){p.seconds=seconds;p.remaining=seconds;}p.due=Date.now()+p.remaining*1000;timer=setInterval(tick,250);}renderPractice();}

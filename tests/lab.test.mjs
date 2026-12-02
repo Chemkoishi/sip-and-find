@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import recipes from '../web/data/recipes.mjs';
-import {rankCocktails,referenceMeasure,doseMeasure} from '../web/lab/scoring.mjs';
+import {assessPractice,canPracticeRecipe,rankCocktails,referenceMeasure,doseMeasure} from '../web/lab/scoring.mjs';
 import {CupPhysics,MAX_PARTICLES,MAX_CUP_PARTICLES,MAX_BUBBLES,MAX_ICE_BODIES,glassHalfWidth,SCENE} from '../web/lab/physics.mjs';
 import {createPourMeter,readPour} from '../web/lab/pour-meter.mjs';
 import {liquidLayers,mixedLayer,layersWithStream,MAX_LIQUID_LAYERS,paints} from '../web/lab/liquid-layers.mjs';
@@ -24,6 +24,17 @@ test('可从全量离线库识别原量尼格罗尼并优先展示对应版本',
   assert.equal(result.matches[0].recipe.id,'negroni');
   assert.deepEqual([result.matches[0].typeScore,result.matches[0].amountScore,result.matches[0].score],[100,100,100]);
   assert.equal(new Set(result.matches.map(row=>row.recipe.familyId)).size,result.matches.length);
+});
+
+test('指定配方按原量可得满分，完全加错时也能列出缺料与多料',()=>{
+  const target=recipe('negroni');
+  assert.ok(canPracticeRecipe(target));
+  assert.equal(assessPractice(target,negroni).score,100);
+  const wrong=assessPractice(target,[dose('vodka',30)]);
+  assert.equal(wrong.score,0);
+  assert.equal(wrong.rows.filter(row=>!row.matched).length,3);
+  assert.deepEqual(wrong.extras.map(item=>item.id),['vodka']);
+  assert.equal(rankCocktails([target],[dose('vodka',30)]).status,'need-ingredients');
 });
 
 test('同料错量、缺料和多料分别反映到得分及明细',()=>{
