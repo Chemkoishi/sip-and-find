@@ -7,6 +7,7 @@ import {validateNameCoverage} from './validate-name-coverage.mjs';
 
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'));
 const writeJson = (path, data) => writeFile(path, JSON.stringify(data, null, 2) + '\n');
+const {version: appVersion} = await readJson('package.json');
 const recipes = await readJson('web/data/recipes.json');
 const manifest = await readJson('database/source-manifest.json');
 const allowedSources = new Set(['iba', 'barassistant', 'opendrinks', 'published']);
@@ -97,7 +98,7 @@ await Promise.all([
   writeJson('database/curation-report.json', curation),
   writeJson('database/v4-coverage.json', coverage),
   writeJson('database/name-translation-report.json', {groups: familyCounts.size, statuses: nameCounts}),
-  writeFile('web/data/library-meta.mjs', `export default ${JSON.stringify({...report, v4: coverage}, null, 2)};\n`)
+  writeFile('web/data/library-meta.mjs', `export default ${JSON.stringify({...report, appVersion, v4: coverage}, null, 2)};\n`)
 ]);
 await validateNameCoverage();
 await import('./export-name-list.mjs');

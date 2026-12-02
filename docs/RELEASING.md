@@ -4,11 +4,17 @@
 
 日常在 Issues 汇总安装故障、选材和评分问题、配方纠错与新增请求。优先处理无法启动、资料迁移和计量错误，再合入有出处的配方与交互改进。首发试用反馈可以沿用同一条置顶主题，后续版本用 Releases 公布完成项。
 
+## 版本编号
+
+公开软件从 `0.9.0` 开始编号。常规修订默认顺延补丁号，例如 `0.9.1`、`0.9.2`。调整次版本号或主版本号前，先与项目所有者确认。安装包、应用显示版本和 GitHub 发布标签使用同一个版本号。
+
+安卓 `versionCode` 从最后一个已发布包继续递增。`0.9.0` 的内部版本码为 `40602`，后续首个发布使用 `40603`。沿用既有应用标识与发布签名，以支持同签名覆盖升级。
+
 ## 制作新版本
 
-1. 更新 `package.json`、`android/app/build.gradle` 与 `CHANGELOG.md`。安卓的 `versionCode` 随版本递增，签名沿用既有密钥。
+1. 更新 `package.json`、`android/app/build.gradle` 与 `CHANGELOG.md`。对照上一版确定安卓内部版本码。
 2. 运行 `pnpm test` 和 `pnpm build:web`。确认 Windows 窗口和手机宽度下的匹配、双语切换、详情返回、实验台与个人备份操作。
-3. 在 Windows 构建 `pnpm build:windows` 与 `pnpm build:android`。需要旧版覆盖升级时，使用原签名测试。APK 可运行 `node scripts/verify-android.mjs` 核对签名、版本、库完整性和包内资源。
+3. 在 Windows 构建 `pnpm build:windows` 与 `pnpm build:android`。核对 Windows EXE 文件属性、Android `versionName`、`versionCode` 和签名。APK 可运行 `node scripts/verify-android.mjs` 检查签名、版本、库完整性和包内资源。
 4. 使用 `Get-FileHash -Algorithm SHA256` 生成两个附件的校验值。Release 草稿上传 Windows ZIP、Android APK、校验文件和对应版本说明。
 5. 检查正式标签与构建源码一致，上传完成后发布。打开公开下载页，核对附件、版本和公开可见性。
 

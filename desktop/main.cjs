@@ -18,6 +18,7 @@ else {
      return {action:'deny'};
    });
    mainWindow.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith('file://'))event.preventDefault();});
+   mainWindow.on('page-title-updated',event=>event.preventDefault());
    mainWindow.once('ready-to-show',()=>mainWindow.show());
    mainWindow.loadFile(path.join(__dirname,'../web/index.html'));
    mainWindow.on('closed',()=>{mainWindow=null;});

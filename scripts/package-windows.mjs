@@ -1,6 +1,31 @@
 import { cp,mkdir,rename,writeFile,access,readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { NtExecutable, NtExecutableResource, Resource } from 'resedit';
 import { ensureRuntime,runtimeDir,run,version } from './runtime.mjs';
+
+async function setApplicationVersion(file, {productName, version: appVersion}) {
+ const executable = NtExecutable.from(await readFile(file));
+ const resources = NtExecutableResource.from(executable);
+ const [info] = Resource.VersionInfo.fromEntries(resources.entries);
+ if (!info) throw new Error('Electron 运行程序缺少 Windows 版本资源。');
+
+ info.setFileVersion(appVersion);
+ info.setProductVersion(appVersion);
+ for (const language of info.getAllLanguagesForStringValues()) {
+  info.setStringValues(language, {
+   FileDescription: productName,
+   ProductName: productName,
+   FileVersion: appVersion,
+   ProductVersion: appVersion
+  });
+ }
+ info.outputToResourceEntries(resources.entries);
+ resources.outputResource(executable);
+ const updatedFile = file + '.tmp';
+ await writeFile(updatedFile, Buffer.from(executable.generate()));
+ await rename(updatedFile, file);
+}
+
 await import('./prepare-library.mjs');
 await import('./export-database.mjs');
 const recipeData=JSON.parse(await readFile('web/data/recipes.json','utf8'));
@@ -18,6 +43,7 @@ if(hasRuntime){
  await cp(runtimeDir,output,{recursive:true});
  await rename(resolve(output,'electron.exe'),brandedExe);
 }
+await setApplicationVersion(brandedExe, packageData);
 const appDir=resolve(output,'resources','app');
 await mkdir(appDir,{recursive:true});
 await cp('web',resolve(appDir,'web'),{recursive:true});

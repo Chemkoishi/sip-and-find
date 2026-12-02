@@ -347,4 +347,5 @@ document.addEventListener('keydown',event=>{if(event.key==='/'&&!['INPUT','TEXTA
 let lastNativeBack=0;
 window.addEventListener('native-back',()=>{if(!isAndroid)return;for(const id of ['ui-dialog','practice-dialog','detail-dialog'])if($('#'+id).open){$('#'+id).close();return;}if(state.view!=='mix'){state.view='mix';render();return;}if(Date.now()-lastNativeBack<2000)exitAndroid();else {lastNativeBack=Date.now();toast('再按一次返回键退出。');}});
 document.addEventListener('visibilitychange',()=>{if(isAndroid&&document.hidden&&state.practice){pauseTimer();if($('#practice-dialog').open)renderPractice();}});
+$('#app-brand-version').textContent = `SIP & FIND · ${libraryMeta.appVersion}`;
 $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));$('#library-size').textContent=libraryMeta.recipeCount+' 份配方版本 · 离线可用';fillDatalist();render();if(loaded.warning||nativeLoadWarning)toast(loaded.warning||nativeLoadWarning);

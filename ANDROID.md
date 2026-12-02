@@ -2,9 +2,9 @@
 
 ## 安装发布包
 
-下载发布页中的 `Sip-and-Find-v4.6.1-Android.apk`，传到设备后打开。Android 可能要求允许当前文件管理器安装 APK。最低版本为 Android 7.0（API 24）。
+下载发布页中的 `Sip-and-Find-v0.9.0-Android.apk`，传到设备后打开。Android 可能要求允许当前文件管理器安装 APK。最低版本为 Android 7.0（API 24）。
 
-应用标识为 `com.sipandfind.app`，公开版 4.6.1 的 `versionCode` 为 40601。已安装同签名本地版的设备可以覆盖升级。升级前可导出 JSON 备份。旧版只在 TheCocktailDB 中有记录的配方，其历史与收藏引用可能无法在公开版中打开。
+应用版本显示为 `0.9.0`，应用标识为 `com.sipandfind.app`。安卓内部版本码从 `40601` 增至 `40602`，可覆盖升级已安装的同签名版本。升级前可导出 JSON 备份。旧版只在 TheCocktailDB 中有记录的配方，其历史与收藏引用可能无法在公开版中打开。
 
 ## 本地开发
 
