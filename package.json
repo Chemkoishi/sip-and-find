@@ -1,7 +1,7 @@
 {
   "name": "sip-and-find",
   "productName": "微醺手册",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "description": "离线鸡尾酒配方查找 · Windows / Android shared UI",
   "private": true,
   "type": "module",

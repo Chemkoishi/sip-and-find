@@ -125,6 +125,7 @@ async function renderLab(){
    labState??=createLabState();
    if(nextLabTarget!==undefined){
      labState.targetId=nextLabTarget;
+     labState.practiceMultiplier=1;
      labState.outcome=null;
      labState.matchIndex=0;
      nextLabTarget=undefined;

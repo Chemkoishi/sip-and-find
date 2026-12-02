@@ -18,6 +18,10 @@ export const interfacePairs = `微醺手册|Sip & Find
 自由试调|Free mixing
 随机点单|Random order
 查看参考用量|Show reference amounts
+目标份数|Target servings
+目标用量进度|Progress toward target amount
+所选原料没有对应的必需用量。|The selected ingredient has no required amount in the target recipe.
+按种类或比例核对|Checked by ingredient or ratio
 查看目标配方|Open target recipe
 到实验台练习|Practice in the lab
 对照练习配方|Score this practice

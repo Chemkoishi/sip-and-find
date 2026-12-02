@@ -42,7 +42,7 @@ const fingerprint=digest(verified);
 assert.ok(fingerprint);
 assert.match(verified,/APK Signature Scheme v[23]\): true/);
 const checkedEarlierVersions=[];
-for(const version of ['3.0.0','4.0.0','4.1.0','4.2.0','4.3.0','4.4.0','4.5.0','4.6.0','4.6.1','0.9.0','0.9.1','0.9.2','0.9.3'].filter(version=>version!==pkg.version)){
+for(const version of ['3.0.0','4.0.0','4.1.0','4.2.0','4.3.0','4.4.0','4.5.0','4.6.0','4.6.1','0.9.0','0.9.1','0.9.2','0.9.3','0.9.4'].filter(version=>version!==pkg.version)){
   const previous=resolve(process.env.SIP_PREVIOUS_RELEASES??'release','微醺手册-v'+version+'-Android-release.apk');
   if(!await access(previous).then(()=>true,()=>false))continue;
   assert.equal(fingerprint,digest(signature(previous)),'Signing certificate changed since '+version);

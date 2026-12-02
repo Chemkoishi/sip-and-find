@@ -62,6 +62,7 @@ const numericEnglish=[
   [/^(\d+) 次尝试$/u,'$1 attempts'],
   [/^已选 (\d+) 份$/u,'$1 selected'],
   [/^(\d+) 份$/u,'$1 serving(s)'],
+  [/^练习 (\d+(?:\.\d+)?) 份$/u,'Practice: $1 serving(s)'],
   [/^(\d+) 项原料$/u,'$1 ingredients'],
   [/^杯容量 (\d+) mL$/u,'Glass capacity $1 mL'],
   [/^从 (\d+) 份常见配方中找最接近的一杯。$/u,'Find the closest match among $1 classic recipes.'],
@@ -77,6 +78,7 @@ const numericEnglish=[
 ];
 
 const prefixEnglish=[
+  ['杯中 ','In the glass: '],['目标 ','Target: '],['原方 ','Recipe: '],['还差 ','Still needed: '],['多出 ','Over by '],
   ['缺少:','Missing: '],['可选其一:','Choose one: '],['取消选择 ','Deselect '],['装饰:','Garnish: '],
   ['按做法推断:','Based on method: '],['原料原文:','Original wording: '],['来源附注:','Source note: '],
   ['正在倒入','Pouring into '],['正在倒回','Pouring back into '],['已加入 ','Added '],['已记录 ','Recorded '],

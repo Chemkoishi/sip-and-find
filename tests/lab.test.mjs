@@ -37,6 +37,18 @@ test('指定配方按原量可得满分，完全加错时也能列出缺料与�
   assert.equal(rankCocktails([target],[dose('vodka',30)]).status,'need-ingredients');
 });
 
+test('练习份数采用原方每份基准，比例配方按比例核对',()=>{
+  const single=recipe('negroni');
+  const batch={...single,servings:2,ingredients:single.ingredients.map(item=>item.id==='ice'?item:{...item,amount:'60 ml'})};
+  const found=assessPractice(batch,negroni,undefined,2);
+  assert.ok(found.score<100);
+  assert.deepEqual(found.rows.find(row=>row.id==='gin').measure,{kind:'ml',low:60,high:60,reading:30});
+  assert.equal(assessPractice(batch,negroni.map(row=>({...row,quantity:60})),undefined,2).score,100);
+  const ratio={...single,ingredients:single.ingredients.map(item=>item.id==='ice'?item:{...item,amount:'1 part'})};
+  assert.equal(assessPractice(ratio,negroni,undefined,4).score,100);
+  assert.equal(assessPractice(ratio,negroni,undefined,4).ratioScored,true);
+});
+
 test('同料错量、缺料和多料分别反映到得分及明细',()=>{
   const over=rankCocktails([recipe('negroni')],[dose('gin',60),...negroni.slice(1)]).matches[0];
   assert.equal(over.typeScore,100);

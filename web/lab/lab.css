@@ -16,6 +16,9 @@
 .lab-practice-actions details { flex: 1 1 180px; min-width: 0; }
 #lab-practice-amounts { display: grid; gap: 5px; list-style: none; margin: 8px 0; padding: 0; }
 #lab-practice-amounts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.lab-practice-meter { border-top: 1px solid var(--line); margin-top: 7px; padding-top: 7px; }
+.lab-practice-meter progress { width: 100%; height: 9px; accent-color: var(--wine); }
+.lab-practice-meter p { margin: 4px 0 0; line-height: 1.38; }
 .lab-cup-column, #lab-shelf-title { scroll-margin-top: calc(64px + var(--safe-top)); }
 .lab-station {
   overflow: hidden;

@@ -81,7 +81,7 @@ function canUse(id,type) {
 
 const typeWeight = (id,materials) => ({base:3,liqueur:2,juice:1.6}[materials[id]?.category]??(id==='ice'?0.45:1));
 
-function requirements(recipe,materials) {
+function requirements(recipe,materials,multiplier=1) {
   const groups=new Map();
   const optional=[];
   const portions=typeof recipe.servings==='number'&&recipe.servings>0 ? recipe.servings : 1;
@@ -94,8 +94,8 @@ function requirements(recipe,materials) {
     }
     const key=[...new Set(ids.map(inventoryType))].sort().join('|');
     const target=groups.get(key)??{id:item.id,ids,weight:typeWeight(item.id,materials),parts:[],amounts:[]};
-    target.parts.push(measure?{...measure,low:measure.kind==='ratio'?measure.low:measure.low/portions,
-      high:measure.kind==='ratio'?measure.high:measure.high/portions}:null);
+    const scale=measure?.kind==='ratio'?1:multiplier/portions;
+    target.parts.push(measure?{...measure,low:measure.low*scale,high:measure.high*scale}:null);
     target.amounts.push(item.amount);
     groups.set(key,target);
   }
@@ -159,19 +159,19 @@ function presentDose(row) {
   return row?[...row.display].map(([unit,value])=>displayDose(value,unit)).join(' + '):'未加入';
 }
 
-function referenceLabel(group,portions,ref) {
-  if(!ref || ref.kind==='ratio' || portions===1)return group.amounts.join(' + ');
+function referenceLabel(group,portions,ref,multiplier) {
+  if(!ref || ref.kind==='ratio' || (portions===1&&multiplier===1))return group.amounts.join(' + ');
   const low=formatNumber(ref.low),high=formatNumber(ref.high);
   const label=ref.kind==='ml'?'mL':measureUnits[ref.kind]?.label??ref.kind;
-  return (low===high?low:low+'–'+high)+' '+label+'／份';
+  return (low===high?low:low+'–'+high)+' '+label+(multiplier===1?'／份':'');
 }
 
 export function canPracticeRecipe(recipe,materials=byId){
   return Boolean(recipe&&requirements(recipe,materials).groups.filter(group=>group.id!=='ice').length>=2);
 }
 
-function evaluate(recipe,stock,materials,practice=false) {
-  const {groups,optional}=requirements(recipe,materials);
+function evaluate(recipe,stock,materials,{practice=false,multiplier=1}={}) {
+  const {groups,optional}=requirements(recipe,materials,multiplier);
   if(groups.filter(group=>group.id!=='ice').length<2)return null;
   const {pairs,unused}=pairTypes(groups,stock);
   const shared=[...pairs].filter(([i])=>groups[i].id!=='ice').length;
@@ -189,9 +189,9 @@ function evaluate(recipe,stock,materials,practice=false) {
     const reference=group.ref;
     const ratioGroup=reference?.kind==='ratio' && ratio.indices.has(index);
     const graded=Boolean(reference&&(reference.kind!=='ratio'||ratioGroup));
+    const reading=graded?added?.amounts.get(ratioGroup?'ml':reference.kind):undefined;
     let note=added?'材料相符':'缺少';
     if(graded){
-      const reading=added?.amounts.get(ratioGroup?'ml':reference.kind);
       const scale=ratioGroup?ratio.scale:1;
       const fit=reading&&scale ? amountFit(reading,reference.low*scale,reference.high*scale,ratioGroup?'ml':reference.kind):0;
       quantityWeight+=group.weight;
@@ -207,8 +207,10 @@ function evaluate(recipe,stock,materials,practice=false) {
     }else if(added){
       note='按种类核对';
     }
-    return {id:group.id,options:group.ids,addedId:added?.id,actual:presentDose(added),
-      expected:referenceLabel(group,portions,reference),note,matched:Boolean(added)};
+    const row={id:group.id,options:group.ids,addedId:added?.id,actual:presentDose(added),
+      expected:referenceLabel(group,portions,reference,multiplier),note,matched:Boolean(added)};
+    if(practice)row.measure=graded&&!ratioGroup?{...reference,reading:reading??null}:null;
+    return row;
   });
   const matchedVolume=[...pairs.values()].reduce((total,row)=>total+(row.id==='ice'?0:row.amounts.get('ml')??0),0);
   const extraVolume=extras.reduce((total,row)=>total+(row.amounts.get('ml')??0),0);
@@ -221,8 +223,13 @@ function evaluate(recipe,stock,materials,practice=false) {
     rank:score??Math.round(0.65*types)};
 }
 
-export function assessPractice(recipe,doses,materials=byId){
-  return evaluate(recipe,preparedStock(doses),materials,true);
+export function assessPractice(recipe,doses,materials=byId,multiplier=1){
+  return evaluate(recipe,preparedStock(doses),materials,{practice:true,multiplier});
+}
+
+export function matchesPracticeIngredient(id,options){
+  const type=inventoryType(id);
+  return options.some(option=>canUse(option,type));
 }
 
 export function rankCocktails(recipes,doses,materials=byId,{limit=3}={}) {
