@@ -41,8 +41,8 @@ await mkdir('test-output',{recursive:true});
 let desktop,phone;
 try{
   desktop=await makePage({viewport:{width:1440,height:960}});
-  await verify('浮动入口可直接翻译鼠标划选的句子，主导航只保留八个功能',async()=>{
-    assert.equal(await desktop.locator('#navigation button').count(),8);
+  await verify('浮动入口可直接翻译鼠标划选的句子，主导航保留四项',async()=>{
+    assert.equal(await desktop.locator('#navigation button').count(),4);
     assert.equal(await desktop.locator('#navigation [data-view="names"]').count(),0);
     await desktop.evaluate(()=>{
       const range=document.createRange();range.selectNodeContents(document.querySelector('#page-heading p'));
@@ -140,6 +140,32 @@ try{
     }),true);
     assert.deepEqual(errors,[]);
     assert.deepEqual(unexpected,[]);
+  });
+
+  await verify('窄屏底栏只有四项，五个个人子页均可返回「我的」',async()=>{
+    await get(phone,'[data-translate-action="close"]').tap();
+    await get(phone,'#detail-dialog [data-action="close-detail"]').tap();
+    assert.deepEqual(await phone.locator('#navigation .nav-short').allTextContents(),['选材','试调','酒谱','我的']);
+    const mine=phone.locator('#navigation [data-view="mine"]');
+    await mine.tap();
+    assert.deepEqual(await phone.locator('#mine-menu strong').allTextContents(),['酒柜','收藏','历史记录','配方','清单']);
+    assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    await phone.screenshot({path:'test-output/my-navigation-mobile.png'});
+
+    for(const [view,heading] of [['cabinet','我的酒柜'],['favorites','收藏与最近'],['history','调酒记录'],['custom','个人配方'],['shopping','补料清单']]){
+      await phone.locator(`#mine-menu [data-view="${view}"]`).tap();
+      assert.equal(await get(phone,'#page-heading h1').innerText(),heading);
+      assert.equal(await mine.getAttribute('aria-current'),'page');
+      await phone.locator('#mine-back').tap();
+      await phone.locator('#mine-menu').waitFor();
+    }
+    await get(phone,'#translate-launcher').tap();
+    await tab(phone,'page');
+    await get(phone,'#translate-page-target').selectOption('en');
+    await action(phone,'apply-page');
+    assert.deepEqual(await phone.locator('#mine-menu strong').allTextContents(),['Bar','Saved','Mixing history','Recipe','List']);
+    await action(phone,'restore-page');
+    assert.deepEqual(await phone.locator('#mine-menu strong').allTextContents(),['酒柜','收藏','历史记录','配方','清单']);
   });
   await writeFile('test-output/translation-browser-results.json',JSON.stringify({passed,failed:0},null,2)+'\n');
 }catch(error){

@@ -17,6 +17,7 @@ const paths={
  reset:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
  offline:'<path d="M8 15a6 6 0 0 1-1-12 8 8 0 0 1 15 5 4 4 0 0 1-3 7M8 19l3 3 6-7"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ person:'<circle cx="12" cy="8" r="3.3"/><path d="M5 20v-1.7a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4V20Z"/>',
  external:'<path d="M14 3h7v7m0-7L10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/>',
  list:'<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>',
  heart:'<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-4 4 2 10 8 15 6-5 12-11 8-15Z"/>',
