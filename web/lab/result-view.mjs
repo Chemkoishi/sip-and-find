@@ -1,0 +1,47 @@
+function scoreText(value){return value===null?'未计分':value+' 分';}
+
+export function resultView(outcome,active,label,e){
+  if(outcome.status!=='matched'){
+    return `<div class="empty-state lab-no-match">
+      <h3>${outcome.status==='need-ingredients'?'先选两种原料':'酒谱里没有相近配方'}</h3>
+      <p>${outcome.status==='need-ingredients'?'杯中至少加入两种非冰块材料后再对照。':'试着换一种基酒或再加一种配料。'}</p>
+    </div>`;
+  }
+  const result=outcome.matches[active];
+  const recipe=result.recipe;
+  const partial=result.shared<2||result.typeScore<65;
+  const mainScore=result.score??result.typeScore;
+  const source=[recipe.source?.name,recipe.variantLabel].filter(Boolean).join(' · ');
+  const original=recipe.originalName??recipe.english;
+  const rowName=row=>row.addedId?label(row.addedId):[...new Set(row.options.map(label))].join(' / ');
+  const rows=result.rows.map(row=>`
+    <tr><th scope="row">${e(rowName(row))}</th><td data-label="杯中">${e(row.actual)}</td><td data-label="原方">${e(row.expected)}</td>
+      <td data-label="对照"><span class="lab-check ${row.note==='用量相符'||row.note==='按种类核对'?'good-text':row.matched?'muted':'warn-text'}">${e(row.note)}</span></td></tr>`).join('');
+  const extras=result.extras.map(row=>`<tr><th scope="row">${e(label(row.id))}</th><td data-label="杯中">${e(row.actual)}</td>
+    <td data-label="原方">—</td><td data-label="对照"><span class="warn-text">多加</span></td></tr>`).join('');
+  return `
+    <div class="lab-result-heading">
+      <div><p class="lab-result-kicker">${partial?'相似度较低的参考':active===0?'最接近的配方':'另一候选配方'}</p>
+        <h3>${e(recipe.name)}</h3>
+        ${original&&original!==recipe.name?`<p class="lab-result-original">${e(original)}</p>`:''}
+        <p class="help">${e(source)}</p></div>
+      <div class="lab-score-ring" aria-label="${result.score===null?'选料分':'总分'} ${mainScore} 分">
+        <strong>${mainScore}</strong><span>${result.score===null?'选料分':'满分 100'}</span>
+      </div>
+    </div>
+    <div class="lab-score-breakdown">
+      <div><b>选料</b><span>${scoreText(result.typeScore)}</span><meter min="0" max="100" value="${result.typeScore}" aria-label="选料得分"></meter></div>
+      <div><b>用量</b><span>${scoreText(result.amountScore)}</span>${result.amountScore===null?'':`<meter min="0" max="100" value="${result.amountScore}" aria-label="用量得分"></meter>`}</div>
+    </div>
+    <p class="help">${result.measurable?`${result.requiredCount} 项必需用料中，${result.measurable} 项有可评分的用量，${result.comparable} 项已加入且单位可比。`:'来源没有足够的可计量数据，本次只显示选料分。'}
+      ${result.ratioScored?'原方的“份”按比例核对。':''}</p>
+    <div class="table-scroll lab-difference" tabindex="0" aria-label="杯中用料与原方对照">
+      <table><thead><tr><th scope="col">原料</th><th scope="col">杯中</th><th scope="col">原方</th><th scope="col">对照</th></tr></thead>
+      <tbody>${rows}${extras}</tbody></table>
+    </div>
+    <div class="lab-result-actions"><button data-open="${e(recipe.id)}">打开原配方</button></div>
+    ${outcome.matches.length>1 ? `<div class="lab-other-matches" role="group" aria-label="相近配方">
+      ${outcome.matches.map((match,index)=>`<button type="button" data-lab-match="${index}" aria-pressed="${active===index}">${e(match.recipe.name)} · ${match.score===null?'选料 ':''}${match.score??match.typeScore} 分</button>`).join('')}
+    </div>`:''}
+  `;
+}

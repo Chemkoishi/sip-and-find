@@ -1,0 +1,33 @@
+{
+  "name": "sip-and-find",
+  "productName": "微醺手册",
+  "version": "4.6.1",
+  "description": "离线鸡尾酒配方查找 · Windows / Android shared UI",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "node scripts/prepare-library.mjs && node scripts/start.mjs",
+    "dev": "node scripts/prepare-library.mjs && node scripts/serve.mjs",
+    "test": "node scripts/prepare-library.mjs && node scripts/export-database.mjs && node --test tests/*.test.mjs",
+    "test:ui": "node scripts/prepare-library.mjs && node scripts/run-ui-tests.mjs",
+    "build:windows": "node scripts/package-windows.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "build:android": "node scripts/build-android.mjs",
+    "data:export": "node scripts/prepare-library.mjs && node scripts/export-database.mjs",
+    "android:sync": "npm run build:web && npx cap sync android",
+    "android:open": "npx cap open android",
+    "data:sync": "node scripts/prepare-library.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "esbuild": "^0.28.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT",
+  "packageManager": "pnpm@11.25.0"
+}

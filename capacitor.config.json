@@ -1,0 +1,7 @@
+{
+  "appId": "com.sipandfind.app",
+  "appName": "微醺手册",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#f7f1e8" },
+  "plugins": { "SystemBars": { "style": "LIGHT", "insetsHandling": "css", "initialViewportFitValueHint": "cover" } }
+}

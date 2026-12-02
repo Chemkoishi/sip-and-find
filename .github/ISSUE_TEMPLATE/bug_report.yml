@@ -1,0 +1,24 @@
+name: 软件问题
+description: 报告安装、匹配、双语切换或调酒实验台的问题
+title: '[软件问题] '
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: 软件版本与设备
+      placeholder: 例如 4.6.1、Android 14 或 Windows 11 x64
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 写明选材、模式、酒名、杯型或能复现的操作和实际结果。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果
+    validations:
+      required: true

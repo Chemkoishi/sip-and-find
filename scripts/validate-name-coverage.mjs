@@ -1,0 +1,2 @@
+import {readFile} from 'node:fs/promises';
+export async function validateNameCoverage(){const recipes=JSON.parse(await readFile('web/data/recipes.json','utf8')),names=JSON.parse(await readFile('web/data/drink-names.json','utf8'));const ids=new Set(recipes.map(r=>r.familyId));if(ids.size!==Object.keys(names).length||recipes.some(r=>!names[r.familyId]?.chinese||!r.nameTranslation?.chinese||r.originalName!==r.english))throw new Error('全库酒名翻译或原名保留检查未通过，禁止生成发布包。');return {groups:ids.size,recipeVersions:recipes.length};}

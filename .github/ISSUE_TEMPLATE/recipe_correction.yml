@@ -1,0 +1,24 @@
+name: 配方纠错或补充
+description: 补充有出处的配方，或纠正名称、材料、用量和步骤
+title: '[配方] '
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 酒名及配方版本
+      placeholder: 例如 玛格丽特 / Margarita 的 IBA 版本
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 可核实的公开出处
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 要补充或纠正的内容
+      description: 可以提供原文名称、中文译名、原料及准确用量、杯型或建议的调制步骤。
+    validations:
+      required: true

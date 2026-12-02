@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir,writeFile} from 'node:fs/promises';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
+const origin='http://127.0.0.1:4317';
+const browser=await chromium.launch({executablePath:process.env.SIP_TEST_BROWSER||undefined,headless:true,args:['--disable-gpu']});
+const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'zh-CN'});
+const page=await context.newPage();
+const cdp=await context.newCDPSession(page);
+const passed=[],errors=[],external=[];
+page.on('pageerror',error=>errors.push(error.message));
+await context.route('**/*',route=>{
+  if(route.request().url().startsWith(origin+'/'))return route.continue();
+  external.push(route.request().url());return route.abort();
+});
+const get=selector=>page.locator(selector).first();
+const canvas=get('#lab-canvas');
+const selector=get('#lab-glass');
+const click=locator=>get(locator).click();
+const verify=async(name,run)=>{await run();passed.push(name);console.log('PASS '+name);};
+const volume=async()=>parseFloat(await get('#lab-volume').innerText());
+async function openLab(){
+  await click('#navigation [data-view="lab"]');
+  await canvas.waitFor();
+}
+async function choose(category,id){
+  await click(`[data-lab-category="${category}"]`);
+  await click(`[data-lab-material="${id}"]`);
+}
+async function exact(quantity){
+  await click('[data-lab-mode="fixed"]');
+  await get('#lab-quantity').fill(String(quantity));
+  await click('#lab-pour');
+  await page.waitForFunction(()=>document.querySelector('#lab-pour')?.textContent==='自动倒入');
+}
+
+await mkdir('test-output',{recursive:true});
+try{
+  await page.goto(origin+'/');await openLab();
+  await verify('五种杯型可选，杯身轮廓和容量发生变化',async()=>{
+    assert.equal(await selector.locator('option').count(),5);
+    assert.equal(await canvas.getAttribute('data-glass'),'highball');
+    const original=await canvas.evaluate(node=>node.toDataURL());
+    await selector.selectOption('martini');
+    assert.equal(await canvas.getAttribute('data-glass'),'martini');
+    assert.match(await get('#lab-capacity-note').innerText(),/180 mL/);
+    assert.notEqual(await canvas.evaluate(node=>node.toDataURL()),original);
+  });
+  await verify('换杯保留实倒用量，较小杯型容量会拦住溢出',async()=>{
+    await choose('other','tonic');
+    await exact(179);
+    assert.equal(await volume(),179);
+    await click('[data-lab-mode="hold"]');
+    const hold=get('#lab-hold');
+    await hold.scrollIntoViewIfNeeded();
+    const point=await hold.boundingBox();
+    assert.ok(point);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:point.x+point.width/2,y:point.y+point.height/2}]});
+    await page.waitForFunction(()=>document.querySelector('#lab-status')?.textContent.includes('杯满，已停止'));
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.equal(await volume(),180);
+    assert.match(await get('#lab-poured-ml').innerText(),/^1 mL$/);
+    const recipe=await get('#lab-pours').innerText();
+    await selector.selectOption('rocks');
+    assert.equal(await volume(),180);
+    assert.equal(await get('#lab-pours').innerText(),recipe);
+    await exact(25);
+    await selector.selectOption('martini');
+    assert.equal(await selector.inputValue(),'rocks');
+    assert.match(await get('#lab-glass-warning').innerText(),/205 mL/);
+    assert.equal(await volume(),205);
+  });
+  await verify('手机双向拖动画面，斜拖也会停在45度并可复位',async()=>{
+    await canvas.scrollIntoViewIfNeeded();
+    const box=await canvas.boundingBox();
+    assert.ok(box);
+    const x=box.x+box.width*0.35,y=box.y+box.height*0.67;
+    const before=await canvas.evaluate(node=>node.toDataURL());
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+32,y:y-24}]});
+    await page.waitForFunction(()=>Number(document.querySelector('#lab-canvas')?.dataset.viewAngle)>0);
+    assert.ok(Number(await canvas.getAttribute('data-view-angle'))<45);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+168,y:y-107}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.equal(await canvas.getAttribute('data-view-angle'),'45');
+    assert.match(await get('#lab-view-angle').innerText(),/^45° \/ 45°$/);
+    assert.notEqual(await canvas.evaluate(node=>node.toDataURL()),before);
+    await page.screenshot({path:'test-output/v4.5-glass-angled.png'});
+    await click('#navigation [data-view="library"]');await openLab();
+    assert.equal(await selector.inputValue(),'rocks');
+    assert.equal(await volume(),205);
+    assert.equal(await canvas.getAttribute('data-view-angle'),'45');
+    await actionReset();
+    assert.equal(await canvas.getAttribute('data-view-angle'),'0');
+  });
+  await verify('方向键与窄屏布局可操作',async()=>{
+    await page.setViewportSize({width:320,height:844});
+    await canvas.focus();
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowRight');
+    assert.ok(Number(await canvas.getAttribute('data-view-angle'))>0);
+    await page.keyboard.press('Home');
+    assert.equal(await canvas.getAttribute('data-view-angle'),'0');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(external,[]);
+  });
+  await writeFile('test-output/lab-glass-browser-results.json',JSON.stringify({passed,failed:0,engine:browser.version()},null,2)+'\n');
+}catch(error){
+  await page.screenshot({path:'test-output/lab-glass-browser-failure.png'}).catch(()=>{});
+  throw error;
+}finally{
+  await browser.close();
+}
+
+function actionReset(){return click('[data-lab-action="reset-view"]');}

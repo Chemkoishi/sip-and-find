@@ -1,0 +1,30 @@
+{
+  "collectedAt": "2026-10-14",
+  "reviewedAt": "2026-12-02",
+  "sources": [
+    {
+      "id": "iba",
+      "name": "IBA 官方配方",
+      "commit": null,
+      "checkedAt": "2026-10-14"
+    },
+    {
+      "id": "barassistant",
+      "name": "Bar Assistant",
+      "commit": "5a504d474614494119882eb91a8ffdc5491a483f",
+      "checkedAt": "2026-10-14"
+    },
+    {
+      "id": "opendrinks",
+      "name": "Open Drinks",
+      "commit": "f446f0e9356b9b43155d207b4f7c5214d9da91ab",
+      "checkedAt": "2026-10-14"
+    },
+    {
+      "id": "published",
+      "name": "公开核对配方",
+      "commit": null,
+      "checkedAt": "2026-12-01"
+    }
+  ]
+}

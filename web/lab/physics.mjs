@@ -1,0 +1,216 @@
+import {STAGE,glassById,glassRadius,liquidLevel} from './glass-shapes.mjs';
+
+export const MAX_PARTICLES=192;
+export const MAX_BUBBLES=44;
+export const MAX_CUP_PARTICLES=MAX_PARTICLES-MAX_BUBBLES;
+export const MAX_ICE_BODIES=10;
+const originalGlass=glassById();
+export const SCENE={...STAGE,rim:originalGlass.rim,floor:originalGlass.floor,
+  topHalf:originalGlass.topHalf,bottomHalf:originalGlass.bottomHalf};
+export const GLASS_CAPACITY=originalGlass.capacity;
+
+const cell=24;
+const columns=Math.ceil(SCENE.width/cell);
+const rows=Math.ceil(SCENE.height/cell);
+const liquid=0,ice=1,solid=2;
+const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+
+export function glassHalfWidth(y) {
+  return glassRadius(originalGlass,y);
+}
+
+export class CupPhysics {
+  x=new Float32Array(MAX_CUP_PARTICLES);
+  y=new Float32Array(MAX_CUP_PARTICLES);
+  vx=new Float32Array(MAX_CUP_PARTICLES);
+  vy=new Float32Array(MAX_CUP_PARTICLES);
+  radius=new Float32Array(MAX_CUP_PARTICLES);
+  depth=new Float32Array(MAX_CUP_PARTICLES);
+  paint=new Uint8Array(MAX_CUP_PARTICLES);
+  kind=new Uint8Array(MAX_CUP_PARTICLES);
+  next=new Int16Array(MAX_CUP_PARTICLES);
+  grid=new Int16Array(columns*rows);
+  count=0;
+  iceCount=0;
+  recycled=0;
+  volume=0;
+  targetVolume=0;
+  wave=0;
+  waveVelocity=0;
+  swirl=0;
+  energy=0;
+  time=0;
+
+  constructor(random=Math.random,glass=originalGlass) {
+    this.random=random;
+    this.glass=glass;
+  }
+
+  halfWidth(y) {
+    return glassRadius(this.glass,y);
+  }
+
+  setVolume(ml) {
+    this.targetVolume=clamp(ml,0,this.glass.capacity);
+  }
+
+  surface(x,volume=this.volume) {
+    const {glass}=this;
+    const fill=clamp(volume/glass.capacity,0,1);
+    const tilt=(x-SCENE.center)/glass.topHalf;
+    return liquidLevel(glass,volume)
+      + this.wave*tilt*fill
+      + Math.sin(tilt*4+this.time*5)*2.1*this.energy*fill;
+  }
+
+  add({phase='liquid',color=0,size=15,settled=false,splash=0.32}) {
+    const kind=phase==='ice'?ice:phase==='solid'?solid:liquid;
+    const desired=kind===ice ? Math.max(1,Math.round(size))
+      : kind===solid ? clamp(Math.round(size)+2,3,13) : clamp(Math.round(6+size/5),6,32);
+    const count=kind===ice?Math.min(desired,MAX_ICE_BODIES-this.iceCount):desired;
+    for(let point=0;point<count;point++){
+      const index=this.reserve();
+      if(index<0)break;
+      const radius=kind===ice?8+this.random()*3:kind===solid?2.3+this.random()*2:1.7+this.random()*1.8;
+      this.radius[index]=radius;
+      this.kind[index]=kind;
+      this.paint[index]=color;
+      this.depth[index]=this.random();
+      if(kind===ice)this.iceCount++;
+      const half=Math.max(1,this.halfWidth((this.glass.rim+this.glass.floor)*0.5)-radius-8);
+      this.x[index]=SCENE.center+(this.random()-0.5)*(settled?half*1.5:18);
+      const surface=this.surface(this.x[index]);
+      this.y[index]=settled
+        ? kind===ice ? Math.min(this.glass.floor-radius,surface+radius*0.28)
+          : surface+(this.glass.floor-radius-surface)*this.depth[index]
+        : 8-point*2.5+this.random()*9;
+      this.vx[index]=settled?0:(this.random()-0.5)*36;
+      this.vy[index]=settled?0:40+this.random()*35;
+      if(settled)this.boundary(index);
+    }
+    if(!settled&&kind!==solid&&splash)this.agitate(splash,0.75);
+  }
+
+  reserve() {
+    if(this.count<MAX_CUP_PARTICLES)return this.count++;
+    for(let pass=0;pass<MAX_CUP_PARTICLES;pass++){
+      const index=this.recycled++%MAX_CUP_PARTICLES;
+      if(this.kind[index]!==ice)return index;
+    }
+    return -1;
+  }
+
+  agitate(force=0.7,direction=1,rotation=0) {
+    this.waveVelocity=clamp(this.waveVelocity+direction*80*force,-170,170);
+    this.energy=Math.max(this.energy,Math.min(1,force));
+    this.swirl=clamp(this.swirl+rotation,-3,3);
+    for(let i=0;i<this.count;i++){
+      if(this.y[i]<this.glass.rim)continue;
+      this.vx[i]+=force*(direction*35+(this.random()-0.5)*54);
+      this.vy[i]-=force*(12+this.random()*36);
+    }
+  }
+
+  step(seconds) {
+    const dt=clamp(seconds,0,0.04);
+    if(!dt)return;
+    this.time+=dt;
+    this.volume+=(this.targetVolume-this.volume)*Math.min(1,dt*10);
+    this.waveVelocity+=(-this.wave*25-this.waveVelocity*4.6)*dt;
+    this.wave+=this.waveVelocity*dt;
+    this.swirl*=Math.max(0,1-dt*1.25);
+    this.energy*=Math.max(0,1-dt*1.4);
+
+    const {rim,floor}=this.glass;
+    for(let i=0;i<this.count;i++){
+      const y=this.y[i], x=this.x[i], r=this.radius[i], kind=this.kind[i];
+      const surface=this.surface(x);
+      let gravity=384;
+      if(this.volume>2 && y+r>=surface){
+        if(kind===ice) {
+          gravity=(surface+r*0.26-y)*48-this.vy[i]*2.4;
+        } else if(kind===liquid) {
+          // A damped depth constraint distributes drops through the liquid.
+          const target=surface+r+(floor-surface-r*2)*this.depth[i];
+          gravity=(target-y)*16-this.vy[i]*1.15;
+        } else {
+          gravity=126;
+        }
+      }
+      const flow=y>=rim?(surface+42-y)*this.swirl*2.1:0;
+      this.vx[i]=clamp((this.vx[i]+(this.wave*4+flow)*dt)*(y>=surface?0.956:0.994),-225,225);
+      this.vy[i]=clamp((this.vy[i]+(gravity+(x-SCENE.center)*this.swirl*1.7)*dt)*(y>=surface?0.978:0.994),-230,290);
+      this.x[i]+=this.vx[i]*dt;
+      this.y[i]+=this.vy[i]*dt;
+      this.boundary(i);
+    }
+    this.collide();
+    for(let i=0;i<this.count;i++)this.boundary(i);
+  }
+
+  boundary(index) {
+    const radius=this.radius[index];
+    const {rim,floor}=this.glass;
+    if(this.y[index]>floor-radius){
+      this.y[index]=floor-radius;
+      this.vy[index]=-Math.abs(this.vy[index])*0.26;
+      this.vx[index]*=0.86;
+    }
+    if(this.y[index]<rim-radius)return;
+    const half=Math.max(0,this.halfWidth(this.y[index])-radius-1);
+    const left=SCENE.center-half,right=SCENE.center+half;
+    if(this.x[index]<left){
+      this.x[index]=left;
+      this.vx[index]=Math.abs(this.vx[index])*0.37;
+    }else if(this.x[index]>right){
+      this.x[index]=right;
+      this.vx[index]=-Math.abs(this.vx[index])*0.37;
+    }
+  }
+
+  collide() {
+    this.grid.fill(-1);
+    for(let i=0;i<this.count;i++){
+      if(this.y[i]<this.glass.rim-10)continue;
+      const col=clamp(Math.floor(this.x[i]/cell),0,columns-1);
+      const row=clamp(Math.floor(this.y[i]/cell),0,rows-1);
+      for(let cy=Math.max(0,row-1);cy<=Math.min(rows-1,row+1);cy++)
+        for(let cx=Math.max(0,col-1);cx<=Math.min(columns-1,col+1);cx++)
+          for(let j=this.grid[cy*columns+cx];j>=0;j=this.next[j])this.separate(i,j);
+      const slot=row*columns+col;
+      this.next[i]=this.grid[slot];
+      this.grid[slot]=i;
+    }
+  }
+
+  separate(a,b) {
+    const dx=this.x[a]-this.x[b], dy=this.y[a]-this.y[b];
+    const radius=this.radius[a]+this.radius[b];
+    const dist2=dx*dx+dy*dy;
+    if(dist2>=radius*radius)return;
+    const distance=Math.sqrt(dist2);
+    const nx=distance>0.0001?dx/distance:1,ny=distance>0.0001?dy/distance:0;
+    const penetration=(radius-distance)*0.59;
+    const share=this.kind[a]===ice&&this.kind[b]!==ice?0.18:this.kind[b]===ice&&this.kind[a]!==ice?0.82:0.5;
+    this.x[a]+=nx*penetration*share;this.y[a]+=ny*penetration*share;
+    this.x[b]-=nx*penetration*(1-share);this.y[b]-=ny*penetration*(1-share);
+    const normalSpeed=(this.vx[a]-this.vx[b])*nx+(this.vy[a]-this.vy[b])*ny;
+    if(normalSpeed<0){
+      const bounce=-normalSpeed*0.66;
+      this.vx[a]+=nx*bounce*share;this.vy[a]+=ny*bounce*share;
+      this.vx[b]-=nx*bounce*(1-share);this.vy[b]-=ny*bounce*(1-share);
+    }
+  }
+
+  clear() {
+    this.count=0;this.iceCount=0;this.recycled=0;
+    this.volume=0;this.targetVolume=0;
+    this.wave=0;this.waveVelocity=0;this.swirl=0;this.energy=0;this.time=0;
+  }
+
+  get bufferBytes() {
+    return this.x.byteLength+this.y.byteLength+this.vx.byteLength+this.vy.byteLength+
+      this.radius.byteLength+this.depth.byteLength+this.paint.byteLength+this.kind.byteLength+
+      this.next.byteLength+this.grid.byteLength;
+  }
+}

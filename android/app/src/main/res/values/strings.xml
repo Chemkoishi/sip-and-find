@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">微醺手册</string>
+    <string name="title_activity_main">微醺手册</string>
+    <string name="package_name">com.sipandfind.app</string>
+    <string name="custom_url_scheme">com.sipandfind.app</string>
+</resources>

@@ -1,0 +1,179 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdir,writeFile} from 'node:fs/promises';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
+const origin='http://127.0.0.1:4317';
+const browser=await chromium.launch({executablePath:process.env.SIP_TEST_BROWSER||undefined,headless:true,args:['--disable-gpu']});
+const passed=[],errors=[],external=[];
+const get=(page,selector)=>page.locator(selector).first();
+const click=(page,selector)=>get(page,selector).click();
+const ml=async(page,selector='#lab-poured-ml')=>parseFloat(await get(page,selector).innerText());
+const verify=async(name,run)=>{await run();passed.push(name);console.log('PASS '+name);};
+const openLab=async page=>{
+  await click(page,'#navigation [data-view="lab"]');
+  await page.locator('#lab-canvas').waitFor();
+};
+async function setup(options){
+  const context=await browser.newContext({locale:'zh-CN',...options});
+  await context.route('**/*',route=>{
+    if(route.request().url().startsWith(origin+'/'))return route.continue();
+    external.push(route.request().url());return route.abort();
+  });
+  const page=await context.newPage();
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(origin+'/');await openLab(page);
+  return {page,context};
+}
+async function choose(page,category,id){
+  await click(page,`[data-lab-category="${category}"]`);
+  const target=`[data-lab-material="${id}"]`;
+  if(!await page.locator(target).count())await get(page,'#lab-search').fill(id.replaceAll('-',' '));
+  await click(page,target);
+}
+async function fixed(page,category,id,quantity){
+  await click(page,'[data-lab-mode="fixed"]');
+  await choose(page,category,id);
+  await get(page,'#lab-quantity').fill(String(quantity));
+  await click(page,'#lab-pour');
+  await page.waitForFunction(()=>document.querySelector('#lab-pour')?.textContent==='自动倒入');
+}
+async function holdAt(page,cdp){
+  const control=get(page,'#lab-hold');
+  await control.scrollIntoViewIfNeeded();
+  const box=await control.boundingBox();
+  assert.ok(box&&box.height>=48);
+  const point={x:box.x+box.width/2,y:box.y+box.height/2,id:1};
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+  await page.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='true');
+  return point;
+}
+function colorDifference(){
+  const canvas=document.querySelector('#lab-canvas');
+  const ctx=canvas.getContext('2d');
+  const hue=(x,y)=>{
+    const rgba=ctx.getImageData(Math.round(x/360*canvas.width),Math.round(y/252*canvas.height),8,4).data;
+    let green=0,all=0;
+    for(let i=0;i<rgba.length;i+=4){
+      green+=rgba[i+1];all+=rgba[i]+rgba[i+1]+rgba[i+2];
+    }
+    return green/all;
+  };
+  return Math.abs(hue(151,188)-hue(151,211));
+}
+
+await mkdir('test-output',{recursive:true});
+try{
+  const {page:desktop}=await setup({viewport:{width:1440,height:1000}});
+  await verify('输入定量后自动倒完，读数与配料明细一致',async()=>{
+    await choose(desktop,'base','gin');
+    await get(desktop,'#lab-quantity').fill('41.25');
+    await click(desktop,'#lab-pour');
+    await desktop.waitForFunction(()=>document.querySelector('#lab-pour')?.textContent==='停止倒入'&&
+      parseFloat(document.querySelector('#lab-poured-ml').textContent)>0);
+    const mid=await ml(desktop);
+    assert.ok(mid<41.25);
+    assert.equal(await get(desktop,'[data-lab-action="score"]').isDisabled(),true);
+    await desktop.waitForFunction(()=>document.querySelector('#lab-pour')?.textContent==='自动倒入');
+    assert.equal(await ml(desktop),41.25);
+    assert.equal(await ml(desktop,'#lab-volume'),41.25);
+    assert.match(await get(desktop,'#lab-pours').innerText(),/41\.25 mL/);
+  });
+  await verify('杯中不同颜色确实分层，搅拌时像素颜色逐步收敛',async()=>{
+    await click(desktop,'[data-lab-action="reset"]');
+    await fixed(desktop,'juice','orange-juice',55);
+    await fixed(desktop,'other','grenadine',45);
+    await desktop.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.motion==='idle');
+    const canvas=get(desktop,'#lab-canvas');
+    assert.equal(await canvas.getAttribute('data-layers'),'2');
+    const before=await desktop.evaluate(colorDifference);
+    assert.ok(before>0.04,`Layers are not visually distinct: ${before}`);
+    await desktop.screenshot({path:'test-output/v4.3-layers.png',fullPage:true});
+    await click(desktop,'[data-lab-action="stir"]');
+    assert.equal(await canvas.getAttribute('data-mixing'),'active');
+    assert.equal(await canvas.getAttribute('data-layers'),'2');
+    await desktop.waitForTimeout(750);
+    const middle=await desktop.evaluate(colorDifference);
+    assert.ok(middle>0.012&&middle<before,`Expected a visible intermediate blend: ${before} → ${middle}`);
+    await desktop.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.mixing==='idle');
+    assert.equal(await canvas.getAttribute('data-layers'),'1');
+    const after=await desktop.evaluate(colorDifference);
+    assert.ok(after<0.025&&after<middle,`Final blend is uneven: ${middle} → ${after}`);
+    assert.equal(await ml(desktop,'#lab-volume'),100);
+    await click(desktop,'#navigation [data-view="library"]');await openLab(desktop);
+    assert.equal(await get(desktop,'#lab-canvas').getAttribute('data-layers'),'1');
+  });
+  const {page:phone,context:mobile}=await setup({
+    viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true
+  });
+  const cdp=await mobile.newCDPSession(phone);
+  let heldMl;
+  await verify('手机真实触摸事件能持续计量，移到按钮外松手也会停止',async()=>{
+    await click(phone,'[data-lab-mode="hold"]');
+    await choose(phone,'base','gin');
+    const point=await holdAt(phone,cdp);
+    await phone.waitForFunction(()=>parseFloat(document.querySelector('#lab-poured-ml').textContent)>=7);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...point,y:point.y-90}]});
+    assert.equal(await get(phone,'#lab-hold').getAttribute('aria-pressed'),'true');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await phone.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='false');
+    heldMl=await ml(phone);
+    assert.ok(heldMl>=7&&heldMl<30);
+    assert.equal(await ml(phone,'#lab-volume'),heldMl);
+    assert.ok((await get(phone,'#lab-pours').innerText()).includes(String(heldMl)+' mL'));
+    await phone.waitForTimeout(260);
+    assert.equal(await ml(phone),heldMl);
+    await phone.screenshot({path:'test-output/v4.3-hold-mobile.png',fullPage:true});
+  });
+  await verify('评分使用触屏倒入的实际量，撤销按一次倒入处理',async()=>{
+    await fixed(phone,'liqueur','campari',30);
+    await fixed(phone,'other','sweet-vermouth',30);
+    await click(phone,'[data-lab-action="score"]');
+    const realRow=phone.locator('.lab-difference tbody tr').filter({hasText:String(heldMl)+' mL'}).first();
+    assert.match(await realRow.innerText(),/用量偏少/);
+    assert.match(await get(phone,'#lab-results').innerText(),/尼格罗尼/);
+    await click(phone,'[data-lab-action="undo"]');
+    assert.equal(await ml(phone,'#lab-volume'),Number((heldMl+30).toFixed(2)));
+  });
+  await verify('触摸取消、后台打断与杯满都停止计量并保留已倒量',async()=>{
+    await click(phone,'[data-lab-action="reset"]');
+    await click(phone,'[data-lab-mode="hold"]');
+    await choose(phone,'other','tonic');
+    await holdAt(phone,cdp);
+    await phone.waitForFunction(()=>parseFloat(document.querySelector('#lab-poured-ml').textContent)>=4);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+    await phone.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='false');
+    const first=await ml(phone,'#lab-volume');
+    assert.ok(first>=4);
+    await holdAt(phone,cdp);
+    await phone.waitForFunction(()=>parseFloat(document.querySelector('#lab-poured-ml').textContent)>=4);
+    await phone.evaluate(()=>window.dispatchEvent(new Event('blur')));
+    await phone.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='false');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.ok(await ml(phone,'#lab-volume')>first);
+    await click(phone,'[data-lab-action="reset"]');
+    await fixed(phone,'other','tonic',497);
+    await click(phone,'[data-lab-mode="hold"]');
+    await holdAt(phone,cdp);
+    await phone.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='false');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.equal(await ml(phone),3);
+    assert.equal(await ml(phone,'#lab-volume'),500);
+    assert.match(await get(phone,'#lab-status').innerText(),/杯满/);
+  });
+  await verify('320 像素触屏、画布与粒子上限验证',async()=>{
+    await phone.setViewportSize({width:320,height:844});
+    await get(phone,'#lab-hold').scrollIntoViewIfNeeded();
+    assert.equal(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    const canvas=get(phone,'#lab-canvas');
+    const memory=await canvas.evaluate(node=>node.width*node.height*4);
+    assert.ok(memory<=650_000);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(external,[]);
+  });
+  await writeFile('test-output/lab-pour-browser-results.json',JSON.stringify({
+    engine:browser.version(),passed,failed:0,verifiedTouchEvents:true
+  },null,2)+'\n');
+}finally{
+  await browser.close();
+}
