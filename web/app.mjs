@@ -148,8 +148,8 @@ async function renderLab(){
    const practiceMode=mode==='practice';
    let draft=labDrafts[mode]??createLabState();
    if(practiceMode&&nextLabTarget!==undefined){
-     const {id,multiplier,fresh}=nextLabTarget;
-     if(fresh)draft={...createLabState(),camera:draft.camera,glassId:draft.glassId};
+     const {id,multiplier,fresh,glassId}=nextLabTarget;
+     if(fresh)draft={...createLabState(),camera:draft.camera,glassId:glassId??draft.glassId,iceShape:draft.iceShape};
      draft.targetId=id;
      draft.practiceMultiplier=multiplier;
      draft.outcome=null;
@@ -174,9 +174,9 @@ function saveLabPractice(result,multiplier,label){
  return null;
 }
 function openPracticeHistory(){state.historyMode='practice';state.view='history';render();window.scrollTo(0,0);}
-function startLabTarget(id,{multiplier=1,fresh=false}={}){
+function startLabTarget(id,{multiplier=1,fresh=false,glassId}={}){
  if(!canPracticeRecipe(recipe(id),materialMap()))return;
- nextLabTarget={id,multiplier,fresh};
+ nextLabTarget={id,multiplier,fresh,glassId};
  labMode='practice';
  for(const key of ['ui-dialog','detail-dialog'])if($('#'+key).open)$('#'+key).close();
  state.view='lab';render();window.scrollTo(0,0);
@@ -193,7 +193,7 @@ function retryPractice(id,confirmed){
    showUI('重练这杯',`<p>开始新杯会清空练习杯里的配料。</p><button class="danger" data-action="confirm-retry-practice" data-id="${e(id)}">清空并重练</button>`);
    return;
  }
- startLabTarget(attempt.recipeId,{multiplier:attempt.multiplier,fresh:true});
+ startLabTarget(attempt.recipeId,{multiplier:attempt.multiplier,fresh:true,glassId:attempt.servingGlass?.selected});
 }
 function renderNameLookup(host){const index=buildNameIndex(allRecipes());host.innerHTML=nameLookupPage({query:state.nameQuery,direction:state.nameDirection,pairedCount:index.filter(x=>x.status==='paired').length,escape:e,icon});renderNameResults(index);}
 function renderNameResults(index=buildNameIndex(allRecipes())){const matches=lookupDrinkNames(index,state.nameQuery,state.nameDirection);$('#name-result-count').textContent=`${state.nameQuery.trim()?'查询结果':'已收录中文与原文名称'}：${matches.length} 组${state.nameQuery.trim()?'':' · 输入酒名可缩小范围'}`;$('#name-results').innerHTML=nameResultsTemplate({matches,limit:state.nameLimit,query:state.nameQuery,escape:e});$('#name-pagination').innerHTML=matches.length>state.nameLimit?'<button class="load-more" data-action="more-name-results">显示更多酒名</button>':'';}

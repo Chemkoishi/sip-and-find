@@ -1,5 +1,6 @@
 import {byId,canonicalMaterial,inventoryType,suppliesGenericType} from '../core/catalog.mjs';
 import {formatNumber,numberValue} from '../core/units.mjs';
+import {assessServingGlass} from './serving-glass.mjs';
 
 export const measureUnits = {
   ml:{label:'mL',kind:'ml',factor:1,aliases:['ml','毫升']},
@@ -170,7 +171,7 @@ export function canPracticeRecipe(recipe,materials=byId){
   return Boolean(recipe&&requirements(recipe,materials).groups.filter(group=>group.id!=='ice').length>=2);
 }
 
-function evaluate(recipe,stock,materials,{practice=false,multiplier=1}={}) {
+function evaluate(recipe,stock,materials,{practice=false,multiplier=1,glassId}={}) {
   const {groups,optional}=requirements(recipe,materials,multiplier);
   if(groups.filter(group=>group.id!=='ice').length<2)return null;
   const {pairs,unused}=pairTypes(groups,stock);
@@ -217,14 +218,25 @@ function evaluate(recipe,stock,materials,{practice=false,multiplier=1}={}) {
   const comparesVolume=groups.some(group=>group.id!=='ice'&&group.ref?.kind==='ml')||ratio.indices.size>0;
   const volumePurity=comparesVolume&&extraVolume>0?matchedVolume/(matchedVolume+extraVolume):1;
   const amountScore=quantityWeight?Math.round(100*quantityPoints/quantityWeight*volumePurity):null;
-  const score=amountScore===null?null:Math.round(0.65*types+0.35*amountScore);
-  return {recipe,typeScore:types,amountScore,score,shared,measurable,comparable,requiredCount:groups.length,
+  const recipeScore=amountScore===null?null:Math.round(0.65*types+0.35*amountScore);
+  const servingGlass=assessServingGlass(recipe,glassId,recipeScore??types);
+  const score=recipeScore===null?null:recipeScore-(servingGlass?.deduction??0);
+  return {recipe,typeScore:types,amountScore,score,servingGlass,shared,measurable,comparable,requiredCount:groups.length,
     ratioScored:ratio.indices.size>0,extras:extras.map(row=>({id:row.id,actual:presentDose(row)})),rows,
-    rank:score??Math.round(0.65*types)};
+    rank:recipeScore??Math.round(0.65*types)};
 }
 
-export function assessPractice(recipe,doses,materials=byId,multiplier=1){
-  return evaluate(recipe,preparedStock(doses),materials,{practice:true,multiplier});
+export function totalPoints(result){
+  return result.score??(result.typeScore-(result.servingGlass?.deduction??0));
+}
+
+export function pointsLabel(result){
+  if(result.score!==null)return '总分';
+  return result.servingGlass?.expected.length?'选料与杯型':'选料分';
+}
+
+export function assessPractice(recipe,doses,materials=byId,multiplier=1,glassId){
+  return evaluate(recipe,preparedStock(doses),materials,{practice:true,multiplier,glassId});
 }
 
 export function matchesPracticeIngredient(id,options){
@@ -232,7 +244,7 @@ export function matchesPracticeIngredient(id,options){
   return options.some(option=>canUse(option,type));
 }
 
-export function rankCocktails(recipes,doses,materials=byId,{limit=3}={}) {
+export function rankCocktails(recipes,doses,materials=byId,{limit=3,glassId}={}) {
   const stock=preparedStock(doses);
   const mainTypes=stock.filter(row=>row.id!=='ice');
   if(mainTypes.length<2)return {status:'need-ingredients',matches:[]};
@@ -240,7 +252,7 @@ export function rankCocktails(recipes,doses,materials=byId,{limit=3}={}) {
   for(const recipe of recipes){
     if(!recipe.ingredients.some(item=>!item.optional&&item.id!=='ice'&&(item.anyOf??[item.id])
       .some(id=>mainTypes.some(row=>canUse(id,row.id)))))continue;
-    const match=evaluate(recipe,stock,materials);
+    const match=evaluate(recipe,stock,materials,{glassId});
     if(match)found.push(match);
   }
   // Once there's a recipe with two shared ingredients, one-ingredient

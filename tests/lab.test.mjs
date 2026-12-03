@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import recipes from '../web/data/recipes.mjs';
-import {assessPractice,canPracticeRecipe,rankCocktails,referenceMeasure,doseMeasure} from '../web/lab/scoring.mjs';
+import {assessPractice,canPracticeRecipe,rankCocktails,referenceMeasure,doseMeasure,totalPoints} from '../web/lab/scoring.mjs';
+import {servingGlassOptions} from '../web/lab/serving-glass.mjs';
+import {iceShapeByCode} from '../web/lab/ice-shapes.mjs';
 import {CupPhysics,MAX_PARTICLES,MAX_CUP_PARTICLES,MAX_BUBBLES,MAX_ICE_BODIES,glassHalfWidth,SCENE} from '../web/lab/physics.mjs';
 import {createPourMeter,readPour} from '../web/lab/pour-meter.mjs';
 import {liquidLayers,mixedLayer,layersWithStream,MAX_LIQUID_LAYERS,paints} from '../web/lab/liquid-layers.mjs';
@@ -39,6 +41,26 @@ test('指定配方按原量可得满分，完全加错时也能列出缺料与�
   assert.equal(rankCocktails([target],[dose('vodka',30)]).status,'need-ingredients');
 });
 
+test('按配方版本核对出杯杯型，最多扣五分，酒名识别仍依据用料',()=>{
+  const target=recipe('negroni');
+  assert.deepEqual(servingGlassOptions(recipe('moscow-mule')),['mule-mug','rocks']);
+  assert.deepEqual(servingGlassOptions(recipe('porn-star-martini')),['coupe','martini']);
+  assert.deepEqual(servingGlassOptions({glass:'高球杯',glassOriginal:'Collins Glass'}),['collins']);
+  const good=assessPractice(target,negroni,undefined,1,'rocks');
+  const [wrong]=rankCocktails(commonRecipeBank(recipes),negroni,undefined,{glassId:'highball'}).matches;
+  assert.equal(good.score,100);
+  assert.equal(wrong.recipe.id,target.id);
+  assert.equal(wrong.rank,100);
+  assert.equal(wrong.score,95);
+  assert.deepEqual(wrong.servingGlass,{selected:'highball',expected:['rocks'],deduction:5});
+  const unknown=assessPractice({...target,glass:'按来源原文选杯'},negroni,undefined,1,'highball');
+  assert.equal(unknown.score,100);
+  assert.deepEqual(unknown.servingGlass.expected,[]);
+  const qualitative={...target,ingredients:target.ingredients.map(item=>({...item,amount:'适量'}))};
+  assert.equal(totalPoints(assessPractice(qualitative,negroni,undefined,1,'highball')),95);
+  assert.equal(totalPoints(assessPractice(target,[dose('vodka',30)],undefined,1,'highball')),0);
+});
+
 test('练习份数采用原方每份基准，比例配方按比例核对',()=>{
   const single=recipe('negroni');
   const batch={...single,servings:2,ingredients:single.ingredients.map(item=>item.id==='ice'?item:{...item,amount:'60 ml'})};
@@ -54,7 +76,7 @@ test('练习份数采用原方每份基准，比例配方按比例核对',()=>{
 test('复盘按同版同份数比较，旧备份可读取，新复盘可往返保存',()=>{
   const target=recipe('negroni');
   const composition=negroni.slice(0,2);
-  const attempt=practiceAttempt(assessPractice(target,composition),1,id=>id,'trial-1','2026-12-02T12:00:00.000Z');
+  const attempt=practiceAttempt(assessPractice(target,composition,undefined,1,'highball'),1,id=>id,'trial-1','2026-12-02T12:00:00.000Z');
   const past=practiceAttempt(assessPractice(target,negroni,undefined,2),2,id=>id,'trial-2','2026-12-01T12:00:00.000Z');
   assert.equal(practiceFocus(attempt.rows,attempt.extras).name,'sweet-vermouth');
   assert.equal(previousPractice([attempt,past],target,1).id,'trial-1');
@@ -67,6 +89,8 @@ test('复盘按同版同份数比较，旧备份可读取，新复盘可往返�
   assert.deepEqual(parseBackup(exportBackup(data)).practiceAttempts,[]);
   data.practiceAttempts=[attempt,past];
   assert.deepEqual(parseBackup(exportBackup(data)).practiceAttempts,data.practiceAttempts);
+  assert.equal(attempt.servingGlass.selected,'highball');
+  assert.throws(()=>parseBackup(exportBackup({...data,practiceAttempts:[{...attempt,servingGlass:{...attempt.servingGlass,deduction:6}}]})),/练习复盘格式/);
   assert.throws(()=>parseBackup(exportBackup({...data,practiceAttempts:[{...attempt,score:101}]})),/练习复盘格式/);
 });
 
@@ -283,6 +307,33 @@ test('各杯型容量参与液面与碰撞，换小杯按实际液体容量判�
   }
   assert.ok(glassHasRoom(glassById('martini'),180));
   assert.equal(glassHasRoom(glassById('martini'),180.01),false);
+});
+
+test('多种冰体有各自的尺寸与数量，长条冰按纵向尺寸参与碰撞',()=>{
+  const cup=new CupPhysics(()=>0.5,glassById('collins'));
+  const cube=visualDose(dose('ice',1,'cube'),{id:'ice'});
+  const spear=visualDose({...dose('ice',1,'cube'),iceShape:'spear'},{id:'ice'});
+  const crushed=visualDose({...dose('ice',1,'serving'),iceShape:'crushed'},{id:'ice'});
+  assert.equal(crushed.size,7);
+  assert.equal(spear.milliliters,0);
+  cup.add(spear);
+  cup.add(spear);
+  assert.ok(cup.halfHeight(0)>2.5*cup.radius[0]);
+  cup.x[0]=cup.x[1]=SCENE.center;
+  cup.y[0]=120;
+  cup.y[1]=150;
+  cup.separate(0,1);
+  assert.ok(cup.y[0]<120&&cup.y[1]>150);
+  cup.add(cube);
+  cup.add(crushed);
+  cup.add({...cube,iceShape:'small',size:3});
+  for(let frame=0;frame<160;frame++)cup.step(1/30);
+  assert.equal(cup.iceCount,13);
+  assert.equal(new Set(cup.icePieces(MAX_ICE_BODIES).map(piece=>iceShapeByCode(piece.code).id)).size,4);
+  for(let index=0;index<cup.count;index++){
+    assert.ok(cup.y[index]+cup.halfHeight(index)<=cup.glass.floor+0.001);
+    assert.ok(Math.abs(cup.x[index]-SCENE.center)+cup.radius[index]<=cup.halfWidth(cup.y[index]));
+  }
 });
 
 test('自由视角可双轴转动，斜向拖动也被限制在45度范围内',()=>{

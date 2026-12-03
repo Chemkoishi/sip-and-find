@@ -1,20 +1,35 @@
 import {STAGE,glassById,glassRadius,liquidLevel} from './glass-shapes.mjs';
 import {shakerChamber,shakerPlane} from './shaker-liquid.mjs';
+import {iceShapeByCode,iceShapeById} from './ice-shapes.mjs';
 
 export const MAX_PARTICLES=192;
 export const MAX_BUBBLES=44;
 export const MAX_CUP_PARTICLES=MAX_PARTICLES-MAX_BUBBLES;
-export const MAX_ICE_BODIES=10;
+export const MAX_ICE_BODIES=16;
 const originalGlass=glassById();
 export const SCENE={...STAGE,rim:originalGlass.rim,floor:originalGlass.floor,
   topHalf:originalGlass.topHalf,bottomHalf:originalGlass.bottomHalf};
 export const GLASS_CAPACITY=originalGlass.capacity;
 
-const cell=24;
+const cell=36;
 const columns=Math.ceil(SCENE.width/cell);
 const rows=Math.ceil(SCENE.height/cell);
 const liquid=0,ice=1,solid=2;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+
+function iceFloor(glass,radius,height){
+  const floor=glass.floor-height;
+  const inset=height*0.65;
+  if(glassRadius(glass,floor+inset)>=radius+1)return floor;
+  for(let index=glass.profile.length-1;index>0;index--){
+    const [upper,wide]=glass.profile[index-1];
+    const [lower,narrow]=glass.profile[index];
+    if(wide<radius+1||narrow>=radius+1)continue;
+    const side=upper+(lower-upper)*(wide-radius-1)/(wide-narrow);
+    return Math.min(floor,side-inset);
+  }
+  return floor;
+}
 
 export function glassHalfWidth(y) {
   return glassRadius(originalGlass,y);
@@ -57,6 +72,20 @@ export class CupPhysics {
     return glassRadius(this.glass,y);
   }
 
+  halfHeight(index){
+    const radius=this.radius[index];
+    return this.kind[index]===ice?radius*iceShapeByCode(this.paint[index]).aspect:radius;
+  }
+
+  icePieces(limit){
+    const pieces=[];
+    for(let index=0;index<this.count&&pieces.length<limit;index++){
+      if(this.kind[index]!==ice)continue;
+      pieces.push({code:this.paint[index],width:this.radius[index],height:this.halfHeight(index),seed:this.depth[index]});
+    }
+    return pieces;
+  }
+
   setVolume(ml) {
     this.targetVolume=clamp(ml,0,this.glass.capacity);
   }
@@ -76,32 +105,68 @@ export class CupPhysics {
       + Math.sin(tilt*4+this.time*5)*2.1*this.energy*fill;
   }
 
-  add({phase='liquid',color=0,size=15,settled=false,splash=0.32,atSurface=false}) {
+  add({phase='liquid',color=0,size=15,settled=false,splash=0.32,atSurface=false,iceShape}) {
     const kind=phase==='ice'?ice:phase==='solid'?solid:liquid;
+    const form=kind===ice?iceShapeById(iceShape):null;
+    const fit=form?Math.min(1,0.66*this.glass.topHalf/form.width,
+      (this.glass.floor-this.glass.rim-4)/(form.height*2)):1;
     const desired=kind===ice ? Math.max(1,Math.round(size))
       : kind===solid ? clamp(Math.round(size)+2,3,13) : clamp(Math.round(6+size/5),6,32);
     const count=kind===ice?Math.min(desired,MAX_ICE_BODIES-this.iceCount):desired;
     for(let point=0;point<count;point++){
       const index=this.reserve();
       if(index<0)break;
-      const radius=kind===ice?8+this.random()*3:kind===solid?2.3+this.random()*2:1.7+this.random()*1.8;
+      const radius=form?form.width*fit*(0.84+this.random()*0.21)
+        :kind===solid?2.3+this.random()*2:1.7+this.random()*1.8;
+      const height=form?radius*form.aspect:radius;
       this.radius[index]=radius;
       this.kind[index]=kind;
-      this.paint[index]=color;
+      // Ice uses the existing paint slot for its shape code.
+      this.paint[index]=form?.code??color;
       this.depth[index]=this.random();
       if(kind===ice)this.iceCount++;
       const half=Math.max(1,this.halfWidth((this.glass.rim+this.glass.floor)*0.5)-radius-8);
-      this.x[index]=SCENE.center+(this.random()-0.5)*(settled?half*1.5:18);
+      this.x[index]=SCENE.center+(this.random()-0.5)*(settled?half*1.5:form?Math.min(50,half*1.5):18);
       const surface=this.surface(this.x[index]);
       this.y[index]=settled
-        ? kind===ice ? Math.min(this.glass.floor-radius,surface+radius*0.28)
+        ? kind===ice ? Math.min(this.glass.floor-height,surface+height*0.28)
           : surface+(this.glass.floor-radius-surface)*this.depth[index]
         : atSurface ? surface-radius*0.45 : 8-point*2.5+this.random()*9;
       this.vx[index]=settled?0:(this.random()-0.5)*36;
       this.vy[index]=settled?0:atSurface ? -24-this.random()*48 : 40+this.random()*35;
-      if(settled)this.boundary(index);
+      if(settled){
+        this.boundary(index);
+        if(form)this.placeSettledIce(index);
+      }
     }
     if(!settled&&kind!==solid&&splash)this.agitate(splash,0.75);
+  }
+
+  placeSettledIce(index){
+    const radius=this.radius[index];
+    const height=this.halfHeight(index);
+    const center=SCENE.center;
+    const half=Math.max(0,(this.sealed?shakerChamber.right-center:this.glass.maxHalf)-radius-2);
+    const top=this.sealed?shakerChamber.top+height:this.glass.rim-height*0.3;
+    let xBest=this.x[index],yBest=-Infinity,best=-Infinity;
+    // Pick the deepest free lane when reconstructing a cup without animation.
+    for(let lane=-4;lane<=4;lane++){
+      const x=center+half*lane/4;
+      const floor=this.sealed?shakerChamber.bottom-height:iceFloor(this.glass,radius+Math.abs(x-center),height);
+      let y=Math.min(floor,this.surface(x)+height*0.28);
+      for(let other=0;other<this.count;other++){
+        if(other===index||this.kind[other]!==ice)continue;
+        const side=Math.abs(x-this.x[other])/(radius+this.radius[other]);
+        if(side>=1)continue;
+        const reach=(height+this.halfHeight(other))*Math.sqrt(1-side*side)*0.87;
+        y=Math.min(y,this.y[other]-reach);
+      }
+      const quality=y-Math.abs(x-this.x[index])*0.045;
+      if(quality>best){xBest=x;yBest=y;best=quality;}
+    }
+    this.x[index]=xBest;
+    this.y[index]=Math.max(top,yBest);
+    this.boundary(index);
   }
 
   reserve() {
@@ -188,11 +253,12 @@ export class CupPhysics {
     const {rim,floor}=this.glass;
     for(let i=0;i<this.count;i++){
       const y=this.y[i], x=this.x[i], r=this.radius[i], kind=this.kind[i];
+      const height=this.halfHeight(i);
       const surface=this.surface(x);
       let gravity=384;
-      if(this.volume>2 && y+r>=surface){
+      if(this.volume>2 && y+height>=surface){
         if(kind===ice) {
-          gravity=(surface+r*0.26-y)*48-this.vy[i]*2.4;
+          gravity=(surface+height*0.26-y)*48-this.vy[i]*2.4;
         } else if(kind===liquid) {
           // A damped depth constraint distributes drops through the liquid.
           const target=surface+r+(floor-surface-r*2)*this.depth[i];
@@ -212,10 +278,11 @@ export class CupPhysics {
 
   boundary(index) {
     const radius=this.radius[index];
+    const height=this.halfHeight(index);
     if(this.sealed){
       const {left,right,top,bottom}=shakerChamber;
       const x=clamp(this.x[index],left+radius,right-radius);
-      const y=clamp(this.y[index],top+radius,bottom-radius);
+      const y=clamp(this.y[index],top+height,bottom-height);
       if(x!==this.x[index]){
         this.vx[index]*=-0.46;
         this.vy[index]*=0.92;
@@ -229,13 +296,17 @@ export class CupPhysics {
       return;
     }
     const {rim,floor}=this.glass;
-    if(this.y[index]>floor-radius){
-      this.y[index]=floor-radius;
+    const isIce=this.kind[index]===ice;
+    const bottom=isIce?iceFloor(this.glass,radius,height):floor-radius;
+    if(this.y[index]>bottom){
+      this.y[index]=bottom;
       this.vy[index]=-Math.abs(this.vy[index])*0.26;
       this.vx[index]*=0.86;
     }
-    if(this.y[index]<rim-radius)return;
-    const half=Math.max(0,this.halfWidth(this.y[index])-radius-1);
+    const y=this.y[index];
+    if(y<rim-height&&!isIce)return;
+    const width=isIce?Math.min(this.halfWidth(y),this.halfWidth(y+height*0.65)):this.halfWidth(y);
+    const half=Math.max(0,width-radius-1);
     const left=SCENE.center-half,right=SCENE.center+half;
     if(this.x[index]<left){
       this.x[index]=left;
@@ -248,11 +319,13 @@ export class CupPhysics {
 
   collide() {
     this.grid.fill(-1);
+    // Long ice can overlap bodies in the next two vertical cells.
+    const verticalNeighbors=this.iceCount?2:1;
     for(let i=0;i<this.count;i++){
-      if(this.y[i]<this.glass.rim-10)continue;
+      if(this.y[i]<this.glass.rim-Math.max(10,this.halfHeight(i)))continue;
       const col=clamp(Math.floor(this.x[i]/cell),0,columns-1);
       const row=clamp(Math.floor(this.y[i]/cell),0,rows-1);
-      for(let cy=Math.max(0,row-1);cy<=Math.min(rows-1,row+1);cy++)
+      for(let cy=Math.max(0,row-verticalNeighbors);cy<=Math.min(rows-1,row+verticalNeighbors);cy++)
         for(let cx=Math.max(0,col-1);cx<=Math.min(columns-1,col+1);cx++)
           for(let j=this.grid[cy*columns+cx];j>=0;j=this.next[j])this.separate(i,j);
       const slot=row*columns+col;
@@ -262,21 +335,22 @@ export class CupPhysics {
   }
 
   separate(a,b) {
-    const dx=this.x[a]-this.x[b], dy=this.y[a]-this.y[b];
     const radius=this.radius[a]+this.radius[b];
+    const aspect=(this.halfHeight(a)+this.halfHeight(b))/radius;
+    const dx=this.x[a]-this.x[b],dy=(this.y[a]-this.y[b])/aspect;
     const dist2=dx*dx+dy*dy;
     if(dist2>=radius*radius)return;
     const distance=Math.sqrt(dist2);
     const nx=distance>0.0001?dx/distance:1,ny=distance>0.0001?dy/distance:0;
     const penetration=(radius-distance)*0.59;
     const share=this.kind[a]===ice&&this.kind[b]!==ice?0.18:this.kind[b]===ice&&this.kind[a]!==ice?0.82:0.5;
-    this.x[a]+=nx*penetration*share;this.y[a]+=ny*penetration*share;
-    this.x[b]-=nx*penetration*(1-share);this.y[b]-=ny*penetration*(1-share);
-    const normalSpeed=(this.vx[a]-this.vx[b])*nx+(this.vy[a]-this.vy[b])*ny;
+    this.x[a]+=nx*penetration*share;this.y[a]+=ny*penetration*share*aspect;
+    this.x[b]-=nx*penetration*(1-share);this.y[b]-=ny*penetration*(1-share)*aspect;
+    const normalSpeed=(this.vx[a]-this.vx[b])*nx+(this.vy[a]-this.vy[b])*ny/aspect;
     if(normalSpeed<0){
       const bounce=-normalSpeed*0.66;
-      this.vx[a]+=nx*bounce*share;this.vy[a]+=ny*bounce*share;
-      this.vx[b]-=nx*bounce*(1-share);this.vy[b]-=ny*bounce*(1-share);
+      this.vx[a]+=nx*bounce*share;this.vy[a]+=ny*bounce*share*aspect;
+      this.vx[b]-=nx*bounce*(1-share);this.vy[b]-=ny*bounce*(1-share)*aspect;
     }
   }
 

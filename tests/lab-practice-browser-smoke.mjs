@@ -48,6 +48,7 @@ try{
     assert.equal(await modeButton('challenge').getAttribute('aria-pressed'),'true');
     assert.equal(await target.count(),0);
     assert.equal(await get('#lab-target-meter').count(),0);
+    await get('#lab-glass').selectOption('rocks');
     await pour('base','gin',30);await pour('liqueur','campari',30);await pour('other','sweet-vermouth',30);
     await action('score');
     assert.equal(await get('#lab-results .lab-result-kicker').innerText(),'最接近的配方');
@@ -64,6 +65,7 @@ try{
     await target.selectOption('negroni');
     await tap('#lab-practice-reference summary');
     assert.match(await get('#lab-practice-amounts').innerText(),/30 ml/i);
+    assert.match(await get('#lab-practice-glass').innerText(),/古典杯/);
     await pour('base','vodka',30);
     await action('score');
     assert.equal(await get('#lab-results h3').innerText(),'尼格罗尼');
@@ -94,6 +96,7 @@ try{
     assert.equal(await target.inputValue(),'negroni');
     assert.equal(await get('#lab-volume').innerText(),'30 mL');
     await action('reset');
+    await get('#lab-glass').selectOption('rocks');
     await pour('base','gin',30);await pour('liqueur','campari',30);await pour('other','sweet-vermouth',30);
     await action('score');
     assert.equal(await get('.lab-score-ring strong').innerText(),'100');
@@ -145,6 +148,7 @@ try{
     await tap('[data-action="open-practice-review"]');
     assert.match(await get('#ui-content').innerText(),/60 mL/);
     assert.match(await get('#ui-content').innerText(),/缺少/);
+    assert.match(await get('#ui-content .lab-glass-assessment').innerText(),/古典杯/);
     await tap('[data-action="retry-practice"]');
     await tap('[data-action="confirm-retry-practice"]');
     await target.waitFor();
