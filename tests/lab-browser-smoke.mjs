@@ -65,11 +65,18 @@ try{
     assert.match(await text('#lab-volume'),/^90 mL$/);
     await page.screenshot({path:'test-output/v4.2-lab-desktop.png',fullPage:true});
   });
-  await verify('自动识别尼格罗尼，显示用量明细和真实原配方',async()=>{
+  await verify('自动识别尼格罗尼，正确杯型保留总分，偏离参考扣五分',async()=>{
     await labAction('score');
     await page.locator('#lab-results [data-open="negroni"]').waitFor();
     assert.equal(await page.locator('#lab-canvas').getAttribute('data-tool'),'cup');
-    assert.match(await text('#lab-results'),/尼格罗尼[\s\S]*100/);
+    assert.equal(await text('#lab-results .lab-score-ring strong'),'95');
+    assert.match(await text('.lab-glass-assessment'),/高球杯[\s\S]*古典杯[\s\S]*扣 5 分/);
+    await page.locator('#lab-glass').selectOption('rocks');
+    assert.equal(await page.locator('#lab-results').isVisible(),false);
+    await labAction('score');
+    await page.locator('#lab-results [data-open="negroni"]').waitFor();
+    assert.equal(await text('#lab-results .lab-score-ring strong'),'100');
+    assert.match(await text('.lab-glass-assessment'),/杯型相符/);
     assert.match(await text('.lab-difference'),/用量相符/);
     assert.equal(await page.locator('#lab-results [data-open="negroni"]').count(),1);
     await click('#lab-results [data-open="negroni"]');
@@ -78,7 +85,7 @@ try{
     await page.screenshot({path:'test-output/v4.2-lab-score.png',fullPage:true});
   });
   await verify('杯容量限制保留现有内容，可立即撤销与重评',async()=>{
-    await pour('base','gin',450);
+    await pour('base','gin',250);
     assert.match(await text('#lab-status'),/超过杯容量/);
     assert.match(await text('#lab-volume'),/^90 mL$/);
     await pour('base','gin',25);

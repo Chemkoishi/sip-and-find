@@ -113,6 +113,7 @@ try{
   await verify('倒回原杯保留毫升数，移动端可以用真实用量评出尼格罗尼',async()=>{
     await enterTool(page,'cup');
     assert.equal(await page.locator('#lab-volume').innerText(),'90 mL');
+    await page.locator('#lab-glass').selectOption('rocks');
     await action('score');
     await page.locator('#lab-results [data-open="negroni"]').waitFor();
     assert.match(await page.locator('#lab-results .lab-score-ring').innerText(),/100/);

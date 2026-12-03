@@ -25,6 +25,15 @@ export const interfacePairs = `微醺手册|Sip & Find
 自由试调|Free mixing
 随机点单|Random order
 查看参考用量|Show reference amounts
+查看参考用量与杯型|Show reference amounts and glassware
+参考杯型|Reference glassware
+所用杯型|Glassware used
+杯型相符|Glassware matches
+杯型有差异|Glassware differs
+杯型参考待核对|Glassware reference unavailable
+选料与杯型|Ingredients and glassware
+原方用量以定性说明为主。|The recipe describes amounts qualitatively.
+杯型按对应版本的参考核对，选错最多扣 5 分。杯型参考待核对时按选料与用量评分。|Glassware is graded against the recipe version, with a deduction of up to 5 points. When no glass is specified, scoring uses ingredients and amounts.
 目标份数|Target servings
 目标用量进度|Progress toward target amount
 所选原料没有对应的必需用量。|The selected ingredient has no required amount in the target recipe.

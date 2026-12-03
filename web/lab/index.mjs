@@ -5,6 +5,7 @@ import {CupView} from './cup-view.mjs';
 import {liquidLayers} from './liquid-layers.mjs';
 import {createPourMeter,readPour,wholeHundredths} from './pour-meter.mjs';
 import {DEFAULT_GLASS,glasses,glassById,glassHasRoom,STAGE} from './glass-shapes.mjs';
+import {glassNames,MAX_GLASS_DEDUCTION,servingGlassOptions} from './serving-glass.mjs';
 import {boundedView,CAMERA_PRESETS,moveView,viewDegrees,VESSEL_FRAME,VIEW_LIMIT} from './glass-view.mjs';
 import {resultView} from './result-view.mjs';
 import {formatNumber} from '../core/units.mjs';
@@ -36,7 +37,7 @@ function template(icon,practiceMode){
       <div id="lab-practice-reference" hidden>
         <div class="lab-practice-controls lab-practice-actions">
           <label>目标份数<select id="lab-practice-scale">${practiceMultipliers.map(value=>`<option value="${value}">${value} 份</option>`).join('')}</select></label>
-          <details><summary>查看参考用量</summary><ul id="lab-practice-amounts"></ul></details>
+          <details><summary>查看参考用量与杯型</summary><p class="help" id="lab-practice-glass"></p><ul id="lab-practice-amounts"></ul></details>
           <button type="button" class="text-button" id="lab-practice-recipe">查看目标配方</button>
         </div>
       </div>
@@ -112,6 +113,7 @@ function template(icon,practiceMode){
     <section class="surface lab-results" id="lab-results" aria-label="配方匹配与评分" tabindex="-1" hidden></section>
     <details class="lab-rules"><summary>评分规则</summary>
     <p>能比较用量时，总分由选料 65% 与用量 35% 组成。选料看缺料和多加项，用量按原方数值或范围比较，多加的液体也会扣用量分。标注份数的配方按每份核对，只有比例的配方按比例核对。</p>
+    <p>杯型按对应版本的参考核对，选错最多扣 ${MAX_GLASS_DEDUCTION} 分。杯型参考待核对时按选料与用量评分。</p>
     <p>原方写“适量”或“补满”的材料按种类核对。可选装饰与适量冰块不要求加入。吧匙、dash、滴等按各自单位核对。</p>
     </details>
   </div>`;
@@ -194,6 +196,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   glassSelect.addEventListener('change',()=>{
     const next=glassById(glassSelect.value);
     if(activePour||cup.transfer){glassSelect.value=glass.id;return;}
+    if(next===glass)return;
     const contents=cupContents();
     if(!glassHasRoom(next,contents.milliliters)){
       glassWarning(next.name+'最多装 '+next.capacity+' mL，当前有 '+formatNumber(contents.milliliters)+' mL。可先撤销上一次倒入或清空杯子。');
@@ -203,6 +206,8 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     glass=next;
     state.glassId=next.id;
     cup.setGlass(glass,contents);
+    state.savedPractice=null;
+    invalidateScore();
     renderGlass();renderMeasure();glassWarning();
   },{signal:listeners.signal});
 
@@ -314,6 +319,8 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     practiceScale.value=String(state.practiceMultiplier);
     if(!target){delete link.dataset.open;return;}
     link.dataset.open=target.id;
+    const expectedGlasses=servingGlassOptions(target);
+    $('#lab-practice-glass').textContent=expectedGlasses.length?'参考杯型 '+glassNames(expectedGlasses):'杯型参考待核对';
     renderPracticeAmounts();
   }
 
@@ -447,8 +454,8 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     }
     state.matchIndex=0;
     state.outcome=target?{status:'matched',practice:true,multiplier:state.practiceMultiplier,
-      matches:[assessPractice(target,state.doses,materials,state.practiceMultiplier)]}
-      :rankCocktails(gameRecipes,state.doses,materials);
+      matches:[assessPractice(target,state.doses,materials,state.practiceMultiplier,glass.id)]}
+      :rankCocktails(gameRecipes,state.doses,materials,{glassId:glass.id});
     redrawResult();
     if(state.outcome.status!=='matched'){
       cup.clearShowcase();

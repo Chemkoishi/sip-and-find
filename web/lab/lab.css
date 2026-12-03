@@ -287,6 +287,18 @@
 .lab-score-breakdown span { color: var(--wine); font-weight: 650; }
 .lab-score-breakdown meter { grid-column: 1 / -1; width: 100%; height: 10px; }
 .lab-score-breakdown meter::-webkit-meter-optimum-value { background: var(--wine); }
+.lab-glass-assessment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 14px;
+}
+.lab-glass-assessment span { overflow-wrap: anywhere; }
 .lab-difference table { min-width: 430px; }
 .lab-difference th, .lab-difference td { font-size: 14px; vertical-align: top; }
 .lab-check { font-size: 13px; font-weight: 600; }

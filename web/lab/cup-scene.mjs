@@ -10,12 +10,22 @@ import {frameVessels} from './glass-view.mjs';
 const rgb=(color,alpha)=>'rgba('+color.map(Math.round).join(',')+','+alpha+')';
 const dots=paints.map(color=>rgb(color,0.78));
 const circle=Math.PI*2;
+const finishes={
+  glass:['rgba(220,248,239,.24)','rgba(171,218,214,.13)','rgba(218,240,235,.025)',
+    'rgba(243,226,206,.025)','rgba(250,213,173,.15)','rgba(255,228,198,.32)'],
+  copper:['rgba(236,164,103,.85)','rgba(149,70,37,.51)','rgba(183,103,61,.17)',
+    'rgba(103,45,25,.28)','rgba(189,103,56,.70)','rgba(239,158,92,.92)'],
+  ceramic:['rgba(113,163,141,.67)','rgba(49,110,90,.53)','rgba(47,99,83,.18)',
+    'rgba(39,92,69,.22)','rgba(42,83,65,.64)','rgba(124,162,124,.77)']
+};
+const finishStops=[0,0.07,0.20,0.78,0.95,1];
 
 export function drawBench(ctx,view,gauge=true,offset=0){
   drawBarStage(ctx,view,offset);
   if(!gauge)return;
   const {glass}=view;
-  const guide=Math.min(STAGE.width-43,STAGE.center+glass.topHalf+15);
+  const handleSpace=glass.finish==='copper'?46:0;
+  const guide=Math.min(STAGE.width-43,STAGE.center+glass.maxHalf+15+handleSpace);
   ctx.save();
   frameVessels(ctx);
   ctx.font='11px system-ui, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
@@ -71,6 +81,7 @@ function stand(ctx,view){
   if(!glass.stand)return;
   const [foot,radius]=glass.stand;
   const from=view.height(glass.floor-1),to=view.height(foot);
+  const stemLength=to-from;
   const x=STAGE.center;
   const gradient=ctx.createLinearGradient(x-4,0,x+4,0);
   gradient.addColorStop(0,'rgba(250,224,200,.17)');
@@ -78,15 +89,29 @@ function stand(ctx,view){
   gradient.addColorStop(1,'rgba(233,192,172,.27)');
   ctx.fillStyle=gradient;
   ctx.beginPath();
-  ctx.moveTo(x-4,from-1);ctx.quadraticCurveTo(x-2.4,from+8,x-2.8,from+14);
-  ctx.lineTo(x-2.8,to-4);ctx.quadraticCurveTo(x-3.7,to-1,x-6.5,to);
-  ctx.lineTo(x+6.5,to);ctx.quadraticCurveTo(x+3.7,to-1,x+2.8,to-4);
-  ctx.lineTo(x+2.8,from+14);ctx.quadraticCurveTo(x+2.4,from+8,x+4,from-1);
+  ctx.moveTo(x-4,from-1);ctx.quadraticCurveTo(x-2.4,from+stemLength*0.24,x-2.8,from+stemLength*0.4);
+  ctx.lineTo(x-2.8,to-stemLength*0.2);ctx.quadraticCurveTo(x-3.7,to-1,x-6.5,to);
+  ctx.lineTo(x+6.5,to);ctx.quadraticCurveTo(x+3.7,to-1,x+2.8,to-stemLength*0.2);
+  ctx.lineTo(x+2.8,from+stemLength*0.4);ctx.quadraticCurveTo(x+2.4,from+stemLength*0.24,x+4,from-1);
   ctx.closePath();ctx.fill();
   ctx.strokeStyle='rgba(246,219,196,.36)';ctx.lineWidth=0.8;ctx.stroke();
   ctx.beginPath();ctx.ellipse(x,to,radius,Math.max(2.5,Math.abs(view.tilt)*radius),0,0,circle);
   ctx.fillStyle='rgba(227,198,177,.14)';ctx.fill();
   ctx.strokeStyle='rgba(249,226,202,.50)';ctx.lineWidth=1.25;ctx.stroke();
+}
+
+function copperHandle(ctx,view){
+  const {center}=STAGE;
+  const top=view.worldPoint(center+68,107,6),bottom=view.worldPoint(center+65,184,6);
+  const reach=45*view.cosYaw;
+  ctx.save();
+  ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(top.x,top.y);
+  ctx.bezierCurveTo(top.x+reach+12,top.y-24,bottom.x+reach+8,bottom.y+9,bottom.x,bottom.y);
+  ctx.lineWidth=13;ctx.strokeStyle='#462b26';ctx.stroke();
+  ctx.lineWidth=8;ctx.strokeStyle='#b97750';ctx.stroke();
+  ctx.lineWidth=2;ctx.strokeStyle='#efbd8f';ctx.stroke();
+  ctx.restore();
 }
 
 function pourSurface(ctx,physics,layers,mixing,view){
@@ -200,20 +225,17 @@ function reflections(ctx,view){
 }
 
 export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSample,air,head,look,interior}){
-  const {rim,floor,topHalf}=view.glass;
+  const {rim,floor,topHalf,maxHalf,finish}=view.glass;
   const plane=physics.sealed?shakerPlane(physics.volume/view.glass.capacity,physics.sloshAngle):null;
   ctx.save();
   ctx.globalAlpha=look.opacity;
   if(look.lift)ctx.translate(0,look.lift);
   stand(ctx,view);
+  if(finish==='copper')copperHandle(ctx,view);
   view.band(ctx,rim,floor);
-  const glassLight=ctx.createLinearGradient(STAGE.center-topHalf,0,STAGE.center+topHalf,0);
-  glassLight.addColorStop(0,'rgba(220,248,239,.24)');
-  glassLight.addColorStop(0.07,'rgba(171,218,214,.13)');
-  glassLight.addColorStop(0.20,'rgba(218,240,235,.025)');
-  glassLight.addColorStop(0.78,'rgba(243,226,206,.025)');
-  glassLight.addColorStop(0.95,'rgba(250,213,173,.15)');
-  glassLight.addColorStop(1,'rgba(255,228,198,.32)');
+  const glassLight=ctx.createLinearGradient(STAGE.center-maxHalf,0,STAGE.center+maxHalf,0);
+  const stops=finishes[finish]??finishes.glass;
+  finishStops.forEach((offset,index)=>glassLight.addColorStop(offset,stops[index]));
   ctx.fillStyle=glassLight;ctx.fill();ctx.save();ctx.clip();
   if(plane)shakenSurface(ctx,physics,layers,mixing,view);
   else pourSurface(ctx,physics,layers,mixing,view);
@@ -222,10 +244,16 @@ export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSamp
   if(air&&(!plane||plane.y>0.55))drawBubbles(ctx,air,physics,view);
   if(head&&(!plane||plane.y>0.72))drawFoam(ctx,head,physics,view);
   reflections(ctx,view);
+  if(finish==='ceramic'){
+    ctx.strokeStyle='rgba(158,192,145,.54)';ctx.lineWidth=1;
+    for(const y of [rim+9,rim+14,floor-16,floor-11]){
+      ctx.beginPath();view.ringAt(ctx,y,glassRadius(view.glass,y)-1,true,true);ctx.stroke();
+    }
+  }
   drawStudioReflection(ctx,view,look);
   ctx.restore();
   const baseDepth=view.glass.stand?2:5;
-  const baseLight=ctx.createLinearGradient(STAGE.center-topHalf,0,STAGE.center+topHalf,0);
+  const baseLight=ctx.createLinearGradient(STAGE.center-maxHalf,0,STAGE.center+maxHalf,0);
   baseLight.addColorStop(0,'rgba(194,231,222,.62)');
   baseLight.addColorStop(0.39,'rgba(230,241,224,.16)');
   baseLight.addColorStop(0.69,'rgba(250,228,198,.31)');

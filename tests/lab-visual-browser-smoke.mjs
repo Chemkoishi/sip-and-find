@@ -92,6 +92,7 @@ try{
   });
   await verify('评分界面显示独立常见配方库并可按原方识别',async()=>{
     await action('reset');
+    await get('#lab-glass').selectOption('rocks');
     await pour('base','gin',30);await pour('liqueur','campari',30);await pour('other','sweet-vermouth',30);
     assert.ok((await get('#lab-score-hint').innerText()).includes(`从 ${commonRecipeBank(recipes).length} 份常见配方`));
     await action('score');

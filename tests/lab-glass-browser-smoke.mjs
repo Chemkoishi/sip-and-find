@@ -57,10 +57,16 @@ try{
     assert.equal(await camera('bar').getAttribute('aria-pressed'),'true');
     assert.equal(await volume(),0);
   });
-  await verify('五种杯型可选，杯身轮廓和容量发生变化',async()=>{
-    assert.equal(await selector.locator('option').count(),5);
+  await verify('十三种杯型可选，新杯型轮廓和容量随选择切换',async()=>{
+    assert.equal(await selector.locator('option').count(),13);
     assert.equal(await canvas.getAttribute('data-glass'),'highball');
     const original=await canvas.evaluate(node=>node.toDataURL());
+    for(const [id,capacity] of [['collins',420],['wine',420],['hurricane',470],['mule-mug',440],
+      ['tiki',450],['shot',65],['margarita',310],['snifter',340]]){
+      await selector.selectOption(id);
+      assert.equal(await canvas.getAttribute('data-glass'),id);
+      assert.match(await get('#lab-capacity-note').innerText(),new RegExp(capacity+' mL'));
+    }
     await selector.selectOption('martini');
     assert.equal(await canvas.getAttribute('data-glass'),'martini');
     assert.match(await get('#lab-capacity-note').innerText(),/180 mL/);

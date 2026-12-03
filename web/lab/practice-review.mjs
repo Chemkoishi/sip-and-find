@@ -1,9 +1,15 @@
+import {isServingGlass} from './glass-shapes.mjs';
+import {MAX_GLASS_DEDUCTION,servingGlassOptions} from './serving-glass.mjs';
+
 export const MAX_PRACTICE_ATTEMPTS=120;
 
 export function practiceKey(recipe,multiplier){
   const ingredientsFor=items=>items.map(item=>[item.id,item.amount,Boolean(item.optional),item.anyOf??[]]);
-  const input=JSON.stringify([recipe.id,recipe.source?.version,recipe.servings??1,multiplier,
-    ingredientsFor(recipe.ingredients),ingredientsFor(recipe.garnishes??[])]);
+  const reference=[recipe.id,recipe.source?.version,recipe.servings??1,multiplier,
+    ingredientsFor(recipe.ingredients),ingredientsFor(recipe.garnishes??[])];
+  const glasses=servingGlassOptions(recipe);
+  if(glasses.length)reference.push(glasses,MAX_GLASS_DEDUCTION);
+  const input=JSON.stringify(reference);
   let hash=2166136261;
   for(let n=0;n<input.length;n++)hash=Math.imul(hash^input.charCodeAt(n),16777619);
   return (hash>>>0).toString(16).padStart(8,'0');
@@ -15,6 +21,7 @@ export function practiceAttempt(result,multiplier,label,id,at=new Date().toISOSt
     id,at,recipeId:recipe.id,key:practiceKey(recipe,multiplier),multiplier,
     name:recipe.name,source:[recipe.source?.name,recipe.variantLabel].filter(Boolean).join(' · ').slice(0,400),
     typeScore,amountScore,score,
+    ...(result.servingGlass?{servingGlass:result.servingGlass}:{}),
     rows:result.rows.map(row=>({
       name:(row.addedId?label(row.addedId):[...new Set(row.options.map(label))].join(' / ')).slice(0,300),
       actual:row.actual.slice(0,400),expected:row.expected.slice(0,400),note:row.note
@@ -51,6 +58,10 @@ export function validatePracticeAttempts(attempts){
     if(!Array.isArray(item.rows)||item.rows.length>80||item.rows.some(row=>!row||!text(row.name,300)||!text(row.actual,400)
       ||!text(row.expected,400)||!text(row.note,30)))problem();
     if(!Array.isArray(item.extras)||item.extras.length>64||item.extras.some(row=>!row||!text(row.name,300)||!text(row.actual,400)))problem();
+    const glass=item.servingGlass;
+    if(glass!==undefined&&(!glass||!isServingGlass(glass.selected)||!Array.isArray(glass.expected)
+      ||glass.expected.length>16||!glass.expected.every(isServingGlass)||!points(glass.deduction)
+      ||glass.deduction>MAX_GLASS_DEDUCTION||((!glass.expected.length||glass.expected.includes(glass.selected))&&glass.deduction!==0)))problem();
     ids.add(item.id);
   }
   return attempts.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));

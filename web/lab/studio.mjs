@@ -54,7 +54,7 @@ export function drawStudioAmbience(ctx,view,look){
 export function drawStudioReflection(ctx,view,look){
   if(look.glow<=0)return;
   const {center,height}=STAGE;
-  const half=view.glass.topHalf;
+  const half=view.glass.maxHalf;
   const edge=ctx.createLinearGradient(center-half,0,center+half,0);
   edge.addColorStop(0,softWhite(look.glow*0.23));edge.addColorStop(0.23,warm(0));
   edge.addColorStop(0.72,warm(0));edge.addColorStop(1,warm(look.glow*0.37));
