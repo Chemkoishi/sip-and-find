@@ -52,7 +52,7 @@ try{
     assert.match(await text('#lab-volume'),/^90 mL$/);
     assert.match(await text('#lab-pours'),/30 mL/);
     await labAction('ice');
-    assert.match(await text('#lab-pours'),/冰块\s*1 块/);
+    assert.match(await text('#lab-pours'),/方冰\s*1 块/);
     const before=await page.locator('#lab-canvas').evaluate(canvas=>canvas.toDataURL());
     await enterTool(page,'stir');
     assert.equal(await page.locator('#lab-canvas').getAttribute('data-mixing'),'idle');

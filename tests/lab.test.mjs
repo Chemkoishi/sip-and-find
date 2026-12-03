@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import recipes from '../web/data/recipes.mjs';
 import {assessPractice,canPracticeRecipe,rankCocktails,referenceMeasure,doseMeasure,totalPoints} from '../web/lab/scoring.mjs';
 import {servingGlassOptions} from '../web/lab/serving-glass.mjs';
+import {iceShapeByCode} from '../web/lab/ice-shapes.mjs';
 import {CupPhysics,MAX_PARTICLES,MAX_CUP_PARTICLES,MAX_BUBBLES,MAX_ICE_BODIES,glassHalfWidth,SCENE} from '../web/lab/physics.mjs';
 import {createPourMeter,readPour} from '../web/lab/pour-meter.mjs';
 import {liquidLayers,mixedLayer,layersWithStream,MAX_LIQUID_LAYERS,paints} from '../web/lab/liquid-layers.mjs';
@@ -306,6 +307,33 @@ test('各杯型容量参与液面与碰撞，换小杯按实际液体容量判�
   }
   assert.ok(glassHasRoom(glassById('martini'),180));
   assert.equal(glassHasRoom(glassById('martini'),180.01),false);
+});
+
+test('多种冰体有各自的尺寸与数量，长条冰按纵向尺寸参与碰撞',()=>{
+  const cup=new CupPhysics(()=>0.5,glassById('collins'));
+  const cube=visualDose(dose('ice',1,'cube'),{id:'ice'});
+  const spear=visualDose({...dose('ice',1,'cube'),iceShape:'spear'},{id:'ice'});
+  const crushed=visualDose({...dose('ice',1,'serving'),iceShape:'crushed'},{id:'ice'});
+  assert.equal(crushed.size,7);
+  assert.equal(spear.milliliters,0);
+  cup.add(spear);
+  cup.add(spear);
+  assert.ok(cup.halfHeight(0)>2.5*cup.radius[0]);
+  cup.x[0]=cup.x[1]=SCENE.center;
+  cup.y[0]=120;
+  cup.y[1]=150;
+  cup.separate(0,1);
+  assert.ok(cup.y[0]<120&&cup.y[1]>150);
+  cup.add(cube);
+  cup.add(crushed);
+  cup.add({...cube,iceShape:'small',size:3});
+  for(let frame=0;frame<160;frame++)cup.step(1/30);
+  assert.equal(cup.iceCount,13);
+  assert.equal(new Set(cup.icePieces(MAX_ICE_BODIES).map(piece=>iceShapeByCode(piece.code).id)).size,4);
+  for(let index=0;index<cup.count;index++){
+    assert.ok(cup.y[index]+cup.halfHeight(index)<=cup.glass.floor+0.001);
+    assert.ok(Math.abs(cup.x[index]-SCENE.center)+cup.radius[index]<=cup.halfWidth(cup.y[index]));
+  }
 });
 
 test('自由视角可双轴转动，斜向拖动也被限制在45度范围内',()=>{

@@ -76,10 +76,11 @@ try{
     assert.equal(await canvas.getAttribute('data-mixing'),'idle');
     await page.locator('[data-lab-camera="bar"]').click();
 
-    await touchAt('touchStart',point(180,41));
+    const stirPoint=await sceneCoordinates(page);
+    await touchAt('touchStart',stirPoint(180,41));
     assert.equal(await canvas.getAttribute('data-drag-action'),'stir');
     for(const next of [[214,37],[250,26],[210,15],[180,10],[147,15],[135,27],[149,37],[180,42]]){
-      await touchAt('touchMove',point(...next));
+      await touchAt('touchMove',stirPoint(...next));
       await page.waitForTimeout(35);
     }
     await touchAt('touchEnd');

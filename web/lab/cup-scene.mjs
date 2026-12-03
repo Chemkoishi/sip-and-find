@@ -2,6 +2,7 @@ import {STAGE,liquidLevel,glassRadius} from './glass-shapes.mjs';
 import {paints} from './liquid-layers.mjs';
 import {blendOptics,opticalSample} from './optics.mjs';
 import {drawBubbles,drawFoam} from './render-air.mjs';
+import {drawIcePiece} from './render-ice.mjs';
 import {drawStudioAmbience,drawStudioReflection} from './studio.mjs';
 import {shakerBand,shakerPlane} from './shaker-liquid.mjs';
 import {drawBarStage,drawPourBottle} from './bar-scene.mjs';
@@ -173,18 +174,10 @@ function particle(ctx,physics,i,dropSample,view,plane){
     :view.particle(worldX,worldY,(physics.depth[i]*3.618)%1,r);
   const {x,y}=point;
   if(physics.kind[i]===1){
-    ctx.save();ctx.translate(x,y);
-    ctx.rotate((physics.depth[i]-0.5)*0.8+physics.vx[i]*0.005-view.yaw*0.31);
-    ctx.beginPath();
-    ctx.moveTo(-r*0.72,-r*0.87);ctx.lineTo(r*0.45,-r);
-    ctx.lineTo(r*0.87,-r*0.62);ctx.lineTo(r*0.92,r*0.62);
-    ctx.lineTo(r*0.54,r*0.9);ctx.lineTo(-r*0.85,r*0.66);
-    ctx.lineTo(-r*0.92,-r*0.5);ctx.closePath();
-    ctx.fillStyle='rgba(202,234,242,.46)';ctx.fill();
-    ctx.strokeStyle='rgba(229,250,255,.74)';ctx.lineWidth=1;ctx.stroke();
-    ctx.beginPath();ctx.moveTo(-r*0.56,-r*0.42);ctx.lineTo(-r*0.44,r*0.3);
-    ctx.moveTo(-r*0.56,-r*0.42);ctx.lineTo(r*0.39,-r*0.61);
-    ctx.strokeStyle='rgba(244,255,255,.55)';ctx.stroke();ctx.restore();
+    const height=physics.halfHeight(i);
+    const tilt=(physics.depth[i]-0.5)*0.72+physics.vx[i]*0.002-view.yaw*0.2;
+    const angle=height>r*2?Math.max(-0.13,Math.min(0.13,tilt)):tilt;
+    drawIcePiece(ctx,physics.paint[i],x,y,r,height*view.heightScale,angle,physics.depth[i]);
     return;
   }
   const submerged=physics.volume>0.2&&(plane?worldX*plane.x+worldY*plane.y>=plane.level:worldY>=physics.surface(worldX));

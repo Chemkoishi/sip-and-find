@@ -5,6 +5,7 @@ import {opticalSample} from './optics.mjs';
 import {shakerChamber} from './shaker-liquid.mjs';
 import {spoonPoints} from './tool-motion.mjs';
 import {frameVessels} from './glass-view.mjs';
+import {drawIcePiece} from './render-ice.mjs';
 
 const pivot=145;
 const tau=2*Math.PI;
@@ -225,14 +226,12 @@ export function drawTransfer(ctx,transfer,data,volume,time){
     ctx.strokeStyle='rgba(255,248,221,.51)';ctx.lineWidth=1.3;ctx.stroke();
     ctx.restore();
   }
-  for(let cube=0;cube<Math.min(3,transfer.ice);cube++){
-    const flight=(progress-0.38-cube*0.052)/0.21;
+  for(const [index,piece] of transfer.ice.entries()){
+    const flight=(progress-0.38-index*0.039)/0.21;
     if(flight<=0||flight>=1)continue;
     const x=spout.x+(receiver.x-spout.x)*flight;
     const y=spout.y+(receiver.y-spout.y)*flight*flight;
-    ctx.save();ctx.translate(x,y);ctx.rotate(0.4+flight*2.4);
-    ctx.fillStyle='rgba(215,240,247,.56)';ctx.fillRect(-5,-5,10,10);
-    ctx.strokeStyle='rgba(246,253,255,.74)';ctx.strokeRect(-5,-5,10,10);ctx.restore();
+    drawIcePiece(ctx,piece.code,x,y,piece.width*0.72,piece.height*0.72,0.4+flight*2.4,piece.seed);
   }
   ctx.restore();
 }

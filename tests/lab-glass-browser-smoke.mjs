@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
+import {enterTool} from './lab-tool-gestures.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
 const origin='http://127.0.0.1:4317';
@@ -129,6 +130,43 @@ try{
     await page.keyboard.press('Home');
     assert.equal(await canvas.getAttribute('data-view-angle'),'0');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(external,[]);
+  });
+  await verify('四种冰可混用，换杯更新建议，换器具和撤销保留各冰型',async()=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await click('[data-lab-action="reset"]');
+    await selector.selectOption('collins');
+    assert.equal(await get('#lab-ice-guide').innerText(),'长条冰');
+    const empty=await canvas.evaluate(node=>node.toDataURL());
+    await click('[data-lab-ice="spear"]');
+    assert.equal(await get('[data-lab-ice="spear"]').getAttribute('aria-pressed'),'true');
+    assert.match(await get('#lab-pours').innerText(),/杯子还是空的/);
+    await click('[data-lab-action="ice"]');
+    assert.notEqual(await canvas.evaluate(node=>node.toDataURL()),empty);
+    await selector.selectOption('hurricane');
+    assert.equal(await get('#lab-ice-guide').innerText(),'碎冰');
+    assert.equal(await get('[data-lab-ice="spear"]').getAttribute('aria-pressed'),'true');
+    for(const id of ['cube','crushed','small']){
+      await click(`[data-lab-ice="${id}"]`);
+      await click('[data-lab-action="ice"]');
+    }
+    const ledger=await get('#lab-pours').innerText();
+    assert.match(ledger,/长条冰\s*1 块/);
+    assert.match(ledger,/方冰\s*1 块/);
+    assert.match(ledger,/碎冰\s*1 份/);
+    assert.match(ledger,/小冰块\s*3 块/);
+    assert.equal(await volume(),0);
+    await enterTool(page,'shake');
+    await enterTool(page,'cup');
+    assert.equal(await get('#lab-pours').innerText(),ledger);
+    await click('#navigation [data-view="library"]');await openLab();
+    assert.equal(await get('#lab-pours').innerText(),ledger);
+    assert.equal(await get('[data-lab-ice="small"]').getAttribute('aria-pressed'),'true');
+    await get('.lab-station').screenshot({path:'test-output/lab-ice-shapes-mobile.png'});
+    await click('[data-lab-action="undo"]');
+    assert.doesNotMatch(await get('#lab-pours').innerText(),/小冰块/);
+    assert.match(await get('#lab-pours').innerText(),/长条冰[\s\S]*碎冰/);
     assert.deepEqual(errors,[]);
     assert.deepEqual(external,[]);
   });

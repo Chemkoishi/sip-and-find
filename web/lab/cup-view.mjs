@@ -220,7 +220,7 @@ export class CupView {
     this.end=0;
     this.cue=null;
     const glass=tool==='cup'?this.servingGlass:toolGlasses[tool];
-    this.transfer={from:this.projection,to:new GlassProjection(glass,this.camera),ice:this.physics.iceCount,
+    this.transfer={from:this.projection,to:new GlassProjection(glass,this.camera),ice:this.physics.icePieces(6),
       startPose:{x:this.toolMotion.x,y:this.toolMotion.y,roll:this.toolMotion.roll,
         spoon:this.toolMotion.spoon,dip:this.toolMotion.dip},
       fromTool:this.tool,toTool:tool,start:performance.now(),duration:transferMs,done};
@@ -466,8 +466,8 @@ export class CupView {
     const {rim,floor}=this.physics.glass;
     for(let i=0;i<this.physics.count;i++){
       if(this.physics.y[i]>=rim)continue;
-      const r=this.physics.radius[i];
-      this.physics.y[i]=Math.min(floor-r,this.physics.surface(this.physics.x[i])+r);
+      const height=this.physics.halfHeight(i);
+      this.physics.y[i]=Math.min(floor-height,this.physics.surface(this.physics.x[i])+height);
       this.physics.boundary(i);
     }
   }

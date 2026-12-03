@@ -104,11 +104,53 @@
   border-radius: 10px;
   background: linear-gradient(172deg, #162425, #272c28 60%, #302118 100%);
   box-shadow: 0 0 0 1px rgba(232,205,168,.19);
+  scroll-margin-top: calc(60px + var(--safe-top));
   touch-action: none;
   user-select: none;
   cursor: grab;
 }
 #lab-canvas[data-dragging="true"] { cursor: grabbing; }
+.lab-ice-controls { margin-bottom: 8px; }
+.lab-ice-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 5px;
+  margin: 0 1px 4px;
+  color: #f9ddc3;
+  font-size: 13px;
+}
+.lab-ice-guide { color: #dfccb7; font-size: 12px; }
+.lab-ice-guide b { color: #f4dbb8; font-weight: 650; }
+.lab-ice-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.lab-ice-options button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 3px;
+  border-radius: 8px;
+  border-color: #858072;
+  background: rgba(221,241,238,.07);
+  color: #ecf5f2;
+  font-size: 13px;
+}
+.lab-ice-options button:hover:not(:disabled) { border-color: #bde3db; color: #fff; }
+.lab-ice-options button[aria-pressed="true"] { color: #fff; border-color: #b5dece; background: #354b45; }
+.lab-ice-symbol {
+  flex: 0 0 11px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #d1eeea;
+  border-radius: 3px;
+  background: #7caaa880;
+  transform: rotate(-12deg);
+}
+[data-lab-ice="spear"] .lab-ice-symbol { flex-basis: 7px; width: 7px; height: 16px; transform: rotate(10deg); }
+[data-lab-ice="crushed"] .lab-ice-symbol { background: #b6ddd8; clip-path: polygon(0 31%,48% 0,100% 23%,87% 77%,50% 100%,9% 77%); }
+[data-lab-ice="small"] .lab-ice-symbol { flex-basis: 7px; width: 7px; height: 7px; border-radius: 2px; margin-inline: 2px; }
 .lab-gestures { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
 .lab-gestures button {
   min-height: 42px;
@@ -328,6 +370,8 @@
   .lab-difference td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; }
 }
 @media (max-width: 390px) {
+  .lab-ice-options button { flex-direction: column; gap: 2px; padding: 2px; font-size: 12px; }
+  .lab-ice-options .lab-ice-symbol { flex: none; }
   .lab-ingredient-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .lab-measure-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
   #lab-pour { grid-column: 1 / -1; min-height: 44px; }

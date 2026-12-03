@@ -394,6 +394,13 @@ IBA 官网版本|IBA website version
 模拟杯中液体与冰块|Simulated liquid and ice
 当前屏幕无法显示杯中动画，仍可选料和打分。|Cup animation is unavailable on this screen. Ingredients and scoring are available.
 加冰|Add ice
+冰型|Ice shape
+杯型建议|Glassware suggestion
+方冰|Cubed
+长条冰|Spear
+碎冰|Crushed
+小冰块|Small
+冰块已达到模拟上限。可撤销上一次加冰或清空杯子。|The glass has reached its ice limit. Undo the last addition or clear the glass.
 搅拌|Stir
 摇和|Shake
 倒回原杯|Pour back into the glass

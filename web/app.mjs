@@ -149,7 +149,7 @@ async function renderLab(){
    let draft=labDrafts[mode]??createLabState();
    if(practiceMode&&nextLabTarget!==undefined){
      const {id,multiplier,fresh,glassId}=nextLabTarget;
-     if(fresh)draft={...createLabState(),camera:draft.camera,glassId:glassId??draft.glassId};
+     if(fresh)draft={...createLabState(),camera:draft.camera,glassId:glassId??draft.glassId,iceShape:draft.iceShape};
      draft.targetId=id;
      draft.practiceMultiplier=multiplier;
      draft.outcome=null;

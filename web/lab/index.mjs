@@ -6,6 +6,8 @@ import {liquidLayers} from './liquid-layers.mjs';
 import {createPourMeter,readPour,wholeHundredths} from './pour-meter.mjs';
 import {DEFAULT_GLASS,glasses,glassById,glassHasRoom,STAGE} from './glass-shapes.mjs';
 import {glassNames,MAX_GLASS_DEDUCTION,servingGlassOptions} from './serving-glass.mjs';
+import {DEFAULT_ICE,iceShapeById,iceShapes} from './ice-shapes.mjs';
+import {MAX_ICE_BODIES} from './physics.mjs';
 import {boundedView,CAMERA_PRESETS,moveView,viewDegrees,VESSEL_FRAME,VIEW_LIMIT} from './glass-view.mjs';
 import {resultView} from './result-view.mjs';
 import {formatNumber} from '../core/units.mjs';
@@ -23,7 +25,7 @@ export function createLabState() {
   return {
     doses:[],category:'base',query:'',page:0,
     selected:'',unit:'ml',quantity:30,mode:'fixed',mixedThrough:0,lastPourMl:0,outcome:null,matchIndex:0,airSnapshot:null,
-    glassId:DEFAULT_GLASS,camera:boundedView(),targetId:'',practiceMultiplier:1,savedPractice:null
+    glassId:DEFAULT_GLASS,iceShape:DEFAULT_ICE,camera:boundedView(),targetId:'',practiceMultiplier:1,savedPractice:null
   };
 }
 
@@ -57,6 +59,16 @@ function template(icon,practiceMode){
       <canvas id="lab-canvas" role="img" aria-label="模拟杯中液体与冰块" aria-describedby="lab-capacity-note" tabindex="0">
         当前屏幕无法显示杯中动画，仍可选料和打分。
       </canvas>
+      <div class="lab-ice-controls">
+        <div class="lab-ice-heading">
+          <span id="lab-ice-label">冰型</span><span class="lab-ice-guide"><span>杯型建议</span> <b id="lab-ice-guide"></b></span>
+        </div>
+        <div class="lab-ice-options" role="group" aria-labelledby="lab-ice-label">
+          ${iceShapes.map(({id,name})=>`<button type="button" data-lab-ice="${id}" aria-pressed="false">
+            <i class="lab-ice-symbol" aria-hidden="true"></i><span>${name}</span>
+          </button>`).join('')}
+        </div>
+      </div>
       <div class="lab-gestures">
         <button type="button" data-lab-action="ice">${icon('plus')}加冰</button>
         <button type="button" data-lab-action="stir" aria-pressed="false">搅拌</button>
@@ -135,6 +147,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   const glassSelect=$('#lab-glass');
   const canvas=$('#lab-canvas');
   const cameraButtons=root.querySelectorAll('[data-lab-camera]');
+  const iceButtons=root.querySelectorAll('[data-lab-ice]');
   const holdButton=$('#lab-hold');
   const results=$('#lab-results');
   const practiceSelect=$('#lab-practice-target');
@@ -174,6 +187,13 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     else if(cup.tool==='shake')instruction='拖住摇酒壶往返摇动，也可按空格 · 拖动背景转动视角';
     canvas.setAttribute('aria-label',(cup.tool==='shake'?'摇酒壶':cup.tool==='stir'?'搅拌杯与搅拌棒':glass.name)+' · '+instruction);
     $('#lab-capacity-note').textContent=instruction;
+    $('#lab-ice-guide').textContent=iceShapeById(glass.preferredIce).name;
+  }
+
+  function selectIce(id){
+    const shape=iceShapeById(id);
+    state.iceShape=shape.id;
+    for(const button of iceButtons)button.setAttribute('aria-pressed',String(button.dataset.labIce===shape.id));
   }
 
   function setCamera(view){
@@ -283,6 +303,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   function renderCommands(ingredientCount){
     const busy=Boolean(activePour||cup.transfer);
     glassSelect.disabled=busy;
+    for(const button of iceButtons)button.disabled=busy;
     for(const action of ['undo','reset','stir','shake'])$(`[data-lab-action="${action}"]`).disabled=busy||!state.doses.length;
     $('[data-lab-action="ice"]').disabled=busy;
     for(const mode of ['stir','shake']){
@@ -377,14 +398,16 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     renderVolumes(contents.milliliters);
     const totals=new Map();
     for(const dose of state.doses){
-      if(!totals.has(dose.id))totals.set(dose.id,new Map());
-      const amounts=totals.get(dose.id);
+      const ice=dose.id==='ice'?iceShapeById(dose.iceShape):null;
+      const key=ice?'ice:'+ice.id:dose.id;
+      if(!totals.has(key))totals.set(key,{id:dose.id,name:ice?.name??label(dose.id),amounts:new Map()});
+      const {amounts}=totals.get(key);
       amounts.set(dose.unit,(amounts.get(dose.unit)??0)+dose.quantity);
     }
-    $('#lab-pours').innerHTML=totals.size?[...totals].map(([id,amounts])=>`
-      <li><b>${e(label(id))}</b><span>${e([...amounts].map(([unitId,n])=>displayDose(n,unitId)).join(' + '))}</span></li>`).join('')
+    $('#lab-pours').innerHTML=totals.size?[...totals.values()].map(({name,amounts})=>`
+      <li><b>${e(name)}</b><span>${e([...amounts].map(([unitId,n])=>displayDose(n,unitId)).join(' + '))}</span></li>`).join('')
       :'<li class="lab-empty-pours">杯子还是空的。</li>';
-    renderCommands([...totals.keys()].filter(id=>id!=='ice').length);
+    renderCommands([...totals.values()].filter(row=>row.id!=='ice').length);
     renderPracticeAmounts();
     return contents;
   }
@@ -550,6 +573,14 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     renderCommands();
     renderMeasure();
     cup.startStream(effect,baseline.layers);
+    if(mode==='fixed'&&matchMedia('(max-width: 720px)').matches){
+      const stage=canvas.getBoundingClientRect();
+      const top=parseFloat(getComputedStyle(canvas).scrollMarginTop)||0;
+      const bottom=document.querySelector('#navigation')?.getBoundingClientRect().top??innerHeight;
+      if(stage.top<top&&pourButton.getBoundingClientRect().bottom-stage.top+top<=bottom){
+        canvas.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    }
     status(mode==='fixed'?'正在按量倒入。':'正在倒入，松手即停。');
     updatePour();
     if(activePour)pourTimer=setInterval(updatePour,33);
@@ -566,6 +597,12 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     if(state.doses.length>=maxPours){
       status('这杯记录已满。可撤销上一次或清空杯子。',true);return;
     }
+    if(dose.id==='ice'){
+      if(cup.physics.iceCount>=MAX_ICE_BODIES){
+        status('冰块已达到模拟上限。可撤销上一次加冰或清空杯子。',true);return;
+      }
+      dose={...dose,iceShape:iceShapeById(dose.iceShape??state.iceShape).id};
+    }
     const effect=visualDose(dose,item);
     const baseline=cupContents();
     if(!glassHasRoom(glass,baseline.milliliters+effect.milliliters)){
@@ -580,7 +617,8 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     invalidateScore();
     const next=renderLedger();
     cup.pour(effect,next);
-    status('已加入 '+item.name+' '+displayDose(dose.quantity,dose.unit)+'。');
+    const name=dose.iceShape?iceShapeById(dose.iceShape).name:item.name;
+    status('已加入 '+name+' '+displayDose(dose.quantity,dose.unit)+'。');
   }
 
   function chooseMaterial(id){
@@ -692,6 +730,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button||button.disabled)return;
+    if(button.dataset.labIce){selectIce(button.dataset.labIce);return;}
     if(button.dataset.labCamera){
       const preset=CAMERA_PRESETS.find(view=>view.id===button.dataset.labCamera);
       if(preset)setCamera(boundedView(preset.yaw,preset.pitch));
@@ -730,7 +769,8 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
       const current=$(`[data-lab-action="${action}"]`);
       (current?.disabled?$('#lab-ingredients button'):current)?.focus({preventScroll:true});
     }else if(action==='ice'){
-      changeCup({id:'ice',quantity:1,unit:'cube'});
+      const {id,quantity,unit}=iceShapeById(state.iceShape);
+      changeCup({id:'ice',iceShape:id,quantity,unit});
     }else if(action==='stir'||action==='shake'){
       changeTool(action);
     }else if(action==='return'){
@@ -748,7 +788,8 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
       syncToolControls();
       if(action==='reset')cup.playCue('arrival');
       glassWarning();
-      status(removed?'已撤销 '+label(removed.id)+'。':'已清空杯子。');
+      const removedName=removed?.id==='ice'?iceShapeById(removed.iceShape).name:label(removed?.id);
+      status(removed?'已撤销 '+removedName+'。':'已清空杯子。');
     }else if(action==='score'){
       showScore();
     }else if(action==='save-practice'){
@@ -821,6 +862,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   renderPantry();
   renderPracticeTarget();
   renderGlass();
+  selectIce(state.iceShape);
   setCamera(boundedView(state.camera?.yaw,state.camera?.pitch));
   renderMeasure();
   const contents=renderLedger();

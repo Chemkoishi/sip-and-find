@@ -1,6 +1,7 @@
 import {inventoryType,inventoryLabel,stockById} from '../core/catalog.mjs';
 import {doseMeasure} from './scoring.mjs';
 import {liquidAppearance} from './optics.mjs';
+import {iceShapeById} from './ice-shapes.mjs';
 
 export const labCategories=[
   ['base','基酒'],['liqueur','利口酒'],['juice','果汁'],['other','其他'],['garnish','装饰']
@@ -84,10 +85,12 @@ export function suggestedMeasure(item) {
 export function visualDose(pour,item) {
   const amount=doseMeasure(pour.quantity,pour.unit);
   const look=item.look??liquidAppearance(item.id);
-  if(item.id==='ice')return {
-    phase:'ice',color:1,size:amount.kind==='ml'?Math.max(1,amount.value/42):pour.quantity,
-    milliliters:0,visibleMl:0
-  };
+  if(item.id==='ice'){
+    const shape=iceShapeById(pour.iceShape);
+    const pieces=amount.kind==='ml'?amount.value/shape.pieceMl
+      :amount.kind==='serving'?amount.value*shape.piecesPerPortion:pour.quantity;
+    return {phase:'ice',iceShape:shape.id,color:1,size:Math.max(1,pieces),milliliters:0,visibleMl:0};
+  }
   const countedProtein=look.protein&&['piece','serving','g'].includes(amount.kind);
   if(!allowsContinuousPour(item)||(!countedProtein&&['piece','cube','slice','wedge','leaf','sprig','g','pinch'].includes(amount.kind))){
     return {phase:'solid',color:item.color,size:Math.min(12,pour.quantity),milliliters:0,visibleMl:0};

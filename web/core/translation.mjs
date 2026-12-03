@@ -74,6 +74,7 @@ const numericEnglish=[
   [/^(\d+) 项必需用料中,(\d+) 项有可评分的用量,(\d+) 项已加入且单位可比。$/u,'Of $1 required ingredients, $2 have measurable amounts and $3 were added in comparable units.'],
   [/^选择对比配方$/u,'Select recipes to compare'],
   [/^([+−-]?\d+) 分$/u,'$1 points'],
+  [/^扣 (\d+) 分$/u,'$1-point deduction'],
   [/^(\d+) 组酒名,(\d+) 份离线配方。(\d+) 份有完整中文步骤。$/u,'$1 drink names and $2 offline recipes. $3 include complete Chinese steps.']
 ];
 
@@ -82,7 +83,7 @@ const prefixEnglish=[
   ['缺少:','Missing: '],['可选其一:','Choose one: '],['取消选择 ','Deselect '],['装饰:','Garnish: '],
   ['按做法推断:','Based on method: '],['原料原文:','Original wording: '],['来源附注:','Source note: '],
   ['正在倒入','Pouring into '],['正在倒回','Pouring back into '],['已加入 ','Added '],['已记录 ','Recorded '],
-  ['已撤销 ','Undid '],['个人修订基于配方 ','Adapted from recipe ']
+  ['已撤销 ','Undid '],['参考杯型 ','Reference glassware '],['个人修订基于配方 ','Adapted from recipe ']
 ];
 
 const quantities={毫升:'mL',厘升:'cL',升:'L',克:'g',盎司:'oz',份:'serving(s)',块:'cube(s)',片:'slice(s)',角:'wedge(s)',
