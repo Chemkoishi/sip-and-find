@@ -25,7 +25,8 @@ try{const snapshot=await readNativePersonalData();if(snapshot&&!localStorage.get
 const loaded=loadData(localStorage);let data=loaded.data,storageBlocked=!!loaded.corrupt;
 const state={view:'mix',query:'',materialQuery:'',source:'',alcohol:'',quality:'complete',limit:40,expanded:new Set(),detailId:null,factor:1,unit:'original',editor:null,practice:null,nameQuery:'',nameDirection:'auto',nameLimit:24,historyMode:'journal'};
 const publicMaterialAliases=sourceMaterialAliases(publicRecipes);
-let labState,labController,nextLabTarget;
+const labDrafts={challenge:null,practice:null};
+let labMode='challenge',labController,nextLabTarget;
 state.series='';
 const mainViews=[
  ['mix','选材','选材调酒','shaker','选好手边的材料，让下一杯灵感自然发生。'],
@@ -125,26 +126,40 @@ function render(){
 }
 async function renderLab(){
  const page=$('#page');
+ const mode=labMode;
+ const modes=document.createElement('div');
+ modes.className='lab-workspace-switch';
+ modes.setAttribute('role','group');
+ modes.setAttribute('aria-label','试调模式');
+ modes.innerHTML=[
+   ['challenge','挑战模式','自由配料，完成后匹配酒谱。'],
+   ['practice','练习模式','按目标配方计量和复盘。']
+ ].map(([id,title,description])=>`<button type="button" data-lab-workspace="${id}" aria-pressed="${id===mode}" aria-controls="lab-workspace">
+   <strong>${title}</strong><small>${description}</small>
+ </button>`).join('');
  const host=document.createElement('div');
+ host.id='lab-workspace';
  host.className='lab-host';
  host.innerHTML='<p class="help" role="status">正在准备调酒台…</p>';
- page.replaceChildren(host);
+ page.replaceChildren(modes,host);
  try{
    const {createLabState,mountLab}=await import('./lab/index.mjs');
-   if(!host.isConnected||state.view!=='lab')return;
-   labState??=createLabState();
-   if(nextLabTarget!==undefined){
+   if(!host.isConnected||state.view!=='lab'||labMode!==mode)return;
+   const practiceMode=mode==='practice';
+   let draft=labDrafts[mode]??createLabState();
+   if(practiceMode&&nextLabTarget!==undefined){
      const {id,multiplier,fresh}=nextLabTarget;
-     if(fresh)labState={...createLabState(),camera:labState.camera,glassId:labState.glassId};
-     labState.targetId=id;
-     labState.practiceMultiplier=multiplier;
-     labState.outcome=null;
-     labState.matchIndex=0;
+     if(fresh)draft={...createLabState(),camera:draft.camera,glassId:draft.glassId};
+     draft.targetId=id;
+     draft.practiceMultiplier=multiplier;
+     draft.outcome=null;
+     draft.matchIndex=0;
      nextLabTarget=undefined;
    }
-   labController=mountLab(host,{state:labState,recipes:publicRecipes,materials:materialMap(),
+   labDrafts[mode]=draft;
+   labController=mountLab(host,{state:draft,practiceMode,recipes:publicRecipes,materials:materialMap(),
      materialIndex:allMaterials(),sourceAliases:publicMaterialAliases,findRecipe:recipe,icon,escape:e,
-     reviews:{list:()=>data.practiceAttempts,save:saveLabPractice,open:openPracticeHistory}});
+     reviews:practiceMode?{list:()=>data.practiceAttempts,save:saveLabPractice,open:openPracticeHistory}:null});
  }catch(error){
    if(host.isConnected)host.innerHTML='<div class="notice warn"><p>调酒台暂时无法打开。</p><button data-view="lab">重新打开</button></div>';
    console.error(error);
@@ -162,6 +177,7 @@ function openPracticeHistory(){state.historyMode='practice';state.view='history'
 function startLabTarget(id,{multiplier=1,fresh=false}={}){
  if(!canPracticeRecipe(recipe(id),materialMap()))return;
  nextLabTarget={id,multiplier,fresh};
+ labMode='practice';
  for(const key of ['ui-dialog','detail-dialog'])if($('#'+key).open)$('#'+key).close();
  state.view='lab';render();window.scrollTo(0,0);
 }
@@ -173,8 +189,8 @@ function reviewPractice(id){
 function retryPractice(id,confirmed){
  const attempt=data.practiceAttempts.find(item=>item.id===id);
  if(!attempt||!canPracticeRecipe(recipe(attempt.recipeId),materialMap()))return;
- if(labState?.doses.length&&!confirmed){
-   showUI('重练这杯',`<p>开始新杯会清空实验台目前的配料。</p><button class="danger" data-action="confirm-retry-practice" data-id="${e(id)}">清空并重练</button>`);
+ if(labDrafts.practice?.doses.length&&!confirmed){
+   showUI('重练这杯',`<p>开始新杯会清空练习杯里的配料。</p><button class="danger" data-action="confirm-retry-practice" data-id="${e(id)}">清空并重练</button>`);
    return;
  }
  startLabTarget(attempt.recipeId,{multiplier:attempt.multiplier,fresh:true});
@@ -352,6 +368,15 @@ function about() {
 document.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="https:"]');if(isAndroid&&link){event.preventDefault();openExternal(link.href).catch(()=>toast('未能打开外部浏览器。'));return;}
  const b=event.target.closest('button,[data-action="home"]');if(!b||b.disabled)return;
+ if(b.dataset.labWorkspace){
+   const mode=b.dataset.labWorkspace;
+   if(state.view==='lab'&&Object.hasOwn(labDrafts,mode)&&mode!==labMode){
+     labMode=mode;
+     render();
+     $(`[data-lab-workspace="${mode}"]`)?.focus({preventScroll:true});
+   }
+   return;
+ }
  if(b.dataset.view){state.view=b.dataset.view;state.limit=40;state.query='';state.source='';state.series='';render();window.scrollTo(0,0);return;}
  if(b.dataset.recipeLanguage){
    data.preferences.recipeLanguage=b.dataset.recipeLanguage;persist();
