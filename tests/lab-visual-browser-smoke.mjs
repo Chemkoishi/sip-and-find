@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {dragTool,enterTool} from './lab-tool-gestures.mjs';
+import {VESSEL_FRAME} from '../web/lab/glass-view.mjs';
 import recipes from '../web/data/recipes.mjs';
 import {commonRecipeBank} from '../web/lab/recipe-bank.mjs';
 const require=createRequire(import.meta.url);
@@ -32,12 +33,14 @@ async function pour(category,id,quantity){
   await page.waitForFunction(()=>document.querySelector('#lab-pour')?.textContent==='自动倒入');
 }
 const whenStill=()=>page.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.motion==='idle');
-const shade=(x,y)=>canvas.evaluate((node,[worldX,worldY])=>{
-  const data=node.getContext('2d').getImageData(Math.round(worldX*node.width/360),Math.round(worldY*node.height/252),6,4).data;
+const shade=(x,y)=>canvas.evaluate((node,{x,y,frame})=>{
+  const left=Math.round((frame.x+x*frame.scale)*node.width/360);
+  const top=Math.round((frame.y+y*frame.scale)*node.height/252);
+  const data=node.getContext('2d').getImageData(left,top,6,4).data;
   const sum=[0,0,0,0];
   for(let offset=0;offset<data.length;offset+=4)for(let channel=0;channel<4;channel++)sum[channel]+=data[offset+channel];
   return sum.map(total=>total/(data.length/4));
-},[x,y]);
+},{x,y,frame:VESSEL_FRAME});
 
 await mkdir('test-output',{recursive:true});
 try{

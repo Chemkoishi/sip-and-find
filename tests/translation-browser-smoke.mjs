@@ -61,6 +61,9 @@ try{
     assert.equal(await get(desktop,'#recipe-search').getAttribute('placeholder'),'Search by Chinese or original name');
     await click(desktop,'#category-list [data-material="gin"]');
     await desktop.waitForFunction(()=>document.querySelector('#selection-summary')?.textContent.includes('1 selected'));
+    await click(desktop,'[data-view="lab"]');
+    await desktop.waitForFunction(()=>document.querySelector('[data-lab-camera="top"]')?.textContent==='Top');
+    assert.deepEqual(await desktop.locator('[data-lab-camera]').allTextContents(),['Bar','Side','Top']);
     await click(desktop,'[data-view="library"]');
     await get(desktop,'#recipe-search').fill('Negroni');
     await click(desktop,'#result-list [data-open="negroni"]');

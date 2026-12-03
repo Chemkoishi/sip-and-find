@@ -1,8 +1,20 @@
 import {STAGE,glassRadius} from './glass-shapes.mjs';
 
 export const VIEW_LIMIT=45;
+export const CAMERA_PRESETS=[
+  {id:'bar',label:'吧台',yaw:0,pitch:0},
+  {id:'side',label:'侧看',yaw:-26,pitch:2},
+  {id:'top',label:'俯看',yaw:0,pitch:35}
+];
+const framingScale=0.8;
+export const VESSEL_FRAME={
+  scale:framingScale,
+  x:STAGE.center*(1-framingScale),
+  y:(STAGE.height-22)*(1-framingScale)
+};
 const radians=Math.PI/180;
-const initialElevation=7*radians;
+const barElevation=10;
+const minimumPitch=3-barElevation;
 const pivot=130;
 const depthScale=0.83;
 const segments=24;
@@ -11,6 +23,7 @@ const ORIGIN_X=STAGE.center;
 
 export function boundedView(yaw=0,pitch=0) {
   if(!Number.isFinite(yaw)||!Number.isFinite(pitch))return {yaw:0,pitch:0};
+  pitch=Math.max(minimumPitch,pitch);
   const length=Math.hypot(yaw,pitch);
   const scale=length>VIEW_LIMIT?VIEW_LIMIT/length:1;
   return {yaw:yaw*scale,pitch:pitch*scale};
@@ -24,6 +37,11 @@ export function viewDegrees(view){
   return Math.min(VIEW_LIMIT,Math.round(Math.hypot(view.yaw,view.pitch)));
 }
 
+export function frameVessels(ctx){
+  const {scale,x,y}=VESSEL_FRAME;
+  ctx.transform(scale,0,0,scale,x,y);
+}
+
 // Projection of horizontal glass rings. The game uses its existing 2-D
 // particle solver; fixed-depth coordinates let those particles parallax as
 // the observation angle changes, without a second simulation.
@@ -31,9 +49,9 @@ export class GlassProjection {
   constructor(glass,view){
     this.glass=glass;
     this.yaw=view.yaw*radians;
-    const elevation=initialElevation+view.pitch*radians;
+    const elevation=(barElevation+view.pitch)*radians;
     this.tilt=Math.sin(elevation)*depthScale;
-    this.heightScale=Math.cos(elevation)/Math.cos(initialElevation);
+    this.heightScale=Math.cos(elevation)/Math.cos(barElevation*radians);
     this.cosYaw=Math.cos(this.yaw);
     this.sinYaw=Math.sin(this.yaw);
     this.front=this.tilt>=0?1:-1;

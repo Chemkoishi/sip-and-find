@@ -76,7 +76,7 @@ export class CupPhysics {
       + Math.sin(tilt*4+this.time*5)*2.1*this.energy*fill;
   }
 
-  add({phase='liquid',color=0,size=15,settled=false,splash=0.32}) {
+  add({phase='liquid',color=0,size=15,settled=false,splash=0.32,atSurface=false}) {
     const kind=phase==='ice'?ice:phase==='solid'?solid:liquid;
     const desired=kind===ice ? Math.max(1,Math.round(size))
       : kind===solid ? clamp(Math.round(size)+2,3,13) : clamp(Math.round(6+size/5),6,32);
@@ -96,9 +96,9 @@ export class CupPhysics {
       this.y[index]=settled
         ? kind===ice ? Math.min(this.glass.floor-radius,surface+radius*0.28)
           : surface+(this.glass.floor-radius-surface)*this.depth[index]
-        : 8-point*2.5+this.random()*9;
+        : atSurface ? surface-radius*0.45 : 8-point*2.5+this.random()*9;
       this.vx[index]=settled?0:(this.random()-0.5)*36;
-      this.vy[index]=settled?0:40+this.random()*35;
+      this.vy[index]=settled?0:atSurface ? -24-this.random()*48 : 40+this.random()*35;
       if(settled)this.boundary(index);
     }
     if(!settled&&kind!==solid&&splash)this.agitate(splash,0.75);

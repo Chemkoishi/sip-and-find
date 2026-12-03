@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {dragTool,enterTool} from './lab-tool-gestures.mjs';
+import {VESSEL_FRAME} from '../web/lab/glass-view.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
 const origin='http://127.0.0.1:4317';
@@ -49,11 +50,13 @@ async function holdAt(page,cdp){
   await page.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='true');
   return point;
 }
-function colorDifference([x,top,bottom]){
+function colorDifference({sample:[x,top,bottom],frame}){
   const canvas=document.querySelector('#lab-canvas');
   const ctx=canvas.getContext('2d');
   const hue=(x,y)=>{
-    const rgba=ctx.getImageData(Math.round(x/360*canvas.width),Math.round(y/252*canvas.height),8,4).data;
+    const left=Math.round((frame.x+x*frame.scale)/360*canvas.width);
+    const top=Math.round((frame.y+y*frame.scale)/252*canvas.height);
+    const rgba=ctx.getImageData(left,top,8,4).data;
     let green=0,all=0;
     for(let i=0;i<rgba.length;i+=4){
       green+=rgba[i+1];all+=rgba[i]+rgba[i+1]+rgba[i+2];
@@ -87,11 +90,11 @@ try{
     await desktop.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.motion==='idle');
     const canvas=get(desktop,'#lab-canvas');
     assert.equal(await canvas.getAttribute('data-layers'),'2');
-    const before=await desktop.evaluate(colorDifference,[151,188,211]);
+    const before=await desktop.evaluate(colorDifference,{sample:[151,188,211],frame:VESSEL_FRAME});
     assert.ok(before>0.04,`Layers are not visually distinct: ${before}`);
     await desktop.screenshot({path:'test-output/v4.3-layers.png',fullPage:true});
     await enterTool(desktop,'stir');
-    const sample=[129,200,214];
+    const sample={sample:[129,200,214],frame:VESSEL_FRAME};
     const toolBefore=await desktop.evaluate(colorDifference,sample);
     assert.ok(toolBefore>0.035,`The liquid arrived in separate layers: ${toolBefore}`);
     await dragTool(desktop,'stir');

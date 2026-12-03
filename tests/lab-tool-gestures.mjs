@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {STAGE} from '../web/lab/glass-shapes.mjs';
+import {VESSEL_FRAME} from '../web/lab/glass-view.mjs';
 
 export async function enterTool(page,tool){
   await page.locator(`[data-lab-action="${tool==='cup'?'return':tool}"]`).click();
@@ -15,7 +16,12 @@ export async function sceneCoordinates(page){
   const box=await canvas.boundingBox();
   assert.ok(box);
   const scale=Math.min(box.width/STAGE.width,box.height/STAGE.height);
-  return (x,y)=>[box.x+(box.width-STAGE.width*scale)/2+x*scale,box.y+(box.height-STAGE.height*scale)/2+y*scale];
+  const left=box.x+(box.width-STAGE.width*scale)/2;
+  const top=box.y+(box.height-STAGE.height*scale)/2;
+  return (x,y)=>[
+    left+(VESSEL_FRAME.x+x*VESSEL_FRAME.scale)*scale,
+    top+(VESSEL_FRAME.y+y*VESSEL_FRAME.scale)*scale
+  ];
 }
 
 export async function dragTool(page,mode){

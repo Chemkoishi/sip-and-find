@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {enterTool,sceneCoordinates} from './lab-tool-gestures.mjs';
+import {VESSEL_FRAME} from '../web/lab/glass-view.mjs';
 
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
@@ -24,6 +25,18 @@ async function verify(name,check){await check();passed.push(name);console.log('P
 async function touchAt(type,point){
   const touchPoints=point?[{x:point[0],y:point[1],id:1}]:[];
   await cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+}
+
+function raisedLiquidPixels({frame,baseline=null}){
+  const node=document.querySelector('#lab-canvas');
+  const x=Math.round(node.width*frame.x/360+93*frame.scale);
+  const y=Math.round(node.height*frame.y/252+65*frame.scale);
+  const pixels=node.getContext('2d').getImageData(x,y,292*frame.scale,90*frame.scale).data;
+  let liquidPixels=0;
+  for(let i=0;i<pixels.length;i+=4){
+    if(pixels[i+3]>70&&pixels[i]-pixels[i+1]>27&&pixels[i]-pixels[i+2]>27)liquidPixels++;
+  }
+  return baseline===null?liquidPixels:liquidPixels>baseline+28;
 }
 
 async function pour(category,material){
@@ -61,7 +74,7 @@ try{
     await touchAt('touchEnd');
     assert.ok(Number(await canvas.getAttribute('data-view-angle'))>0);
     assert.equal(await canvas.getAttribute('data-mixing'),'idle');
-    await action('reset-view');
+    await page.locator('[data-lab-camera="bar"]').click();
 
     await touchAt('touchStart',point(180,41));
     assert.equal(await canvas.getAttribute('data-drag-action'),'stir');
@@ -79,21 +92,14 @@ try{
     await enterTool(page,'shake');
     const point=await sceneCoordinates(page);
     const idle=await canvas.evaluate(node=>node.toDataURL());
+    const baseline=await page.evaluate(raisedLiquidPixels,{frame:VESSEL_FRAME});
     await touchAt('touchStart',point(180,132));
     assert.equal(await canvas.getAttribute('data-drag-action'),'shake');
     for(const next of [[182,103],[180,64],[205,184],[162,65],[202,183]]){
       await touchAt('touchMove',point(...next));
       await page.waitForTimeout(64);
     }
-    await page.waitForFunction(()=>{
-      const node=document.querySelector('#lab-canvas');
-      const pixels=node.getContext('2d').getImageData(93,65,292,90).data;
-      let liquidPixels=0;
-      for(let i=0;i<pixels.length;i+=4){
-        if(pixels[i+3]>70&&pixels[i]-pixels[i+1]>27&&pixels[i]-pixels[i+2]>27)liquidPixels++;
-      }
-      return liquidPixels>28;
-    },null,{timeout:1800});
+    await page.waitForFunction(raisedLiquidPixels,{frame:VESSEL_FRAME,baseline},{timeout:1800});
     await page.waitForFunction(original=>document.querySelector('#lab-canvas')?.toDataURL()!==original,idle);
     await page.screenshot({path:'test-output/lab-tool-shake.png'});
     await touchAt('touchMove',point(270,170));
