@@ -1,4 +1,5 @@
 import {STAGE} from './glass-shapes.mjs';
+import {VESSEL_FRAME} from './glass-view.mjs';
 
 export const SHOWCASE_MS=940;
 export const CUP_ARRIVAL_MS=310;
@@ -30,7 +31,8 @@ export function drawStudioAmbience(ctx,view,look){
   if(look.glow<=0)return;
   const light=look.glow;
   const {center,width,height}=STAGE;
-  const floor=view.height(view.glass.stand?.[0]??view.glass.floor);
+  const base=view.glass.stand?.[0]??view.glass.floor;
+  const floor=VESSEL_FRAME.y+VESSEL_FRAME.scale*view.height(base);
   const chamber=ctx.createRadialGradient(center+12,floor-53,32,center+8,floor-55,198);
   chamber.addColorStop(0,'rgba(22,11,16,0)');
   chamber.addColorStop(0.61,'rgba(22,11,16,'+light*0.12+')');

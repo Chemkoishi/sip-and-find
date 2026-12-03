@@ -376,8 +376,12 @@ IBA 官网版本|IBA website version
 来源原文|Original source text
 原文待校对|Original needs review
 调酒台|Bar station
+视角|View
 当前视角|Viewing angle
 复位视角|Reset view
+吧台|Bar
+侧看|Side
+俯看|Top
 模拟杯中液体与冰块|Simulated liquid and ice
 当前屏幕无法显示杯中动画，仍可选料和打分。|Cup animation is unavailable on this screen. Ingredients and scoring are available.
 加冰|Add ice

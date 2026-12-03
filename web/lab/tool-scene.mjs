@@ -4,6 +4,7 @@ import {mixedLayer} from './liquid-layers.mjs';
 import {opticalSample} from './optics.mjs';
 import {shakerChamber} from './shaker-liquid.mjs';
 import {spoonPoints} from './tool-motion.mjs';
+import {frameVessels} from './glass-view.mjs';
 
 const pivot=145;
 const tau=2*Math.PI;
@@ -150,6 +151,7 @@ export function toolAt(mode,view,motion,x,y){
 export function drawTool(ctx,mode,physics,view,data,motion,open){
   drawBench(ctx,view,false,mode==='shake'?motion.x*0.85:0);
   ctx.save();
+  frameVessels(ctx);
   if(mode==='shake'){
     transform(ctx,{...motion,scale:shakerScale});
     drawVessel(ctx,physics,view,data);
@@ -197,6 +199,8 @@ export function drawTransfer(ctx,transfer,data,volume,time){
   const spout=transformedPoint(lip,source);
 
   drawBench(ctx,to,false);
+  ctx.save();
+  frameVessels(ctx);
   transferVessel(ctx,from,data,source,volume*(1-poured),fromTool,ease(progress/0.25));
   transferVessel(ctx,to,data,target,volume*poured,toTool,1-ease((progress-0.77)/0.23));
   if(fromTool==='stir'&&approach<1){
@@ -230,4 +234,5 @@ export function drawTransfer(ctx,transfer,data,volume,time){
     ctx.fillStyle='rgba(215,240,247,.56)';ctx.fillRect(-5,-5,10,10);
     ctx.strokeStyle='rgba(246,253,255,.74)';ctx.strokeRect(-5,-5,10,10);ctx.restore();
   }
+  ctx.restore();
 }

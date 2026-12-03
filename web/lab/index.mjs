@@ -5,7 +5,7 @@ import {CupView} from './cup-view.mjs';
 import {liquidLayers} from './liquid-layers.mjs';
 import {createPourMeter,readPour,wholeHundredths} from './pour-meter.mjs';
 import {DEFAULT_GLASS,glasses,glassById,glassHasRoom,STAGE} from './glass-shapes.mjs';
-import {boundedView,moveView,viewDegrees,VIEW_LIMIT} from './glass-view.mjs';
+import {boundedView,CAMERA_PRESETS,moveView,viewDegrees,VESSEL_FRAME,VIEW_LIMIT} from './glass-view.mjs';
 import {resultView} from './result-view.mjs';
 import {formatNumber} from '../core/units.mjs';
 import {inventoryType} from '../core/catalog.mjs';
@@ -47,8 +47,10 @@ function template(icon,practiceMode){
       <div class="lab-glass-controls">
         <label><span id="lab-glass-label">杯型</span> <select id="lab-glass" aria-label="杯型"></select></label>
         <div class="lab-view-controls">
-          <output id="lab-view-angle" aria-label="当前视角"></output>
-          <button type="button" data-lab-action="reset-view">复位视角</button>
+          <div class="lab-view-heading"><span id="lab-camera-label">视角</span><output id="lab-view-angle" aria-label="当前视角"></output></div>
+          <div class="lab-camera-presets" role="group" aria-labelledby="lab-camera-label">
+            ${CAMERA_PRESETS.map(({id,label})=>`<button type="button" data-lab-camera="${id}" aria-pressed="false"${id==='bar'?' title="复位视角"':''}>${label}</button>`).join('')}
+          </div>
         </div>
       </div>
       <canvas id="lab-canvas" role="img" aria-label="模拟杯中液体与冰块" aria-describedby="lab-capacity-note" tabindex="0">
@@ -130,6 +132,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   const quantity=$('#lab-quantity'),unit=$('#lab-unit'),pourButton=$('#lab-pour'),search=$('#lab-search');
   const glassSelect=$('#lab-glass');
   const canvas=$('#lab-canvas');
+  const cameraButtons=root.querySelectorAll('[data-lab-camera]');
   const holdButton=$('#lab-hold');
   const results=$('#lab-results');
   const practiceSelect=$('#lab-practice-target');
@@ -177,7 +180,9 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     const angle=viewDegrees(view);
     canvas.dataset.viewAngle=String(angle);
     $('#lab-view-angle').textContent=angle+'° / '+VIEW_LIMIT+'°';
-    $('[data-lab-action="reset-view"]').disabled=view.yaw===0&&view.pitch===0;
+    for(const [index,preset] of CAMERA_PRESETS.entries()){
+      cameraButtons[index].setAttribute('aria-pressed',String(view.yaw===preset.yaw&&view.pitch===preset.pitch));
+    }
   }
 
   function glassWarning(message=''){
@@ -680,6 +685,11 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   root.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button||button.disabled)return;
+    if(button.dataset.labCamera){
+      const preset=CAMERA_PRESETS.find(view=>view.id===button.dataset.labCamera);
+      if(preset)setCamera(boundedView(preset.yaw,preset.pitch));
+      return;
+    }
     if(button.dataset.labAction!=='score')cancelReveal();
     if(button.dataset.labMode){
       if(state.mode!==button.dataset.labMode){
@@ -704,8 +714,6 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     if(action==='offer-practice'){
       const choices=practiceChoices.filter(recipe=>(recipe.familyId??recipe.id)!==(target?.familyId??target?.id));
       if(choices.length)setPracticeTarget(choices[Math.floor(Math.random()*choices.length)].id);
-    }else if(action==='reset-view'){
-      setCamera(boundedView());
     }else if(action==='pantry'){
       const heading=$('#lab-shelf-title');
       heading.scrollIntoView({block:'start',behavior:'instant'});
@@ -746,9 +754,11 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   function scenePosition(event){
     const bounds=canvas.getBoundingClientRect();
     const scale=Math.max(0.001,Math.min(bounds.width/STAGE.width,bounds.height/STAGE.height));
+    const x=(event.clientX-bounds.left-(bounds.width-STAGE.width*scale)/2)/scale;
+    const y=(event.clientY-bounds.top-(bounds.height-STAGE.height*scale)/2)/scale;
     return {
-      x:(event.clientX-bounds.left-(bounds.width-STAGE.width*scale)/2)/scale,
-      y:(event.clientY-bounds.top-(bounds.height-STAGE.height*scale)/2)/scale
+      x:(x-VESSEL_FRAME.x)/VESSEL_FRAME.scale,
+      y:(y-VESSEL_FRAME.y)/VESSEL_FRAME.scale
     };
   }
 

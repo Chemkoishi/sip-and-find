@@ -38,6 +38,25 @@ async function exact(quantity){
 await mkdir('test-output',{recursive:true});
 try{
   await page.goto(origin+'/');await openLab();
+  await verify('手机可在吧台、侧看和俯看间切换，视角选中状态和画面同步',async()=>{
+    const camera=id=>get(`[data-lab-camera="${id}"]`);
+    assert.equal(await camera('bar').getAttribute('aria-pressed'),'true');
+    const fromBar=await canvas.evaluate(node=>node.toDataURL());
+    await camera('side').click();
+    assert.equal(await canvas.getAttribute('data-view-angle'),'26');
+    assert.equal(await camera('side').getAttribute('aria-pressed'),'true');
+    await page.waitForFunction(original=>document.querySelector('#lab-canvas').toDataURL()!==original,fromBar);
+    const fromSide=await canvas.evaluate(node=>node.toDataURL());
+    await camera('top').click();
+    assert.equal(await canvas.getAttribute('data-view-angle'),'35');
+    assert.equal(await camera('top').getAttribute('aria-pressed'),'true');
+    assert.equal(await camera('side').getAttribute('aria-pressed'),'false');
+    await page.waitForFunction(original=>document.querySelector('#lab-canvas').toDataURL()!==original,fromSide);
+    await get('.lab-station').screenshot({path:'test-output/lab-bar-camera-mobile.png'});
+    await actionReset();
+    assert.equal(await camera('bar').getAttribute('aria-pressed'),'true');
+    assert.equal(await volume(),0);
+  });
   await verify('五种杯型可选，杯身轮廓和容量发生变化',async()=>{
     assert.equal(await selector.locator('option').count(),5);
     assert.equal(await canvas.getAttribute('data-glass'),'highball');
@@ -85,6 +104,7 @@ try{
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.equal(await canvas.getAttribute('data-view-angle'),'45');
     assert.match(await get('#lab-view-angle').innerText(),/^45° \/ 45°$/);
+    assert.equal(await page.locator('[data-lab-camera][aria-pressed="true"]').count(),0);
     assert.notEqual(await canvas.evaluate(node=>node.toDataURL()),before);
     await page.screenshot({path:'test-output/v4.5-glass-angled.png'});
     await click('#navigation [data-view="library"]');await openLab();
@@ -114,4 +134,4 @@ try{
   await browser.close();
 }
 
-function actionReset(){return click('[data-lab-action="reset-view"]');}
+function actionReset(){return click('[data-lab-camera="bar"]');}

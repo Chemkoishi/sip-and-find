@@ -194,7 +194,7 @@ export class CupView {
     }
     const delta=ml-stream.lastEmissionMl;
     if(delta>=0.5&&now-stream.lastDrip>=135){
-      this.physics.add({phase:'liquid',color:stream.effect.color,size:delta,splash:0.13});
+      this.physics.add({phase:'liquid',color:stream.effect.color,size:delta,splash:0.13,atSurface:true});
       stream.lastDrip=now;
       stream.lastEmissionMl=ml;
     }
