@@ -26,11 +26,11 @@ export function createLabState() {
   };
 }
 
-function template(icon){
+function template(icon,practiceMode){
   return `<div class="lab-layout">
-    <section class="surface lab-practice" aria-label="配方练习">
+    ${practiceMode?`<section class="surface lab-practice" aria-label="配方练习">
       <div class="lab-practice-controls">
-        <label>练习目标<select id="lab-practice-target"><option value="">自由试调</option></select></label>
+        <label>练习目标<select id="lab-practice-target"><option value="">选择练习配方</option></select></label>
         <button type="button" data-lab-action="offer-practice">随机点单</button>
       </div>
       <div id="lab-practice-reference" hidden>
@@ -40,7 +40,7 @@ function template(icon){
           <button type="button" class="text-button" id="lab-practice-recipe">查看目标配方</button>
         </div>
       </div>
-    </section>
+    </section>`:''}
     <div class="lab-cup-column">
     <section class="lab-station" aria-labelledby="lab-station-title">
       <div class="lab-station-head"><h2 id="lab-station-title">调酒台</h2><span id="lab-volume">0 mL</span></div>
@@ -81,10 +81,10 @@ function template(icon){
           <p class="help" id="lab-hold-help">松手就停。键盘可按住空格。</p>
         </div>
         <div class="lab-flow-readout"><span>本次倒入</span><output id="lab-poured-ml" aria-live="off">0 mL</output></div>
-        <div class="lab-practice-meter" id="lab-target-meter" hidden>
+        ${practiceMode?`<div class="lab-practice-meter" id="lab-target-meter" hidden>
           <progress id="lab-target-progress" max="100" value="0" aria-label="目标用量进度"></progress>
           <p id="lab-target-reading" class="help"></p>
-        </div>
+        </div>`:''}
         <p id="lab-status" class="lab-status help" role="status"></p>
       </form>
     </div><div class="lab-workflow-column">
@@ -103,7 +103,7 @@ function template(icon){
       <ul class="lab-pours" id="lab-pours"></ul>
       <div class="lab-score-controls">
         <p class="help" id="lab-score-hint">加入两种非冰块原料即可开始评分。</p>
-        <button class="primary-button" type="button" data-lab-action="score">${icon('sparkles')}<span id="lab-score-label">对照常见配方</span></button>
+        <button class="primary-button" type="button" data-lab-action="score">${icon('sparkles')}<span id="lab-score-label">${practiceMode?'对照练习配方':'对照常见配方'}</span></button>
       </div>
     </section>
     </div>
@@ -115,13 +115,13 @@ function template(icon){
   </div>`;
 }
 
-export function mountLab(root,{state,recipes,materials,materialIndex,sourceAliases,findRecipe=id=>recipes.find(recipe=>recipe.id===id),reviews,icon,escape:e}) {
-  root.innerHTML=template(icon);
+export function mountLab(root,{state,practiceMode=false,recipes,materials,materialIndex,sourceAliases,findRecipe=id=>recipes.find(recipe=>recipe.id===id),reviews,icon,escape:e}) {
+  root.innerHTML=template(icon,practiceMode);
   const $=selector=>root.querySelector(selector);
   const index=labIngredientIndex(materialIndex,sourceAliases);
   const gameRecipes=commonRecipeBank(recipes);
-  const practiceChoices=gameRecipes.filter(recipe=>canPracticeRecipe(recipe,materials))
-    .sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+  const practiceChoices=practiceMode?gameRecipes.filter(recipe=>canPracticeRecipe(recipe,materials))
+    .sort((a,b)=>a.name.localeCompare(b.name,'zh-CN')):[];
   const ingredients=new Map(index.map(item=>[item.id,item]));
   const label=id=>ingredients.get(id)?.name??materials[id]?.name??id;
   const listeners=new AbortController();
@@ -135,8 +135,8 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   const practiceSelect=$('#lab-practice-target');
   const practiceScale=$('#lab-practice-scale');
   if(!practiceMultipliers.includes(state.practiceMultiplier))state.practiceMultiplier=1;
-  let target=state.targetId?findRecipe(state.targetId):null;
-  if(state.targetId&&!canPracticeRecipe(target,materials)){
+  let target=practiceMode&&state.targetId?findRecipe(state.targetId):null;
+  if(practiceMode&&state.targetId&&!canPracticeRecipe(target,materials)){
     target=null;
     state.targetId='';
     state.outcome=null;
@@ -282,17 +282,20 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     returnButton.hidden=cup.tool==='cup'&&!cup.transfer;
     returnButton.disabled=busy;
     const count=ingredientCount??new Set(state.doses.filter(dose=>dose.id!=='ice').map(dose=>dose.id)).size;
-    practiceSelect.disabled=busy;
-    practiceScale.disabled=busy;
-    $('[data-lab-action="offer-practice"]').disabled=busy||!practiceChoices.length;
-    $('[data-lab-action="score"]').disabled=busy||count<(target?1:2);
-    $('#lab-score-label').textContent=target?'对照练习配方':'对照常见配方';
-    $('#lab-score-hint').textContent=cup.transfer?'倒液完成后可评分。':activePour?'倒入结束后可评分。':count>=2
+    if(practiceMode){
+      practiceSelect.disabled=busy;
+      practiceScale.disabled=busy;
+      $('[data-lab-action="offer-practice"]').disabled=busy||!practiceChoices.length;
+    }
+    $('[data-lab-action="score"]').disabled=busy||(practiceMode?!target||count<1:count<2);
+    let hint=count>=2
       ?'从 '+gameRecipes.length+' 份常见配方中找最接近的一杯。':'至少加入两种非冰块原料。';
-    if(target&&!busy)$('#lab-score-hint').textContent=count?'按当前练习目标核对选料和实倒用量。':'加入一种原料即可查看练习结果。';
+    if(practiceMode)hint=!target?'请先选择练习配方。':count?'按当前练习目标核对选料和实倒用量。':'加入一种原料即可查看练习结果。';
+    $('#lab-score-hint').textContent=cup.transfer?'倒液完成后可评分。':activePour?'倒入结束后可评分。':hint;
   }
 
   function renderPracticeTarget(){
+    if(!practiceMode)return;
     const reference=$('#lab-practice-reference');
     const link=$('#lab-practice-recipe');
     reference.hidden=!target;
@@ -317,6 +320,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   }
 
   function renderTargetReading(pending){
+    if(!practiceMode)return;
     const meter=$('#lab-target-meter');
     const progress=$('#lab-target-progress');
     const reading=$('#lab-target-reading');
@@ -347,8 +351,8 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
     renderCommands();
     renderTargetReading();
   }
-  practiceSelect.addEventListener('change',()=>setPracticeTarget(practiceSelect.value),{signal:listeners.signal});
-  practiceScale.addEventListener('change',()=>{
+  practiceSelect?.addEventListener('change',()=>setPracticeTarget(practiceSelect.value),{signal:listeners.signal});
+  practiceScale?.addEventListener('change',()=>{
     const value=Number(practiceScale.value);
     if(!target||activePour||!practiceMultipliers.includes(value))return;
     state.practiceMultiplier=value;
@@ -426,6 +430,7 @@ export function mountLab(root,{state,recipes,materials,materialIndex,sourceAlias
   }
 
   function showScore(){
+    if(practiceMode&&!target)return;
     if(cup.tool!=='cup'){
       changeTool('cup',showScore);
       return;

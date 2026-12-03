@@ -19,8 +19,15 @@ const get=selector=>page.locator(selector).first();
 const tap=selector=>get(selector).tap();
 const action=key=>tap(`[data-lab-action="${key}"]`);
 const target=get('#lab-practice-target');
+const modeButton=mode=>get(`[data-lab-workspace="${mode}"]`);
 
 async function verify(name,check){await check();passed.push(name);console.log('PASS '+name);}
+
+async function switchMode(mode){
+  await modeButton(mode).tap();
+  await get('#lab-workspace #lab-canvas').waitFor();
+  assert.equal(await modeButton(mode).getAttribute('aria-pressed'),'true');
+}
 
 async function pour(category,id,amount){
   await tap(`[data-lab-category="${category}"]`);
@@ -35,7 +42,22 @@ await mkdir('test-output',{recursive:true});
 try{
   await page.goto(origin+'/');
   await tap('#navigation [data-view="lab"]');
-  await target.waitFor();
+  await get('#lab-workspace #lab-canvas').waitFor();
+
+  await verify('挑战默认可自由调制和匹配，练习从自己的空杯开始',async()=>{
+    assert.equal(await modeButton('challenge').getAttribute('aria-pressed'),'true');
+    assert.equal(await target.count(),0);
+    assert.equal(await get('#lab-target-meter').count(),0);
+    await pour('base','gin',30);await pour('liqueur','campari',30);await pour('other','sweet-vermouth',30);
+    await action('score');
+    assert.equal(await get('#lab-results .lab-result-kicker').innerText(),'最接近的配方');
+    assert.equal(await get('.lab-score-ring strong').innerText(),'100');
+    assert.equal(await get('[data-lab-action="save-practice"]').count(),0);
+    await switchMode('practice');
+    assert.equal(await get('#lab-volume').innerText(),'0 mL');
+    assert.equal(await target.inputValue(),'');
+    assert.equal(await get('[data-lab-action="score"]').isDisabled(),true);
+  });
 
   await verify('可指定目标，错误的配料也按目标回报缺料与多料',async()=>{
     assert.equal(await target.inputValue(),'');
@@ -48,17 +70,27 @@ try{
     assert.equal(await get('.lab-score-ring strong').innerText(),'0');
     assert.equal(await page.locator('.lab-difference .lab-check').filter({hasText:'缺少'}).count(),3);
     assert.match(await get('.lab-difference').innerText(),/多加/);
+
+    await switchMode('challenge');
+    assert.equal(await get('#lab-volume').innerText(),'90 mL');
+    assert.equal(await get('.lab-score-ring strong').innerText(),'100');
+    await switchMode('practice');
+    assert.equal(await target.inputValue(),'negroni');
+    assert.equal(await get('#lab-volume').innerText(),'30 mL');
+    assert.equal(await get('.lab-score-ring strong').innerText(),'0');
     await action('offer-practice');
     assert.notEqual(await target.inputValue(),'negroni');
     assert.equal(await get('#lab-volume').innerText(),'30 mL');
   });
 
   await verify('配方详情直达实验台并以实际倒入量给出对应的评分',async()=>{
+    await switchMode('challenge');
     await tap('#navigation [data-view="library"]');
     await get('#recipe-search').fill('Negroni');
     await tap('#result-list [data-open="negroni"]');
     await tap('#detail-dialog [data-action="lab-practice"]');
     await target.waitFor();
+    assert.equal(await modeButton('practice').getAttribute('aria-pressed'),'true');
     assert.equal(await target.inputValue(),'negroni');
     assert.equal(await get('#lab-volume').innerText(),'30 mL');
     await action('reset');
@@ -119,6 +151,11 @@ try{
     assert.equal(await target.inputValue(),'negroni');
     assert.equal(await get('#lab-practice-scale').inputValue(),'2');
     assert.equal(await get('#lab-volume').innerText(),'0 mL');
+    await switchMode('challenge');
+    assert.equal(await get('#lab-volume').innerText(),'90 mL');
+    await switchMode('practice');
+    assert.equal(await get('#lab-volume').innerText(),'0 mL');
+    assert.equal(await get('#lab-practice-scale').inputValue(),'2');
     await pour('base','gin',60);await pour('liqueur','campari',60);await pour('other','sweet-vermouth',60);
     await action('score');
     assert.equal(await get('.lab-score-ring strong').innerText(),'100');
@@ -146,6 +183,9 @@ try{
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
     await page.screenshot({path:'test-output/lab-practice-mobile.png'});
     await target.selectOption('');
+    assert.equal(await get('#lab-score-label').innerText(),'对照练习配方');
+    assert.equal(await get('[data-lab-action="score"]').isDisabled(),true);
+    await switchMode('challenge');
     assert.equal(await get('#lab-score-label').innerText(),'对照常见配方');
     assert.deepEqual(external,[]);
     assert.deepEqual(errors,[]);

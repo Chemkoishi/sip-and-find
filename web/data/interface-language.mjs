@@ -13,8 +13,15 @@ export const interfacePairs = `微醺手册|Sip & Find
 选好手边的材料，让下一杯灵感自然发生。|Pick the ingredients you have and find your next drink.
 试调|Lab
 调酒实验台|Cocktail Lab
+试调模式|Lab mode
+挑战模式|Challenge mode
+练习模式|Practice mode
+自由配料，完成后匹配酒谱。|Mix freely and find the closest recipe when finished.
+按目标配方计量和复盘。|Measure against a target recipe and review your attempt.
 配方练习|Recipe practice
 练习目标|Practice target
+选择练习配方|Choose a practice recipe
+请先选择练习配方。|Choose a practice recipe first.
 自由试调|Free mixing
 随机点单|Random order
 查看参考用量|Show reference amounts
@@ -41,7 +48,7 @@ export const interfacePairs = `微醺手册|Sip & Find
 练习结果已保存。|Practice result saved.
 练习结果未能保存。|Could not save the practice result.
 重练这杯|Try this drink again
-开始新杯会清空实验台目前的配料。|Starting a new drink clears the ingredients in the lab glass.
+开始新杯会清空练习杯里的配料。|Starting a new drink clears the practice glass.
 清空并重练|Empty the glass and retry
 按当前练习目标核对选料和实倒用量。|Check your ingredients and actual amounts against the practice recipe.
 加入一种原料即可查看练习结果。|Add an ingredient to see the practice result.
