@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import recipes from '../web/data/recipes.mjs';
 import {assessPractice,canPracticeRecipe,rankCocktails,referenceMeasure,doseMeasure,totalPoints} from '../web/lab/scoring.mjs';
 import {servingGlassOptions} from '../web/lab/serving-glass.mjs';
-import {iceShapeByCode} from '../web/lab/ice-shapes.mjs';
+import {glassHasRoomForIce,iceShapeByCode} from '../web/lab/ice-shapes.mjs';
 import {CupPhysics,MAX_PARTICLES,MAX_CUP_PARTICLES,MAX_BUBBLES,MAX_ICE_BODIES,glassHalfWidth,SCENE} from '../web/lab/physics.mjs';
 import {createPourMeter,readPour} from '../web/lab/pour-meter.mjs';
 import {liquidLayers,mixedLayer,layersWithStream,MAX_LIQUID_LAYERS,paints} from '../web/lab/liquid-layers.mjs';
@@ -336,6 +336,31 @@ test('多种冰体有各自的尺寸与数量，长条冰按纵向尺寸参与�
   }
 });
 
+test('古典杯大冰靠近杯底，长条冰接近柯林斯杯深度，大冰碰撞跨越网格',()=>{
+  const rocks=glassById('rocks');
+  const cube={phase:'ice',iceShape:'cube',size:1};
+  assert.ok(glassHasRoomForIce(rocks,[cube,{...cube,iceShape:'small',size:3}]));
+  assert.equal(glassHasRoomForIce(rocks,[cube,cube]),false);
+  const cup=new CupPhysics(()=>0.5,rocks);
+  cup.add({...cube,settled:true});
+  assert.ok(cup.iceFootprint(0)>0.9*rocks.bottomHalf);
+  assert.ok(cup.y[0]+cup.halfHeight(0)>=rocks.floor-7);
+  cup.add({phase:'ice',iceShape:'sphere',size:1,settled:true});
+  assert.equal(cup.radius[1],cup.halfHeight(1));
+  assert.ok(cup.radius[1]>cup.radius[0]);
+  cup.x[0]=119;cup.x[1]=205;cup.y[0]=cup.y[1]=154;
+  cup.collide();
+  assert.ok(cup.x[1]-cup.x[0]>86);
+
+  const tall=new CupPhysics(()=>0.5,glassById('collins'));
+  tall.add({phase:'ice',iceShape:'spear',size:1,settled:true});
+  assert.ok(2*tall.halfHeight(0)>0.88*(tall.glass.floor-tall.glass.rim));
+  const narrow=new CupPhysics(()=>0.5,glassById('shot'));
+  narrow.add({phase:'ice',iceShape:'sphere',size:1,settled:true});
+  assert.ok(narrow.iceFootprint(0)<narrow.glass.topHalf);
+  assert.ok(narrow.y[0]+narrow.halfHeight(0)<=narrow.glass.floor+0.001);
+});
+
 test('自由视角可双轴转动，斜向拖动也被限制在45度范围内',()=>{
   const view=moveView(boundedView(),500,-320);
   assert.ok(view.yaw>0&&view.pitch>0);
@@ -367,8 +392,9 @@ test('摇酒壶往复加速时液滴能到达壶盖并受到封闭边界约束',
   cup.setVolume(120);
   cup.volume=cup.targetVolume;
   cup.add({settled:true,size:120});
+  const liquidCount=cup.count;
+  const start=Math.min(...cup.y.slice(0,liquidCount));
   cup.add({phase:'ice',settled:true,size:2});
-  const start=Math.min(...cup.y.slice(0,cup.count));
   let highest=start,largestTilt=0;
   const {left,right,top,bottom}=shakerChamber;
   for(let frame=0;frame<100;frame++){
@@ -379,10 +405,10 @@ test('摇酒壶往复加速时液滴能到达壶盖并受到封闭边界约束',
     cup.step(1/30);
     largestTilt=Math.max(largestTilt,Math.abs(cup.sloshAngle));
     for(let i=0;i<cup.count;i++){
-      highest=Math.min(highest,cup.y[i]);
-      const radius=cup.radius[i];
-      assert.ok(cup.y[i]>=top+radius-0.001&&cup.y[i]<=bottom-radius+0.001);
-      assert.ok(cup.x[i]>=left+radius-0.001&&cup.x[i]<=right-radius+0.001);
+      if(i<liquidCount)highest=Math.min(highest,cup.y[i]);
+      const height=cup.halfHeight(i),width=i<liquidCount?cup.radius[i]:cup.iceFootprint(i);
+      assert.ok(cup.y[i]>=top+height-0.001&&cup.y[i]<=bottom-height+0.001);
+      assert.ok(cup.x[i]>=left+width-0.001&&cup.x[i]<=right-width+0.001);
     }
   }
   assert.ok(start-highest>100);

@@ -122,7 +122,7 @@
 }
 .lab-ice-guide { color: #dfccb7; font-size: 12px; }
 .lab-ice-guide b { color: #f4dbb8; font-weight: 650; }
-.lab-ice-options { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.lab-ice-options { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; }
 .lab-ice-options button {
   display: flex;
   justify-content: center;
@@ -149,6 +149,7 @@
   transform: rotate(-12deg);
 }
 [data-lab-ice="spear"] .lab-ice-symbol { flex-basis: 7px; width: 7px; height: 16px; transform: rotate(10deg); }
+[data-lab-ice="sphere"] .lab-ice-symbol { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ddf5f4, #7caaa880 65%); transform: none; }
 [data-lab-ice="crushed"] .lab-ice-symbol { background: #b6ddd8; clip-path: polygon(0 31%,48% 0,100% 23%,87% 77%,50% 100%,9% 77%); }
 [data-lab-ice="small"] .lab-ice-symbol { flex-basis: 7px; width: 7px; height: 7px; border-radius: 2px; margin-inline: 2px; }
 .lab-gestures { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
@@ -369,9 +370,11 @@
   .lab-difference td, .lab-difference th { min-width: 0; padding: 5px 8px; border-bottom: 0; overflow-wrap: anywhere; }
   .lab-difference td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; }
 }
-@media (max-width: 390px) {
+@media (max-width: 450px) {
   .lab-ice-options button { flex-direction: column; gap: 2px; padding: 2px; font-size: 12px; }
   .lab-ice-options .lab-ice-symbol { flex: none; }
+}
+@media (max-width: 390px) {
   .lab-ingredient-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .lab-measure-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
   #lab-pour { grid-column: 1 / -1; min-height: 44px; }

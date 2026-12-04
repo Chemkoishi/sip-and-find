@@ -231,7 +231,7 @@ export function drawTransfer(ctx,transfer,data,volume,time){
     if(flight<=0||flight>=1)continue;
     const x=spout.x+(receiver.x-spout.x)*flight;
     const y=spout.y+(receiver.y-spout.y)*flight*flight;
-    drawIcePiece(ctx,piece.code,x,y,piece.width*0.72,piece.height*0.72,0.4+flight*2.4,piece.seed);
+    drawIcePiece(ctx,from,piece.code,x,y,piece.width*0.72,piece.height*0.72,0.4+flight*2.4,piece.seed);
   }
   ctx.restore();
 }
