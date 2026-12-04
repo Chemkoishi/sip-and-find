@@ -170,14 +170,16 @@ function fallingStream(ctx,physics,sample,view){
 
 function particle(ctx,physics,i,dropSample,view,plane){
   const worldX=physics.x[i],worldY=physics.y[i],r=physics.radius[i];
+  const isIce=physics.kind[i]===1;
+  const depthRadius=isIce?physics.iceFootprint(i):r;
   const point=worldY<view.glass.rim?view.worldPoint(worldX,worldY)
-    :view.particle(worldX,worldY,(physics.depth[i]*3.618)%1,r);
+    :view.particle(worldX,worldY,(physics.depth[i]*3.618)%1,depthRadius);
   const {x,y}=point;
-  if(physics.kind[i]===1){
+  if(isIce){
     const height=physics.halfHeight(i);
-    const tilt=(physics.depth[i]-0.5)*0.72+physics.vx[i]*0.002-view.yaw*0.2;
-    const angle=height>r*2?Math.max(-0.13,Math.min(0.13,tilt)):tilt;
-    drawIcePiece(ctx,physics.paint[i],x,y,r,height*view.heightScale,angle,physics.depth[i]);
+    const tilt=(physics.depth[i]-0.5)*0.32+physics.vx[i]*0.001;
+    const angle=Math.max(-0.13,Math.min(0.13,tilt));
+    drawIcePiece(ctx,view,physics.paint[i],x,y,r,height,angle,physics.depth[i]);
     return;
   }
   const submerged=physics.volume>0.2&&(plane?worldX*plane.x+worldY*plane.y>=plane.level:worldY>=physics.surface(worldX));

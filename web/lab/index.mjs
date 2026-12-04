@@ -6,7 +6,7 @@ import {liquidLayers} from './liquid-layers.mjs';
 import {createPourMeter,readPour,wholeHundredths} from './pour-meter.mjs';
 import {DEFAULT_GLASS,glasses,glassById,glassHasRoom,STAGE} from './glass-shapes.mjs';
 import {glassNames,MAX_GLASS_DEDUCTION,servingGlassOptions} from './serving-glass.mjs';
-import {DEFAULT_ICE,iceShapeById,iceShapes} from './ice-shapes.mjs';
+import {DEFAULT_ICE,glassHasRoomForIce,iceShapeById,iceShapes} from './ice-shapes.mjs';
 import {MAX_ICE_BODIES} from './physics.mjs';
 import {boundedView,CAMERA_PRESETS,moveView,viewDegrees,VESSEL_FRAME,VIEW_LIMIT} from './glass-view.mjs';
 import {resultView} from './result-view.mjs';
@@ -220,6 +220,11 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     const contents=cupContents();
     if(!glassHasRoom(next,contents.milliliters)){
       glassWarning(next.name+'最多装 '+next.capacity+' mL，当前有 '+formatNumber(contents.milliliters)+' mL。可先撤销上一次倒入或清空杯子。');
+      glassSelect.value=glass.id;
+      return;
+    }
+    if(!glassHasRoomForIce(next,contents.effects)){
+      glassWarning('现有的大冰放不进这只杯，可撤销一次加冰或换杯。');
       glassSelect.value=glass.id;
       return;
     }
@@ -605,6 +610,9 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     }
     const effect=visualDose(dose,item);
     const baseline=cupContents();
+    if(effect.phase==='ice'&&!glassHasRoomForIce(glass,[...baseline.effects,effect])){
+      glassWarning('杯里放不下更多大冰，可改加碎冰或小冰块。');return;
+    }
     if(!glassHasRoom(glass,baseline.milliliters+effect.milliliters)){
       status('再加就超过杯容量了，请减少本次用量。',true);return;
     }
@@ -617,6 +625,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     invalidateScore();
     const next=renderLedger();
     cup.pour(effect,next);
+    if(effect.phase==='ice')glassWarning();
     const name=dose.iceShape?iceShapeById(dose.iceShape).name:item.name;
     status('已加入 '+name+' '+displayDose(dose.quantity,dose.unit)+'。');
   }

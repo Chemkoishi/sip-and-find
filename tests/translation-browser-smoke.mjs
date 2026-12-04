@@ -64,7 +64,7 @@ try{
     await click(desktop,'[data-view="lab"]');
     await desktop.waitForFunction(()=>document.querySelector('[data-lab-camera="top"]')?.textContent==='Top');
     assert.deepEqual(await desktop.locator('[data-lab-camera]').allTextContents(),['Bar','Side','Top']);
-    assert.deepEqual(await desktop.locator('[data-lab-ice] span').allTextContents(),['Cubed','Spear','Crushed','Small']);
+    assert.deepEqual(await desktop.locator('[data-lab-ice] span').allTextContents(),['Cubed','Sphere','Spear','Crushed','Small']);
     await click(desktop,'[data-view="library"]');
     await get(desktop,'#recipe-search').fill('Negroni');
     await click(desktop,'#result-list [data-open="negroni"]');

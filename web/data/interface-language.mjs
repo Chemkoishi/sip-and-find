@@ -397,10 +397,13 @@ IBA 官网版本|IBA website version
 冰型|Ice shape
 杯型建议|Glassware suggestion
 方冰|Cubed
+冰球|Sphere
 长条冰|Spear
 碎冰|Crushed
 小冰块|Small
 冰块已达到模拟上限。可撤销上一次加冰或清空杯子。|The glass has reached its ice limit. Undo the last addition or clear the glass.
+杯里放不下更多大冰，可改加碎冰或小冰块。|This glass is out of room for large ice. Try crushed ice or small cubes.
+现有的大冰放不进这只杯，可撤销一次加冰或换杯。|The large ice won't fit this glass. Undo an ice addition or pick another glass.
 搅拌|Stir
 摇和|Shake
 倒回原杯|Pour back into the glass

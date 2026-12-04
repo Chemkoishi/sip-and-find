@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {enterTool} from './lab-tool-gestures.mjs';
+import {STAGE,glassById,glassRadius} from '../web/lab/glass-shapes.mjs';
+import {VESSEL_FRAME} from '../web/lab/glass-view.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
 const origin='http://127.0.0.1:4317';
@@ -133,7 +135,43 @@ try{
     assert.deepEqual(errors,[]);
     assert.deepEqual(external,[]);
   });
-  await verify('四种冰可混用，换杯更新建议，换器具和撤销保留各冰型',async()=>{
+  await verify('一块方冰接近古典杯底宽，冰球正视为圆形',async()=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await click('[data-lab-action="reset"]');
+    const rocks=glassById('rocks');
+    await selector.selectOption(rocks.id);
+    const expectedWidth=2*glassRadius(rocks,rocks.floor-22)*VESSEL_FRAME.scale/STAGE.width;
+    async function footprint(shape){
+      await click(`[data-lab-ice="${shape}"]`);
+      await canvas.evaluate(node=>{node.iceBaseline=node.getContext('2d').getImageData(0,0,node.width,node.height).data;});
+      await click('[data-lab-action="ice"]');
+      return canvas.evaluate(node=>{
+        const before=node.iceBaseline;
+        delete node.iceBaseline;
+        const after=node.getContext('2d').getImageData(0,0,node.width,node.height).data;
+        let left=node.width,right=-1,top=node.height,bottom=-1;
+        for(let i=0;i<after.length;i+=4){
+          const change=Math.abs(before[i]-after[i])+Math.abs(before[i+1]-after[i+1])+Math.abs(before[i+2]-after[i+2]);
+          if(change<65)continue;
+          const x=(i/4)%node.width,y=Math.floor(i/4/node.width);
+          left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+        }
+        return {width:(right-left+1)/node.width,shapeRatio:(right-left+1)/(bottom-top+1)};
+      });
+    }
+    const cube=await footprint('cube');
+    assert.ok(cube.width>expectedWidth*0.8,`Square ice footprint: ${cube.width} of ${expectedWidth}`);
+    await get('.lab-station').screenshot({path:'test-output/lab-rocks-large-cube-mobile.png'});
+    const oneCube=await get('#lab-pours').innerText();
+    await click('[data-lab-action="ice"]');
+    assert.match(await get('#lab-glass-warning').innerText(),/放不下更多大冰/);
+    assert.equal(await get('#lab-pours').innerText(),oneCube);
+    await click('[data-lab-action="reset"]');
+    const sphere=await footprint('sphere');
+    assert.ok(sphere.width>expectedWidth*0.69);
+    assert.ok(Math.abs(sphere.shapeRatio-1)<0.12,`Sphere aspect ratio: ${sphere.shapeRatio}`);
+  });
+  await verify('五种冰可选，小冰与长条冰可混用并可随器具转移',async()=>{
     await page.emulateMedia({reducedMotion:'reduce'});
     await click('[data-lab-action="reset"]');
     await selector.selectOption('collins');
@@ -147,13 +185,13 @@ try{
     await selector.selectOption('hurricane');
     assert.equal(await get('#lab-ice-guide').innerText(),'碎冰');
     assert.equal(await get('[data-lab-ice="spear"]').getAttribute('aria-pressed'),'true');
-    for(const id of ['cube','crushed','small']){
+    assert.equal(await page.locator('[data-lab-ice]').count(),5);
+    for(const id of ['crushed','small']){
       await click(`[data-lab-ice="${id}"]`);
       await click('[data-lab-action="ice"]');
     }
     const ledger=await get('#lab-pours').innerText();
     assert.match(ledger,/长条冰\s*1 块/);
-    assert.match(ledger,/方冰\s*1 块/);
     assert.match(ledger,/碎冰\s*1 份/);
     assert.match(ledger,/小冰块\s*3 块/);
     assert.equal(await volume(),0);
