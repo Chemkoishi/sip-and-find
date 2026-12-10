@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {dragTool,enterTool} from './lab-tool-gestures.mjs';
-import {VESSEL_FRAME} from '../web/lab/glass-view.mjs';
+import {GlassProjection,boundedView,VESSEL_FRAME} from '../web/lab/glass-view.mjs';
+import {STAGE,glassById,glassRadius,liquidLevel,toolGlasses} from '../web/lab/glass-shapes.mjs';
+import {liquidCapacity} from '../web/lab/liquid-volume.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
 const origin='http://127.0.0.1:4317';
@@ -54,8 +56,8 @@ function colorDifference({sample:[x,top,bottom],frame}){
   const canvas=document.querySelector('#lab-canvas');
   const ctx=canvas.getContext('2d');
   const hue=(x,y)=>{
-    const left=Math.round((frame.x+x*frame.scale)/360*canvas.width);
-    const top=Math.round((frame.y+y*frame.scale)/252*canvas.height);
+    const left=Math.round((frame.x+x*frame.scale)/360*canvas.width)-4;
+    const top=Math.round((frame.y+y*frame.scale)/252*canvas.height)-2;
     const rgba=ctx.getImageData(left,top,8,4).data;
     let green=0,all=0;
     for(let i=0;i<rgba.length;i+=4){
@@ -64,6 +66,17 @@ function colorDifference({sample:[x,top,bottom],frame}){
     return green/all;
   };
   return Math.abs(hue(x,top)-hue(x,bottom));
+}
+
+function layerSample(glass){
+  const view=new GlassProjection(glass,boundedView());
+  const x=STAGE.center-20;
+  const levels=[72.5,22.5].map(ml=>{
+    const y=liquidLevel(glass,ml),radius=glassRadius(glass,y);
+    const front=Math.sqrt(radius*radius-(x-STAGE.center)**2);
+    return view.height(y,front);
+  });
+  return {sample:[x,...levels],frame:VESSEL_FRAME};
 }
 
 await mkdir('test-output',{recursive:true});
@@ -90,11 +103,11 @@ try{
     await desktop.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.motion==='idle');
     const canvas=get(desktop,'#lab-canvas');
     assert.equal(await canvas.getAttribute('data-layers'),'2');
-    const before=await desktop.evaluate(colorDifference,{sample:[151,188,211],frame:VESSEL_FRAME});
+    const before=await desktop.evaluate(colorDifference,layerSample(glassById()));
     assert.ok(before>0.04,`Layers are not visually distinct: ${before}`);
     await desktop.screenshot({path:'test-output/v4.3-layers.png',fullPage:true});
     await enterTool(desktop,'stir');
-    const sample={sample:[129,200,214],frame:VESSEL_FRAME};
+    const sample=layerSample(toolGlasses.stir);
     const toolBefore=await desktop.evaluate(colorDifference,sample);
     assert.ok(toolBefore>0.035,`The liquid arrived in separate layers: ${toolBefore}`);
     await dragTool(desktop,'stir');
@@ -160,13 +173,52 @@ try{
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.ok(await ml(phone,'#lab-volume')>first);
     await click(phone,'[data-lab-action="reset"]');
-    await fixed(phone,'other','tonic',497);
+    const capacity=glassById().capacity;
+    await fixed(phone,'other','tonic',capacity-3);
     await click(phone,'[data-lab-mode="hold"]');
     await holdAt(phone,cdp);
     await phone.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='false');
     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.equal(await ml(phone),3);
-    assert.equal(await ml(phone,'#lab-volume'),500);
+    assert.equal(await ml(phone,'#lab-volume'),capacity);
+    assert.match(await get(phone,'#lab-status').innerText(),/杯满/);
+  });
+  await verify('同量窄杯液面更高，加冰后刻度升高并按剩余空间停倒',async()=>{
+    await phone.emulateMedia({reducedMotion:'reduce'});
+    await click(phone,'[data-lab-action="reset"]');
+    const selector=get(phone,'#lab-glass'),canvas=get(phone,'#lab-canvas');
+    const rocks=glassById('rocks'),collins=glassById('collins');
+    const level=async()=>Number(await canvas.getAttribute('data-liquid-level'));
+    await selector.selectOption(rocks.id);
+    await fixed(phone,'other','water',60);
+    const withoutIce=await level();
+    assert.ok(Math.abs(withoutIce-liquidLevel(rocks,60))<0.025);
+    await click(phone,'[data-lab-ice="cube"]');
+    await click(phone,'[data-lab-action="ice"]');
+    assert.equal(await ml(phone,'#lab-volume'),60);
+    assert.ok(await level()<withoutIce-8);
+    assert.ok(await ml(phone,'#lab-occupied-volume')>60);
+    assert.ok(await ml(phone,'#lab-displaced-volume')>10);
+    await get(phone,'.lab-station').screenshot({path:'test-output/lab-volume-ice-mobile.png'});
+    const available=liquidCapacity(rocks,[{phase:'ice',iceShape:'cube',size:1}]);
+    await fixed(phone,'other','water',Math.ceil(available-60)+5);
+    assert.match(await get(phone,'#lab-status').innerText(),/冰块占用/);
+    assert.equal(await ml(phone,'#lab-volume'),60);
+    await click(phone,'[data-lab-action="undo"]');
+    assert.equal(await level(),withoutIce);
+
+    await selector.selectOption(collins.id);
+    assert.ok(collins.floor-await level()>(rocks.floor-withoutIce)*1.2);
+    assert.equal(await ml(phone,'#lab-volume'),60);
+    await selector.selectOption(rocks.id);
+    await click(phone,'[data-lab-action="ice"]');
+    await fixed(phone,'other','water',Math.floor(available-60-3));
+    await click(phone,'[data-lab-mode="hold"]');
+    await holdAt(phone,cdp);
+    await phone.waitForFunction(()=>document.querySelector('#lab-hold')?.getAttribute('aria-pressed')==='false');
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    const poured=await ml(phone,'#lab-volume');
+    assert.ok(poured<=available+0.005&&available-poured<0.02);
     assert.match(await get(phone,'#lab-status').innerText(),/杯满/);
   });
   await verify('320 像素触屏、画布与粒子上限验证',async()=>{

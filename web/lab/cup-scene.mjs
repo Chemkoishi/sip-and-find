@@ -3,8 +3,9 @@ import {paints} from './liquid-layers.mjs';
 import {blendOptics,opticalSample} from './optics.mjs';
 import {drawBubbles,drawFoam} from './render-air.mjs';
 import {drawIcePiece} from './render-ice.mjs';
+import {iceShapeByCode} from './ice-shapes.mjs';
 import {drawStudioAmbience,drawStudioReflection} from './studio.mjs';
-import {shakerBand,shakerPlane} from './shaker-liquid.mjs';
+import {shakerBand} from './shaker-liquid.mjs';
 import {drawBarStage,drawPourBottle} from './bar-scene.mjs';
 import {frameVessels} from './glass-view.mjs';
 
@@ -21,24 +22,51 @@ const finishes={
 };
 const finishStops=[0,0.07,0.20,0.78,0.95,1];
 
-export function drawBench(ctx,view,gauge=true,offset=0){
+export function drawBench(ctx,view,physics=null,offset=0){
   drawBarStage(ctx,view,offset);
-  if(!gauge)return;
+  if(!physics)return;
   const {glass}=view;
   const handleSpace=glass.finish==='copper'?46:0;
-  const guide=Math.min(STAGE.width-43,STAGE.center+glass.maxHalf+15+handleSpace);
+  const guide=Math.min(STAGE.width-46,STAGE.center+glass.maxHalf+16+handleSpace);
+  const lowest=view.height(glass.floor),highest=view.height(glass.fillTop);
+  const labelStep=glass.capacity<=90?10:glass.capacity<=230?25:50;
   ctx.save();
   frameVessels(ctx);
-  ctx.font='11px system-ui, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
-  for(let mark=4;mark>=1;mark--){
-    const ml=Math.round(glass.capacity*mark/4);
+  ctx.font='12px system-ui, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+  ctx.lineWidth=1;
+  ctx.strokeStyle='rgba(239,193,149,.28)';
+  ctx.beginPath();ctx.moveTo(guide,highest);ctx.lineTo(guide,lowest);ctx.stroke();
+
+  function tick(ml,labeled){
     const y=view.height(liquidLevel(glass,ml));
-    ctx.strokeStyle='rgba(11,19,20,.67)';ctx.lineWidth=2.4;
-    ctx.strokeText(String(ml),guide+13,y);
-    ctx.fillStyle='#f2d8bb';ctx.fillText(String(ml),guide+13,y);
-    ctx.strokeStyle='rgba(239,193,149,.44)';
+    ctx.strokeStyle=labeled?'rgba(248,216,174,.69)':'rgba(248,216,174,.35)';
     ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(guide,y);ctx.lineTo(guide+9,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(guide,y);ctx.lineTo(guide+(labeled?9:5),y);ctx.stroke();
+    if(labeled){
+      ctx.strokeStyle='rgba(11,19,20,.82)';ctx.lineWidth=2.7;ctx.strokeText(String(ml),guide+13,y);
+      ctx.fillStyle='#f5dcc0';ctx.fillText(String(ml),guide+13,y);
+    }
+    return y;
+  }
+  let lastLabel=tick(glass.capacity,true);
+  for(let index=Math.floor(glass.capacity*2/labelStep);index>0;index--){
+    const ml=index*labelStep/2;
+    if(ml>=glass.capacity)continue;
+    const y=view.height(liquidLevel(glass,ml));
+    const showLabel=index%2===0&&y-lastLabel>=14&&lowest-y>=14;
+    tick(ml,showLabel);
+    if(showLabel)lastLabel=y;
+  }
+  tick(0,true);
+  ctx.font='10px system-ui, sans-serif';ctx.fillStyle='#e5bb8a';ctx.fillText('mL',guide+13,highest-15);
+
+  if(physics.volume>0.1){
+    const level=physics.levelAt(),from=view.ringPoint(level,0);
+    const y=view.height(level);
+    ctx.strokeStyle='rgba(255,206,135,.82)';ctx.lineWidth=1;ctx.setLineDash([2.5,2.5]);
+    ctx.beginPath();ctx.moveTo(from.x+2,y);ctx.lineTo(guide,y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#ffd291';ctx.beginPath();ctx.moveTo(guide-4,y);
+    ctx.lineTo(guide+3,y-4);ctx.lineTo(guide+3,y+4);ctx.closePath();ctx.fill();
   }
   ctx.restore();
 }
@@ -46,13 +74,13 @@ export function drawBench(ctx,view,gauge=true,offset=0){
 function shakenSurface(ctx,physics,layers,mixing,view){
   const total=layers.reduce((sum,layer)=>sum+layer.ml,0);
   if(total<0.001)return;
-  const filled=physics.volume/view.glass.capacity;
   let below=0;
   for(const layer of layers){
     if(layer.ml<0.001)continue;
-    const lower=filled*below/total;
+    const lower=physics.occupiedVolume(physics.volume*below/total)/view.glass.capacity;
     below+=layer.ml;
-    const upper=filled*below/total;
+    const upperMl=physics.volume*below/total;
+    const upper=physics.occupiedVolume(upperMl)/view.glass.capacity;
     const points=shakerBand(lower,upper,physics.sloshAngle);
     const optics=mixing?blendOptics(layer.optics,mixing.target.optics,mixing.progress):layer.optics;
     const sample=opticalSample(optics,1.05);
@@ -65,7 +93,7 @@ function shakenSurface(ctx,physics,layers,mixing,view){
     ctx.fillStyle=rgb(sample.rgb,Math.min(0.97,sample.alpha+0.1));ctx.fill();
     if(below<total-0.001)continue;
 
-    const plane=shakerPlane(upper,physics.sloshAngle);
+    const plane=physics.shakePlaneAt(upperMl);
     const surface=points.filter(([x,y])=>Math.abs(plane.x*x+plane.y*y-plane.level)<0.01);
     if(surface.length<2)continue;
     const from=view.worldPoint(...surface[0]),to=view.worldPoint(...surface.at(-1));
@@ -120,26 +148,26 @@ function pourSurface(ctx,physics,layers,mixing,view){
   const total=layers.reduce((sum,layer)=>sum+layer.ml,0);
   if(total<=0)return;
   const top=view.height(physics.surface(STAGE.center));
-  let mlBelow=0;
+  let mlBelow=0,previousY=view.glass.floor,previousWave=null,visibleSurface;
   for(const layer of layers){
     if(layer.ml<=0)continue;
-    const lower=physics.volume*mlBelow/total;
     mlBelow+=layer.ml;
     const upper=physics.volume*mlBelow/total;
-    const upperY=physics.surface(STAGE.center,upper);
-    const lowerY=lower===0?view.glass.floor:physics.surface(STAGE.center,lower);
-    const wave=x=>physics.surface(x,upper)-upperY;
-    const lowerWave=lower===0?null:x=>physics.surface(x,lower)-lowerY;
+    const flat=physics.levelAt(upper);
+    const upperY=physics.surface(STAGE.center,upper,flat);
+    const wave=x=>physics.surface(x,upper,flat)-upperY;
     const optics=mixing?blendOptics(layer.optics,mixing.target.optics,mixing.progress):layer.optics;
     const shallow=opticalSample(optics,0.58), middle=opticalSample(optics,0.92), deep=opticalSample(optics,1.24);
     const gradient=ctx.createLinearGradient(0,top,0,view.height(view.glass.floor));
     gradient.addColorStop(0,rgb(shallow.rgb,shallow.alpha));
     gradient.addColorStop(0.43,rgb(middle.rgb,middle.alpha));
     gradient.addColorStop(1,rgb(deep.rgb,deep.alpha));
-    view.band(ctx,upperY,lowerY,wave,lowerWave);
+    view.band(ctx,upperY,previousY,wave,previousWave);
     ctx.fillStyle=gradient;ctx.fill();
+    previousY=upperY;previousWave=wave;
 
     const surface=mlBelow>=total-0.0001;
+    if(surface)visibleSurface=shallow;
     const brightness=surface?0.64:0.25*(1-(mixing?.progress??0));
     const radius=glassRadius(view.glass,upperY);
     if(surface&&view.tilt>0.08){
@@ -151,24 +179,54 @@ function pourSurface(ctx,physics,layers,mixing,view){
     ctx.strokeStyle=rgb(shallow.rgb.map(channel=>channel+(255-channel)*0.28),brightness);
     ctx.lineWidth=surface?1.55:0.85;ctx.stroke();
   }
+  return visibleSurface;
 }
 
-function fallingStream(ctx,physics,sample,view){
+function fallingStream(ctx,physics,sample,view,rate){
   const sway=Math.sin(physics.time*11)*2.6;
   const {rim,floor,topHalf}=view.glass;
-  const endY=Math.max(rim+10,Math.min(floor-1,physics.surface(STAGE.center+sway)+1));
+  const worldX=STAGE.center+sway;
+  const endY=Math.max(rim+3,Math.min(floor-1,physics.surface(worldX)+1));
+  let intercept=endY,hit=-1;
+  for(let slot=0;slot<physics.iceCount;slot++){
+    const index=physics.iceSlots[slot],width=physics.radius[index];
+    const side=Math.abs(worldX-physics.x[index])/width;
+    if(side>=1||physics.y[index]<rim)continue;
+    const shape=iceShapeByCode(physics.paint[index]),height=physics.halfHeight(index);
+    const upper=physics.y[index]-height*(shape.id==='sphere'?Math.sqrt(1-side*side):1);
+    if(upper<intercept-2){intercept=upper;hit=index;}
+  }
   const lip=view.worldPoint(STAGE.center+Math.min(29,topHalf*0.6),rim);
   const from={x:lip.x+sway*0.4,y:Math.max(-20,lip.y-54)};
-  const end=view.worldPoint(STAGE.center+sway,endY);
+  const end=view.worldPoint(worldX,Math.max(rim-4,intercept));
+  const streamWidth=1.7+Math.min(4.8,Math.sqrt(Math.max(0,rate))*.58);
   ctx.beginPath();ctx.moveTo(from.x,from.y);
   ctx.bezierCurveTo(from.x-12,from.y+3,end.x+1,lip.y,end.x,end.y);
-  ctx.lineWidth=4.9+Math.sin(physics.time*18)*0.9;ctx.lineCap='round';
+  ctx.lineWidth=streamWidth;ctx.lineCap='round';
   ctx.strokeStyle=rgb(sample.rgb,0.33+sample.alpha*0.42);ctx.stroke();
-  ctx.lineWidth=1.35;ctx.strokeStyle='rgba(255,245,222,.42)';ctx.stroke();ctx.lineCap='butt';
+  ctx.lineWidth=Math.min(1.25,streamWidth*.29);ctx.strokeStyle='rgba(255,245,222,.55)';ctx.stroke();
+  if(hit>=0){
+    ctx.save();
+    view.band(ctx,rim,floor);ctx.clip();
+    const width=physics.radius[hit],wall=glassRadius(view.glass,endY)-3;
+    const rounded=iceShapeByCode(physics.paint[hit]).id==='sphere';
+    for(const direction of [-1,1]){
+      const x=Math.max(STAGE.center-wall,Math.min(STAGE.center+wall,physics.x[hit]+width*direction));
+      const target=view.worldPoint(x,Math.min(floor,physics.surface(x)+2));
+      const edge=view.worldPoint(x,Math.min(endY,intercept+(rounded?width*.38:1.5)));
+      ctx.beginPath();ctx.moveTo(end.x,end.y);
+      ctx.quadraticCurveTo(edge.x-direction*width*.15,end.y,edge.x,edge.y);
+      ctx.quadraticCurveTo(edge.x+direction*2,(edge.y+target.y)/2,target.x,target.y);
+      ctx.strokeStyle=rgb(sample.rgb,0.48+sample.alpha*.22);ctx.lineWidth=streamWidth*.43;ctx.stroke();
+      ctx.strokeStyle='rgba(255,238,203,.34)';ctx.lineWidth=.8;ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.lineCap='butt';
   drawPourBottle(ctx,from,-0.16+view.sinYaw*0.12+sway*0.008,sample.rgb);
 }
 
-function particle(ctx,physics,i,dropSample,view,plane){
+function particle(ctx,physics,i,dropSample,view,plane,water){
   const worldX=physics.x[i],worldY=physics.y[i],r=physics.radius[i];
   const isIce=physics.kind[i]===1;
   const depthRadius=isIce?physics.iceFootprint(i):r;
@@ -180,6 +238,20 @@ function particle(ctx,physics,i,dropSample,view,plane){
     const tilt=(physics.depth[i]-0.5)*0.32+physics.vx[i]*0.001;
     const angle=Math.max(-0.13,Math.min(0.13,tilt));
     drawIcePiece(ctx,view,physics.paint[i],x,y,r,height,angle,physics.depth[i]);
+    if(water){
+      const level=physics.surface(worldX),fraction=(level-worldY)/height;
+      if(Math.abs(fraction)<0.98){
+        const shape=iceShapeByCode(physics.paint[i]);
+        const across=shape.id==='sphere'?r*Math.sqrt(1-fraction*fraction):depthRadius*.90;
+        const line=y+(level-worldY)*view.heightScale;
+        const ripple=Math.min(3.4,physics.energy*3.4);
+        ctx.beginPath();ctx.ellipse(x,line,across+1.3+ripple,Math.max(1.4,across*view.tilt+ripple*.32),0,0,Math.PI);
+        ctx.strokeStyle=rgb(water.rgb.map(channel=>channel+(255-channel)*.43),0.78);
+        ctx.lineWidth=1.35;ctx.stroke();
+        ctx.beginPath();ctx.ellipse(x,line+1.3,across+3.1+ripple,Math.max(1.8,across*view.tilt+ripple*.42),0,0,Math.PI);
+        ctx.strokeStyle=rgb(water.rgb,0.22+water.alpha*.41);ctx.lineWidth=.8;ctx.stroke();
+      }
+    }
     return;
   }
   const submerged=physics.volume>0.2&&(plane?worldX*plane.x+worldY*plane.y>=plane.level:worldY>=physics.surface(worldX));
@@ -219,9 +291,9 @@ function reflections(ctx,view){
   }
 }
 
-export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSample,air,head,look,interior}){
+export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,streamRate,dropSample,air,head,look,interior}){
   const {rim,floor,topHalf,maxHalf,finish}=view.glass;
-  const plane=physics.sealed?shakerPlane(physics.volume/view.glass.capacity,physics.sloshAngle):null;
+  const plane=physics.sealed?physics.shakePlaneAt():null;
   ctx.save();
   ctx.globalAlpha=look.opacity;
   if(look.lift)ctx.translate(0,look.lift);
@@ -232,10 +304,11 @@ export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSamp
   const stops=finishes[finish]??finishes.glass;
   finishStops.forEach((offset,index)=>glassLight.addColorStop(offset,stops[index]));
   ctx.fillStyle=glassLight;ctx.fill();ctx.save();ctx.clip();
+  let water;
   if(plane)shakenSurface(ctx,physics,layers,mixing,view);
-  else pourSurface(ctx,physics,layers,mixing,view);
+  else water=pourSurface(ctx,physics,layers,mixing,view);
   interior?.(ctx);
-  for(let i=0;i<physics.count;i++)if(physics.y[i]>=rim)particle(ctx,physics,i,dropSample,view,plane);
+  for(let i=0;i<physics.count;i++)if(physics.y[i]>=rim)particle(ctx,physics,i,dropSample,view,plane,water);
   if(air&&(!plane||plane.y>0.55))drawBubbles(ctx,air,physics,view);
   if(head&&(!plane||plane.y>0.72))drawFoam(ctx,head,physics,view);
   reflections(ctx,view);
@@ -267,12 +340,12 @@ export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,dropSamp
   ctx.strokeStyle='rgba(255,231,210,'+(0.65+look.glow*0.22)+')';ctx.lineWidth=1.35;ctx.stroke();
   ctx.beginPath();view.ringAt(ctx,rim,topHalf-2.6,true,true);
   ctx.strokeStyle='rgba(180,221,221,.51)';ctx.lineWidth=0.85;ctx.stroke();
-  if(streamSample)fallingStream(ctx,physics,streamSample,view);
+  if(streamSample)fallingStream(ctx,physics,streamSample,view,streamRate);
   ctx.restore();
 }
 
 export function drawCupScene(ctx,physics,view,data){
-  drawBench(ctx,view);
+  drawBench(ctx,view,physics);
   drawStudioAmbience(ctx,view,data.look);
   ctx.save();
   frameVessels(ctx);

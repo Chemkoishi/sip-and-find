@@ -8,6 +8,7 @@ import {DEFAULT_GLASS,glasses,glassById,glassHasRoom,STAGE} from './glass-shapes
 import {glassNames,MAX_GLASS_DEDUCTION,servingGlassOptions} from './serving-glass.mjs';
 import {DEFAULT_ICE,glassHasRoomForIce,iceShapeById,iceShapes} from './ice-shapes.mjs';
 import {MAX_ICE_BODIES} from './physics.mjs';
+import {liquidCapacity} from './liquid-volume.mjs';
 import {boundedView,CAMERA_PRESETS,moveView,viewDegrees,VESSEL_FRAME,VIEW_LIMIT} from './glass-view.mjs';
 import {resultView} from './result-view.mjs';
 import {formatNumber} from '../core/units.mjs';
@@ -46,7 +47,7 @@ function template(icon,practiceMode){
     </section>`:''}
     <div class="lab-cup-column">
     <section class="lab-station" aria-labelledby="lab-station-title">
-      <div class="lab-station-head"><h2 id="lab-station-title">调酒台</h2><span id="lab-volume">0 mL</span></div>
+      <div class="lab-station-head"><h2 id="lab-station-title">调酒台</h2><span id="lab-volume" aria-label="实倒液量">0 mL</span></div>
       <div class="lab-glass-controls">
         <label><span id="lab-glass-label">杯型</span> <select id="lab-glass" aria-label="杯型"></select></label>
         <div class="lab-view-controls">
@@ -56,9 +57,12 @@ function template(icon,practiceMode){
           </div>
         </div>
       </div>
-      <canvas id="lab-canvas" role="img" aria-label="模拟杯中液体与冰块" aria-describedby="lab-capacity-note" tabindex="0">
+      <canvas id="lab-canvas" role="img" aria-label="模拟杯中液体与冰块" aria-describedby="lab-capacity-note lab-fill-reading" tabindex="0">
         当前屏幕无法显示杯中动画，仍可选料和打分。
       </canvas>
+      <p class="lab-fill-reading" id="lab-fill-reading" hidden>
+        <span>液面刻度 <b id="lab-occupied-volume"></b></span><span>冰块排开 <b id="lab-displaced-volume"></b></span>
+      </p>
       <div class="lab-ice-controls">
         <div class="lab-ice-heading">
           <span id="lab-ice-label">冰型</span><span class="lab-ice-guide"><span>杯型建议</span> <b id="lab-ice-guide"></b></span>
@@ -142,7 +146,14 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
   const label=id=>ingredients.get(id)?.name??materials[id]?.name??id;
   const listeners=new AbortController();
   let glass=glassById(state.glassId);
-  const cup=new CupView($('#lab-canvas'),glass,state.camera,reportMix);
+  const fillReading=$('#lab-fill-reading'),occupiedReading=$('#lab-occupied-volume'),displacedReading=$('#lab-displaced-volume');
+  const cup=new CupView($('#lab-canvas'),glass,state.camera,reportMix,(occupied,displaced)=>{
+    fillReading.hidden=displaced===0;
+    if(displaced){
+      occupiedReading.textContent=occupied+' mL';
+      displacedReading.textContent=displaced+' mL';
+    }
+  });
   const quantity=$('#lab-quantity'),unit=$('#lab-unit'),pourButton=$('#lab-pour'),search=$('#lab-search');
   const glassSelect=$('#lab-glass');
   const canvas=$('#lab-canvas');
@@ -218,13 +229,18 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     if(activePour||cup.transfer){glassSelect.value=glass.id;return;}
     if(next===glass)return;
     const contents=cupContents();
-    if(!glassHasRoom(next,contents.milliliters)){
-      glassWarning(next.name+'最多装 '+next.capacity+' mL，当前有 '+formatNumber(contents.milliliters)+' mL。可先撤销上一次倒入或清空杯子。');
+    if(!glassHasRoom(next,contents.visibleMl)){
+      glassWarning(next.name+'最多装 '+next.capacity+' mL，当前有 '+formatNumber(contents.visibleMl)+' mL。可先撤销上一次倒入或清空杯子。');
       glassSelect.value=glass.id;
       return;
     }
     if(!glassHasRoomForIce(next,contents.effects)){
       glassWarning('现有的大冰放不进这只杯，可撤销一次加冰或换杯。');
+      glassSelect.value=glass.id;
+      return;
+    }
+    if(contents.visibleMl>liquidCapacity(next,contents.effects)+1e-8){
+      glassWarning('冰块占用空间后，这只杯装不下现有液量。可撤销一次配料或换杯。');
       glassSelect.value=glass.id;
       return;
     }
@@ -566,10 +582,12 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     if(state.doses.length>=maxPours){
       status('这杯记录已满。可撤销上一次或清空杯子。',true);return false;
     }
-    const remaining=glass.capacity-baseline.milliliters;
+    const available=liquidCapacity(glass,baseline.effects);
+    const remaining=available-baseline.visibleMl;
     const meter=createPourMeter(startedAt,remaining,requested?effect.milliliters:null);
     if(!meter){
-      status(requested?'再加就超过杯容量了，请减少本次用量。':'杯中已经满了。',true);return false;
+      status(requested&&available<glass.capacity?'冰块占用了杯内空间，请减少本次用量。'
+        :requested?'再加就超过杯容量了，请减少本次用量。':'杯中已经满了。',true);return false;
     }
     const mode=requested?'fixed':'hold';
     activePour={mode,item,baseline,requested,meter,pointer,key};
@@ -613,11 +631,16 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     if(effect.phase==='ice'&&!glassHasRoomForIce(glass,[...baseline.effects,effect])){
       glassWarning('杯里放不下更多大冰，可改加碎冰或小冰块。');return;
     }
-    if(!glassHasRoom(glass,baseline.milliliters+effect.milliliters)){
+    if(!glassHasRoom(glass,baseline.visibleMl+effect.visibleMl)){
       status('再加就超过杯容量了，请减少本次用量。',true);return;
     }
     if(effect.phase==='liquid'&&effect.milliliters>0){
       startPour({item,effect,baseline,requested:dose,startedAt});return;
+    }
+    if(baseline.visibleMl+effect.visibleMl>liquidCapacity(glass,[...baseline.effects,effect])+1e-8){
+      const message='冰块占用空间后，液面会超过装量线。可先减少杯中配料。';
+      if(effect.phase==='ice')glassWarning(message);else status(message,true);
+      return;
     }
     state.doses.push(dose);
     state.savedPractice=null;

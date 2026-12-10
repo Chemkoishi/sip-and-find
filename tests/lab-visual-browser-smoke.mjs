@@ -83,7 +83,8 @@ try{
     await page.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.foam==='protein');
     await whenStill();
     await enterTool(page,'cup');
-    const cap=await shade(155,170),liquid=await shade(155,196);
+    const surface=Number(await canvas.getAttribute('data-liquid-level'));
+    const cap=await shade(155,surface-6),liquid=await shade(155,surface+27);
     assert.ok(cap[0]>218&&cap[1]>201&&cap[2]>175,`Foam pixel: ${cap.join(',')}`);
     assert.ok(cap[2]>liquid[2]+30);
     await page.screenshot({path:'test-output/v4.4-egg-white-foam.png',fullPage:true});

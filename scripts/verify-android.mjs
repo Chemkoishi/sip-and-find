@@ -54,7 +54,7 @@ const webFiles=['index.html','app.mjs','translation-view.mjs','translation.css',
   'data/classic-series.mjs','core/recipe-text.mjs','styles.css','lab/lab.css','lab/index.mjs','lab/ingredients.mjs',
   'lab/cup-view.mjs','lab/physics.mjs','lab/scoring.mjs','lab/measure-ui.mjs','lab/result-view.mjs',
   'lab/pour-meter.mjs','lab/liquid-layers.mjs','lab/optics.mjs','lab/air-effects.mjs','lab/render-air.mjs','lab/recipe-bank.mjs',
-  'lab/glass-shapes.mjs','lab/serving-glass.mjs','lab/ice-shapes.mjs','lab/render-ice.mjs',
+  'lab/glass-shapes.mjs','lab/serving-glass.mjs','lab/ice-shapes.mjs','lab/render-ice.mjs','lab/liquid-volume.mjs',
   'lab/glass-view.mjs','lab/cup-scene.mjs','lab/bar-scene.mjs','lab/studio.mjs','lab/tool-scene.mjs',
   'lab/tool-motion.mjs','lab/shaker-liquid.mjs','lab/practice-review.mjs','lab/practice-history-view.mjs'];
 const databaseFiles=['cocktails.sqlite','v4-coverage.json','licenses/SOURCES.md'];
