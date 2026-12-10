@@ -1,9 +1,10 @@
 import {glassRadius} from './glass-shapes.mjs';
 
 export const DEFAULT_ICE='cube';
+export const MAX_ICE_BODIES=16;
 
 // The rocks glass is drawn with 184 units across an approximately 86 mm opening.
-const halfUnitsPerMm=1.07;
+export const HALF_UNITS_PER_MM=1.07;
 
 export const iceShapes=[
   {id:'cube',name:'方冰',widthMm:55,lengthMm:55,pieceMl:150,piecesPerPortion:1,quantity:1,unit:'cube',variation:0},
@@ -21,7 +22,7 @@ export const iceShapeById=id=>byId.get(id)??iceShapes[0];
 export const iceShapeByCode=code=>iceShapes[code]??iceShapes[0];
 
 export function iceHalfWidth(shape,glass,random){
-  const nominal=halfUnitsPerMm*shape.widthMm*(1+(random-0.5)*shape.variation);
+  const nominal=HALF_UNITS_PER_MM*shape.widthMm*(1+(random-0.5)*shape.variation);
   const mouth=glass.id==='shaker'?glass.bottomHalf-3:glass.topHalf;
   // Serving ice should reach the lower part of a tumbler through its taper.
   const servingIce=shape.id==='cube'||shape.id==='sphere';
@@ -29,7 +30,22 @@ export function iceHalfWidth(shape,glass,random){
     ?glassRadius(glass,glass.floor-6):mouth;
   const fitWidth=(Math.min(mouth,seat)-2)/shape.footprint;
   const fitHeight=shape.id==='spear'?Infinity:(glass.floor-glass.rim-6)/(2*shape.aspect);
-  return Math.min(nominal,fitWidth,fitHeight);
+  const width=Math.min(nominal,fitWidth,fitHeight);
+  if(!servingIce||!glass.stand)return width;
+
+  // A flared rim can hide a narrow bowl. Fit large serving ice low enough
+  // to sit in the bowl instead of wedging with most of its body in the air.
+  let low=0,high=width;
+  for(let pass=0;pass<9;pass++){
+    const size=(low+high)/2,height=iceHalfHeight(shape,glass,size);
+    const center=glass.rim+height*.9;
+    const sphere=shape.id==='sphere';
+    const footprint=size*shape.footprint;
+    const lower=glassRadius(glass,center+height*(sphere?0.6:0.86));
+    if(footprint+1<=glassRadius(glass,center)&&footprint*(sphere?0.8:1)+1<=lower)low=size;
+    else high=size;
+  }
+  return low;
 }
 
 export function iceHalfHeight(shape,glass,width){

@@ -64,7 +64,7 @@ try{
     assert.equal(await selector.locator('option').count(),13);
     assert.equal(await canvas.getAttribute('data-glass'),'highball');
     const original=await canvas.evaluate(node=>node.toDataURL());
-    for(const [id,capacity] of [['collins',420],['wine',420],['hurricane',470],['mule-mug',440],
+    for(const [id,capacity] of [['collins',320],['wine',420],['hurricane',470],['mule-mug',440],
       ['tiki',450],['shot',65],['margarita',310],['snifter',340]]){
       await selector.selectOption(id);
       assert.equal(await canvas.getAttribute('data-glass'),id);

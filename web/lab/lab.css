@@ -110,6 +110,18 @@
   cursor: grab;
 }
 #lab-canvas[data-dragging="true"] { cursor: grabbing; }
+.lab-fill-reading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  color: #d6ded4;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-fill-reading[hidden] { display: none; }
+.lab-fill-reading b { color: #f4dba9; }
 .lab-ice-controls { margin-bottom: 8px; }
 .lab-ice-heading {
   display: flex;

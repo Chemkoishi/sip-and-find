@@ -1,11 +1,12 @@
 import {STAGE,glassById,glassRadius,liquidLevel} from './glass-shapes.mjs';
 import {shakerChamber,shakerPlane} from './shaker-liquid.mjs';
-import {iceHalfHeight,iceHalfWidth,iceShapeByCode,iceShapeById} from './ice-shapes.mjs';
+import {iceHalfHeight,iceHalfWidth,iceShapeByCode,iceShapeById,MAX_ICE_BODIES} from './ice-shapes.mjs';
+import {iceVolumeMl,submergedIceFraction,ICE_SUBMERGED_FRACTION} from './liquid-volume.mjs';
 
 export const MAX_PARTICLES=192;
 export const MAX_BUBBLES=44;
 export const MAX_CUP_PARTICLES=MAX_PARTICLES-MAX_BUBBLES;
-export const MAX_ICE_BODIES=16;
+export {MAX_ICE_BODIES};
 const originalGlass=glassById();
 export const SCENE={...STAGE,rim:originalGlass.rim,floor:originalGlass.floor,
   topHalf:originalGlass.topHalf,bottomHalf:originalGlass.bottomHalf};
@@ -15,8 +16,8 @@ const cell=36;
 const columns=Math.ceil(SCENE.width/cell);
 const rows=Math.ceil(SCENE.height/cell);
 const liquid=0,ice=1,solid=2;
-const iceSubmersion=0.66;
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
+const floatCenter=(shape,height)=>height*(shape.id==='sphere'?0.644:2*ICE_SUBMERGED_FRACTION-1);
 
 function iceFloor(glass,radius,height,inset){
   const floor=glass.floor-height;
@@ -49,10 +50,14 @@ export class CupPhysics {
   depth=new Float32Array(MAX_CUP_PARTICLES);
   paint=new Uint8Array(MAX_CUP_PARTICLES);
   kind=new Uint8Array(MAX_CUP_PARTICLES);
+  iceSlots=new Uint8Array(MAX_ICE_BODIES);
+  iceMl=new Float32Array(MAX_ICE_BODIES);
   next=new Int16Array(MAX_CUP_PARTICLES);
   grid=new Int16Array(columns*rows);
   count=0;
   iceCount=0;
+  solidIceMl=0;
+  volumeSample=null;
   recycled=0;
   volume=0;
   targetVolume=0;
@@ -103,16 +108,58 @@ export class CupPhysics {
     this.targetVolume=clamp(ml,0,this.glass.capacity);
   }
 
-  surface(x,volume=this.volume) {
+  displacedAt(occupied){
+    const {glass}=this;
+    const plane=this.sealed?shakerPlane(occupied/glass.capacity,this.sloshAngle):null;
+    const level=plane?plane.level:liquidLevel(glass,occupied);
+    let displaced=0;
+    for(let slot=0;slot<this.iceCount;slot++){
+      const index=this.iceSlots[slot];
+      const shape=iceShapeByCode(this.paint[index]),height=this.halfHeight(index);
+      const center=plane?plane.x*this.x[index]+plane.y*this.y[index]:this.y[index];
+      const extent=plane?Math.hypot(plane.x*this.radius[index],plane.y*height):height;
+      displaced+=this.iceMl[slot]*submergedIceFraction(shape,center,extent,level);
+    }
+    return displaced;
+  }
+
+  occupiedVolume(volume=this.volume){
+    const liquid=clamp(volume,0,this.glass.capacity);
+    if(!this.iceCount||liquid===0||liquid===this.glass.capacity)return liquid;
+    const cache=this.volumeSample;
+    if(cache?.liquid===liquid&&cache.sealed===this.sealed&&cache.angle===this.sloshAngle)return cache.occupied;
+
+    // At the surface, the calibrated volume below that plane equals the
+    // measured liquid plus just the part of the ice below the same plane.
+    let low=liquid,high=Math.min(this.glass.capacity,liquid+this.solidIceMl);
+    if(this.displacedAt(liquid)<0.001)high=liquid;
+    for(let pass=0;pass<12&&high-low>0.025;pass++){
+      const middle=(high+low)/2;
+      if(middle-this.displacedAt(middle)<liquid)low=middle;else high=middle;
+    }
+    const occupied=(low+high)/2;
+    if(volume===this.volume)this.volumeSample={liquid,occupied,sealed:this.sealed,angle:this.sloshAngle};
+    return occupied;
+  }
+
+  levelAt(volume=this.volume){
+    return liquidLevel(this.glass,this.occupiedVolume(volume));
+  }
+
+  shakePlaneAt(volume=this.volume){
+    return shakerPlane(this.occupiedVolume(volume)/this.glass.capacity,this.sloshAngle);
+  }
+
+  surface(x,volume=this.volume,level) {
     const {glass}=this;
     const fill=clamp(volume/glass.capacity,0,1);
     if(this.sealed && Math.cos(this.sloshAngle)>0.24){
-      const plane=shakerPlane(fill,this.sloshAngle);
+      const plane=this.shakePlaneAt(volume);
       return clamp((plane.level-x*plane.x)/plane.y,shakerChamber.top,shakerChamber.bottom);
     }
     const tilt=(x-SCENE.center)/glass.topHalf;
     const vortex=glass.id==='mixing-glass'?Math.min(this.swirl*this.swirl*2.1,11)*Math.min(1,fill*4)*(0.47-tilt*tilt):0;
-    return liquidLevel(glass,volume)
+    return (level??this.levelAt(volume))
       + this.wave*tilt*fill
       + vortex
       + Math.sin(tilt*4+this.time*5)*2.1*this.energy*fill;
@@ -135,13 +182,12 @@ export class CupPhysics {
       // Ice uses the existing paint slot for its shape code.
       this.paint[index]=form?.code??color;
       this.depth[index]=this.random();
-      if(kind===ice)this.iceCount++;
       const footprint=form?radius*form.footprint:radius;
       const half=Math.max(1,this.halfWidth((this.glass.rim+this.glass.floor)*0.5)-footprint-8);
       this.x[index]=SCENE.center+(this.random()-0.5)*(settled?half*1.5:form?Math.min(50,half*1.5):18);
       const surface=this.surface(this.x[index]);
       this.y[index]=settled
-        ? kind===ice ? Math.min(this.glass.floor-height,surface+height*iceSubmersion)
+        ? kind===ice ? Math.min(this.glass.floor-height,surface+floatCenter(form,height))
           : surface+(this.glass.floor-radius-surface)*this.depth[index]
         : atSurface ? surface-radius*0.45 : 8-point*2.5+this.random()*9;
       this.vx[index]=settled?0:(this.random()-0.5)*36;
@@ -149,6 +195,13 @@ export class CupPhysics {
       if(settled){
         this.boundary(index);
         if(form)this.placeSettledIce(index);
+      }
+      if(form){
+        const ml=iceVolumeMl(form,radius,height);
+        this.iceSlots[this.iceCount]=index;
+        this.iceMl[this.iceCount++]=ml;
+        this.solidIceMl+=ml;
+        this.volumeSample=null;
       }
     }
     if(!settled&&kind!==solid&&splash)this.agitate(splash,0.75);
@@ -159,6 +212,7 @@ export class CupPhysics {
     const footprint=this.iceFootprint(index);
     const height=this.halfHeight(index);
     const inset=this.iceWallInset(index,height);
+    const depth=floatCenter(iceShapeByCode(this.paint[index]),height);
     const center=SCENE.center;
     const half=Math.max(0,(this.sealed?shakerChamber.right-center:this.glass.maxHalf)-footprint-2);
     const top=this.sealed?shakerChamber.top+height:this.glass.rim-height*0.3;
@@ -167,7 +221,7 @@ export class CupPhysics {
     for(let lane=-4;lane<=4;lane++){
       const x=center+half*lane/4;
       const floor=this.sealed?shakerChamber.bottom-height:supportedIceFloor(this.glass,footprint,height,inset,Math.abs(x-center));
-      let y=Math.min(floor,this.surface(x)+height*iceSubmersion);
+      let y=Math.min(floor,this.surface(x)+depth);
       for(let other=0;other<this.count;other++){
         if(other===index||this.kind[other]!==ice)continue;
         const side=Math.abs(x-this.x[other])/(radius+this.radius[other]);
@@ -181,6 +235,17 @@ export class CupPhysics {
     this.x[index]=xBest;
     this.y[index]=Math.max(top,yBest);
     this.boundary(index);
+  }
+
+  settleIce(){
+    if(!this.iceCount)return;
+    for(let pass=0;pass<3;pass++){
+      for(let slot=0;slot<this.iceCount;slot++){
+        this.volumeSample=null;
+        this.placeSettledIce(this.iceSlots[slot]);
+      }
+    }
+    this.volumeSample=null;
   }
 
   reserve() {
@@ -230,7 +295,7 @@ export class CupPhysics {
     this.sloshAngle=Math.atan2(Math.sin(angle),Math.cos(angle));
     this.driveX*=Math.exp(-dt*4.6);
     this.driveY*=Math.exp(-dt*4.6);
-    const plane=shakerPlane(this.volume/this.glass.capacity,this.sloshAngle);
+    const plane=this.shakePlaneAt();
     const pulling=Math.min(1400,gravity+Math.hypot(this.driveX,this.driveY)*0.26);
     for(let i=0;i<this.count;i++){
       const projected=plane.x*this.x[i]+plane.y*this.y[i];
@@ -256,23 +321,37 @@ export class CupPhysics {
     this.wave+=this.waveVelocity*dt;
     this.swirl*=Math.max(0,1-dt*1.25);
     this.energy*=Math.max(0,1-dt*1.4);
+    this.volumeSample=null;
+    const iceInDrink=!this.sealed&&this.iceCount>0&&this.volume>1;
+    const before=iceInDrink?this.levelAt():0;
 
     if(this.sealed)this.stepShaker(dt);
     else this.stepOpenGlass(dt);
     this.collide();
     for(let i=0;i<this.count;i++)this.boundary(i);
+    this.volumeSample=null;
+    if(iceInDrink){
+      const rise=before-this.levelAt();
+      if(rise>0.45){
+        const direction=this.x[this.iceSlots[this.iceCount-1]]<SCENE.center?-1:1;
+        this.waveVelocity=clamp(this.waveVelocity+direction*rise*12,-170,170);
+        this.energy=Math.max(this.energy,Math.min(0.78,rise*.095));
+      }
+    }
   }
 
   stepOpenGlass(dt){
     const {rim,floor}=this.glass;
+    const level=this.levelAt();
     for(let i=0;i<this.count;i++){
       const y=this.y[i], x=this.x[i], r=this.radius[i], kind=this.kind[i];
       const height=this.halfHeight(i);
-      const surface=this.surface(x);
+      const surface=this.surface(x,this.volume,level);
       let gravity=384;
       if(this.volume>2 && y+height>=surface){
         if(kind===ice) {
-          gravity=(surface+height*iceSubmersion-y)*48-this.vy[i]*2.4;
+          const depth=floatCenter(iceShapeByCode(this.paint[i]),height);
+          gravity=(surface+depth-y)*48-this.vy[i]*2.4;
         } else if(kind===liquid) {
           // A damped depth constraint distributes drops through the liquid.
           const target=surface+r+(floor-surface-r*2)*this.depth[i];
@@ -353,8 +432,9 @@ export class CupPhysics {
     if(!this.iceCount)return;
     // Oversized cubes and spears can span several cells. Ice is capped, so
     // handle those pairs directly and keep the drop grid at its present size.
-    for(let i=0;i<this.count;i++){
-      if(this.kind[i]!==ice||this.y[i]+this.halfHeight(i)<this.glass.rim)continue;
+    for(let slot=0;slot<this.iceCount;slot++){
+      const i=this.iceSlots[slot];
+      if(this.y[i]+this.halfHeight(i)<this.glass.rim)continue;
       for(let j=0;j<this.count;j++){
         if(j===i||(this.kind[j]===ice&&j<i)||this.y[j]+Math.max(10,this.halfHeight(j))<this.glass.rim)continue;
         this.separate(i,j);
@@ -389,6 +469,7 @@ export class CupPhysics {
 
   clear() {
     this.count=0;this.iceCount=0;this.recycled=0;
+    this.solidIceMl=0;this.volumeSample=null;
     this.volume=0;this.targetVolume=0;
     this.wave=0;this.waveVelocity=0;this.swirl=0;this.energy=0;this.time=0;
     this.settleShaker();
@@ -405,6 +486,6 @@ export class CupPhysics {
   get bufferBytes() {
     return this.x.byteLength+this.y.byteLength+this.vx.byteLength+this.vy.byteLength+
       this.radius.byteLength+this.depth.byteLength+this.paint.byteLength+this.kind.byteLength+
-      this.next.byteLength+this.grid.byteLength;
+      this.iceSlots.byteLength+this.iceMl.byteLength+this.next.byteLength+this.grid.byteLength;
   }
 }

@@ -11,7 +11,8 @@ import {blendOptics,liquidAppearance,opticalSample} from '../web/lab/optics.mjs'
 import {AirEffects,airIngredients} from '../web/lab/air-effects.mjs';
 import {visualDose} from '../web/lab/ingredients.mjs';
 import {commonRecipeBank} from '../web/lab/recipe-bank.mjs';
-import {glasses,glassById,glassHasRoom,liquidLevel,toolGlasses} from '../web/lab/glass-shapes.mjs';
+import {glasses,glassById,glassHasRoom,liquidLevel,toolGlasses,volumeAtLevel} from '../web/lab/glass-shapes.mjs';
+import {liquidCapacity,submergedIceFraction} from '../web/lab/liquid-volume.mjs';
 import {GlassProjection,boundedView,moveView,VIEW_LIMIT} from '../web/lab/glass-view.mjs';
 import {shakerBand,shakerChamber} from '../web/lab/shaker-liquid.mjs';
 import {advanceTool,createToolMotion,grabTool,guideTool,releaseTool,spoonPoints} from '../web/lab/tool-motion.mjs';
@@ -291,7 +292,7 @@ test('游戏只从 200 至 300 份有计量依据的常见参考配方评分',()
 });
 
 test('各杯型容量参与液面与碰撞，换小杯按实际液体容量判断',()=>{
-  assert.equal(glassById().capacity,500);
+  assert.equal(glassById().capacity,360);
   for(const glass of glasses){
     const cup=new CupPhysics(()=>0.63,glass);
     cup.setVolume(1000);
@@ -307,6 +308,40 @@ test('各杯型容量参与液面与碰撞，换小杯按实际液体容量判�
   }
   assert.ok(glassHasRoom(glassById('martini'),180));
   assert.equal(glassHasRoom(glassById('martini'),180.01),false);
+});
+
+test('刻度与空杯体积互算，窄杯的同量液体柱更高',()=>{
+  for(const glass of glasses){
+    assert.equal(volumeAtLevel(glass,glass.floor),0);
+    assert.equal(volumeAtLevel(glass,glass.fillTop),glass.capacity);
+    for(const fraction of [0.01,0.1,0.33,0.6,0.92,1]){
+      const ml=glass.capacity*fraction;
+      assert.ok(Math.abs(volumeAtLevel(glass,liquidLevel(glass,ml))-ml)<0.3,glass.id);
+    }
+  }
+  const rocks=glassById('rocks'),collins=glassById('collins'),coupe=glassById('coupe');
+  assert.ok(collins.floor-liquidLevel(collins,60)>(rocks.floor-liquidLevel(rocks,60))*1.2);
+  assert.ok(coupe.floor-liquidLevel(coupe,30)>liquidLevel(coupe,90)-liquidLevel(coupe,120));
+});
+
+test('入液后的冰按浸没部分排水，刻度额外占用量与实倒量分别计算',()=>{
+  const glass=glassById('rocks'),cube={phase:'ice',iceShape:'cube',size:1};
+  const cup=new CupPhysics(()=>0.5,glass);
+  cup.setVolume(60);
+  cup.volume=cup.targetVolume;
+  const clearLevel=cup.levelAt();
+  cup.add(cube);
+  assert.equal(cup.occupiedVolume(),60);
+  for(let step=0;step<160;step++)cup.step(1/30);
+  const occupied=cup.occupiedVolume(),displaced=occupied-cup.volume;
+  assert.equal(cup.volume,60);
+  assert.ok(cup.levelAt()<clearLevel-8);
+  assert.ok(displaced>10&&displaced<cup.solidIceMl);
+  assert.ok(Math.abs(occupied-cup.displacedAt(occupied)-cup.volume)<0.08);
+  assert.ok(Math.abs(volumeAtLevel(glass,cup.levelAt())-occupied)<0.1);
+  assert.ok(liquidCapacity(glass,[cube])<250);
+  assert.equal(submergedIceFraction({id:'sphere'},0,10,5),0.15625);
+  assert.equal(submergedIceFraction({id:'cube'},0,10,5),0.25);
 });
 
 test('多种冰体有各自的尺寸与数量，长条冰按纵向尺寸参与碰撞',()=>{

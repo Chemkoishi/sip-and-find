@@ -150,7 +150,7 @@ export function toolAt(mode,view,motion,x,y){
 }
 
 export function drawTool(ctx,mode,physics,view,data,motion,open){
-  drawBench(ctx,view,false,mode==='shake'?motion.x*0.85:0);
+  drawBench(ctx,view,null,mode==='shake'?motion.x*0.85:0);
   ctx.save();
   frameVessels(ctx);
   if(mode==='shake'){
@@ -168,10 +168,11 @@ export function drawTool(ctx,mode,physics,view,data,motion,open){
   ctx.restore();
 }
 
-function transferVessel(ctx,view,data,pose,ml,tool,lid){
+function transferVessel(ctx,view,data,pose,ml,displaced,tool,lid){
   ctx.save();
   transform(ctx,pose);
-  drawVessel(ctx,{volume:ml,count:0,surface:(_,volume=ml)=>liquidLevel(view.glass,volume)},view,{
+  const levelAt=(volume=ml)=>liquidLevel(view.glass,ml>0?volume+displaced*volume/ml:0);
+  drawVessel(ctx,{volume:ml,count:0,levelAt,surface:(_,volume,level)=>level??levelAt(volume)},view,{
     ...data,air:null,head:null,streamSample:null,look:{...data.look,opacity:pose.opacity}
   });
   ctx.globalAlpha=pose.opacity;
@@ -199,11 +200,11 @@ export function drawTransfer(ctx,transfer,data,volume,time){
   source.y-=Math.max(0,firstSpout.y-receiver.y+14)*angle;
   const spout=transformedPoint(lip,source);
 
-  drawBench(ctx,to,false);
+  drawBench(ctx,to);
   ctx.save();
   frameVessels(ctx);
-  transferVessel(ctx,from,data,source,volume*(1-poured),fromTool,ease(progress/0.25));
-  transferVessel(ctx,to,data,target,volume*poured,toTool,1-ease((progress-0.77)/0.23));
+  transferVessel(ctx,from,data,source,volume*(1-poured),transfer.displacedMl*(1-poured),fromTool,ease(progress/0.25));
+  transferVessel(ctx,to,data,target,volume*poured,transfer.displacedMl*poured,toTool,1-ease((progress-0.77)/0.23));
   if(fromTool==='stir'&&approach<1){
     ctx.save();transform(ctx,source);ctx.globalAlpha=1-approach;
     ctx.translate(0,-58*approach);

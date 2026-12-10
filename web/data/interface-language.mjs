@@ -395,6 +395,9 @@ IBA 官网版本|IBA website version
 当前屏幕无法显示杯中动画，仍可选料和打分。|Cup animation is unavailable on this screen. Ingredients and scoring are available.
 加冰|Add ice
 冰型|Ice shape
+实倒液量|Liquid poured
+液面刻度|Scale reading
+冰块排开|Ice displacement
 杯型建议|Glassware suggestion
 方冰|Cubed
 冰球|Sphere
@@ -404,6 +407,9 @@ IBA 官网版本|IBA website version
 冰块已达到模拟上限。可撤销上一次加冰或清空杯子。|The glass has reached its ice limit. Undo the last addition or clear the glass.
 杯里放不下更多大冰，可改加碎冰或小冰块。|This glass is out of room for large ice. Try crushed ice or small cubes.
 现有的大冰放不进这只杯，可撤销一次加冰或换杯。|The large ice won't fit this glass. Undo an ice addition or pick another glass.
+冰块占用空间后，这只杯装不下现有液量。可撤销一次配料或换杯。|With the ice, this glass is too small for the current liquid. Undo an addition or pick another glass.
+冰块占用了杯内空间，请减少本次用量。|The ice takes up space in the glass. Reduce the pour amount.
+冰块占用空间后，液面会超过装量线。可先减少杯中配料。|With the ice, the liquid would rise above the fill line. Reduce the contents first.
 搅拌|Stir
 摇和|Shake
 倒回原杯|Pour back into the glass
