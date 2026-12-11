@@ -70,7 +70,7 @@ export function drawBarStage(ctx,view,offset=0){
   const {glass}=view;
   const {scale,x,y}=VESSEL_FRAME;
   const pan=-view.sinYaw*24;
-  const base=glass.stand?.[0]??glass.floor;
+  const [base,contactRadius]=glass.contact;
   const contactY=y+scale*view.height(base);
   const ground=contactY+Math.max(3,view.tilt*9);
   const edge=contactY-62-view.tilt*56;
@@ -106,7 +106,7 @@ export function drawBarStage(ctx,view,offset=0){
   ctx.fillStyle=pool;ctx.fillRect(-126,-126,252,252);
   ctx.restore();
 
-  const contact=scale*((glass.stand?.[1]??glass.bottomHalf)+4);
+  const contact=scale*(contactRadius+4);
   const shadowY=ground+view.tilt*contact*0.25;
   ctx.save();
   ctx.translate(x+(center+offset)*scale,shadowY);

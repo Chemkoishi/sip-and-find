@@ -1,9 +1,9 @@
-import {iceHalfHeight,iceHalfWidth,iceShapeById,HALF_UNITS_PER_MM,MAX_ICE_BODIES} from './ice-shapes.mjs';
+import {iceHalfHeight,iceHalfWidth,iceShapeById,MAX_ICE_BODIES} from './ice-shapes.mjs';
 
 export const ICE_SUBMERGED_FRACTION=0.916;
 
-export function iceVolumeMl(shape,width,height){
-  const side=width/HALF_UNITS_PER_MM,length=height/HALF_UNITS_PER_MM;
+export function iceVolumeMl(shape,glass,width,height){
+  const side=width/glass.halfUnitsPerMm,length=height/glass.halfUnitsPerMm;
   const shapeFactor=shape.id==='sphere'?Math.PI/6:shape.id==='crushed'?0.58:0.94;
   return side*side*length*shapeFactor/1000;
 }
@@ -23,7 +23,7 @@ export function liquidCapacity(glass,effects){
     const amount=Math.min(MAX_ICE_BODIES-bodies,Math.max(1,Math.round(effect.size)));
     const width=iceHalfWidth(shape,glass,1);
     const height=iceHalfHeight(shape,glass,width);
-    excluded+=amount*iceVolumeMl(shape,width,height)*ICE_SUBMERGED_FRACTION;
+    excluded+=amount*iceVolumeMl(shape,glass,width,height)*ICE_SUBMERGED_FRACTION;
     bodies+=amount;
     if(bodies===MAX_ICE_BODIES)break;
   }

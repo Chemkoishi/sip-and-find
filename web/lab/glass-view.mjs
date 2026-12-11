@@ -97,9 +97,9 @@ export class GlassProjection {
     }
   }
 
-  band(ctx,top,bottom,topWave=null,bottomWave=null){
+  band(ctx,top,bottom,topWave=null,bottomWave=null,profile=this.glass.profile){
     const glass=this.glass;
-    const topRadius=glassRadius(glass,top),bottomRadius=glassRadius(glass,bottom);
+    const topRadius=glassRadius(glass,top,profile),bottomRadius=glassRadius(glass,bottom,profile);
     const ring=(y,radius,near,move,wave)=>{
       for(let i=0;i<=segments/2;i++){
         const angle=(near?i/segments*circle:Math.PI+i/segments*circle)*this.front;
@@ -110,18 +110,23 @@ export class GlassProjection {
     };
     ctx.beginPath();
     ring(top,topRadius,false,true,topWave);
-    for(const [y,radius] of glass.profile){
+    for(const [y,radius] of profile){
       if(y<=top||y>=bottom)continue;
       const point=this.ringPoint(y,0,radius);
       ctx.lineTo(point.x,point.y);
     }
     ring(bottom,bottomRadius,true,false,bottomWave);
-    for(let i=glass.profile.length-1;i>=0;i--){
-      const [y,radius]=glass.profile[i];
+    for(let i=profile.length-1;i>=0;i--){
+      const [y,radius]=profile[i];
       if(y<=top||y>=bottom)continue;
       const point=this.ringPoint(y,Math.PI,radius);
       ctx.lineTo(point.x,point.y);
     }
     ctx.closePath();
+  }
+
+  shell(ctx){
+    const {rim,shellFloor,shellProfile}=this.glass;
+    this.band(ctx,rim,shellFloor,null,null,shellProfile);
   }
 }

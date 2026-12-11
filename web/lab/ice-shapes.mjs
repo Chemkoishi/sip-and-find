@@ -3,9 +3,6 @@ import {glassRadius} from './glass-shapes.mjs';
 export const DEFAULT_ICE='cube';
 export const MAX_ICE_BODIES=16;
 
-// The rocks glass is drawn with 184 units across an approximately 86 mm opening.
-export const HALF_UNITS_PER_MM=1.07;
-
 export const iceShapes=[
   {id:'cube',name:'方冰',widthMm:55,lengthMm:55,pieceMl:150,piecesPerPortion:1,quantity:1,unit:'cube',variation:0},
   {id:'sphere',name:'冰球',widthMm:60,lengthMm:60,pieceMl:113,piecesPerPortion:1,quantity:1,unit:'piece',variation:0},
@@ -22,7 +19,7 @@ export const iceShapeById=id=>byId.get(id)??iceShapes[0];
 export const iceShapeByCode=code=>iceShapes[code]??iceShapes[0];
 
 export function iceHalfWidth(shape,glass,random){
-  const nominal=HALF_UNITS_PER_MM*shape.widthMm*(1+(random-0.5)*shape.variation);
+  const nominal=glass.halfUnitsPerMm*shape.widthMm*(1+(random-0.5)*shape.variation);
   const mouth=glass.id==='shaker'?glass.bottomHalf-3:glass.topHalf;
   // Serving ice should reach the lower part of a tumbler through its taper.
   const servingIce=shape.id==='cube'||shape.id==='sphere';
