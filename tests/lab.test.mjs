@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import recipes from '../web/data/recipes.mjs';
 import {assessPractice,canPracticeRecipe,rankCocktails,referenceMeasure,doseMeasure,totalPoints} from '../web/lab/scoring.mjs';
 import {servingGlassOptions} from '../web/lab/serving-glass.mjs';
-import {glassHasRoomForIce,iceShapeByCode} from '../web/lab/ice-shapes.mjs';
+import {glassHasRoomForIce,iceHalfHeight,iceHalfWidth,iceShapeByCode,iceShapeById} from '../web/lab/ice-shapes.mjs';
 import {CupPhysics,MAX_PARTICLES,MAX_CUP_PARTICLES,MAX_BUBBLES,MAX_ICE_BODIES,glassHalfWidth,SCENE} from '../web/lab/physics.mjs';
 import {createPourMeter,readPour} from '../web/lab/pour-meter.mjs';
 import {liquidLayers,mixedLayer,layersWithStream,MAX_LIQUID_LAYERS,paints} from '../web/lab/liquid-layers.mjs';
@@ -11,8 +11,8 @@ import {blendOptics,liquidAppearance,opticalSample} from '../web/lab/optics.mjs'
 import {AirEffects,airIngredients} from '../web/lab/air-effects.mjs';
 import {visualDose} from '../web/lab/ingredients.mjs';
 import {commonRecipeBank} from '../web/lab/recipe-bank.mjs';
-import {glasses,glassById,glassHasRoom,liquidLevel,toolGlasses,volumeAtLevel} from '../web/lab/glass-shapes.mjs';
-import {liquidCapacity,submergedIceFraction} from '../web/lab/liquid-volume.mjs';
+import {glasses,glassById,glassHasRoom,glassRadius,liquidLevel,toolGlasses,volumeAtLevel} from '../web/lab/glass-shapes.mjs';
+import {iceVolumeMl,liquidCapacity,submergedIceFraction} from '../web/lab/liquid-volume.mjs';
 import {GlassProjection,boundedView,moveView,VIEW_LIMIT} from '../web/lab/glass-view.mjs';
 import {shakerBand,shakerChamber} from '../web/lab/shaker-liquid.mjs';
 import {advanceTool,createToolMotion,grabTool,guideTool,releaseTool,spoonPoints} from '../web/lab/tool-motion.mjs';
@@ -171,6 +171,11 @@ test('连续倒入和晃动时复用限量粒子，杯壁和底部约束保持�
   for(let i=0;i<cup.count;i++){
     assert.ok(Number.isFinite(cup.x[i])&&Number.isFinite(cup.y[i]));
     assert.ok(cup.y[i]<=SCENE.floor-cup.radius[i]+0.001);
+    // Splashes above the lip have not reached the glass walls.
+    if(cup.kind[i]===0&&cup.y[i]+cup.radius[i]<SCENE.rim){
+      assert.ok(cup.x[i]>=-cup.radius[i]&&cup.x[i]<=SCENE.width+cup.radius[i]);
+      continue;
+    }
     const half=glassHalfWidth(cup.y[i])-cup.radius[i]-1;
     assert.ok(Math.abs(cup.x[i]-SCENE.center)<=half+0.001);
   }
@@ -308,6 +313,31 @@ test('各杯型容量参与液面与碰撞，换小杯按实际液体容量判�
   }
   assert.ok(glassHasRoom(glassById('martini'),180));
   assert.equal(glassHasRoom(glassById('martini'),180.01),false);
+});
+
+test('标准器型保留直壁、浅碟和 V 形特征，杯间冰块体积采用同一毫米基准',()=>{
+  const rocks=glassById('rocks'),highball=glassById('highball'),collins=glassById('collins');
+  const martini=glassById('martini'),coupe=glassById('coupe');
+  const aspect=glass=>(glass.contact[0]-glass.rim)/(2*glass.shellMaxHalf);
+  assert.ok(aspect(rocks)<1.05);
+  assert.ok(aspect(highball)>1.7);
+  assert.ok(aspect(collins)>aspect(highball)+0.2);
+  for(const glass of [highball,collins]){
+    assert.ok(glassRadius(glass,glass.floor-30)>glass.topHalf*0.95);
+  }
+  const middle=(martini.rim+martini.floor)/2;
+  assert.ok(Math.abs(glassRadius(martini,middle)-(martini.topHalf+martini.bottomHalf)/2)<2);
+  assert.ok(coupe.floor-coupe.rim<martini.floor-martini.rim);
+  for(const glass of glasses){
+    assert.ok(glass.shellFloor>glass.floor);
+    assert.ok(glassRadius(glass,glass.rim,glass.shellProfile)>glass.topHalf);
+    assert.ok(glass.contact[0]>=glass.shellFloor);
+  }
+  const cube=iceShapeById('small');
+  for(const glass of [rocks,highball,collins]){
+    const width=iceHalfWidth(cube,glass,0.5),height=iceHalfHeight(cube,glass,width);
+    assert.ok(Math.abs(iceVolumeMl(cube,glass,width,height)-7.52)<0.001);
+  }
 });
 
 test('刻度与空杯体积互算，窄杯的同量液体柱更高',()=>{

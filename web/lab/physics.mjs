@@ -197,7 +197,7 @@ export class CupPhysics {
         if(form)this.placeSettledIce(index);
       }
       if(form){
-        const ml=iceVolumeMl(form,radius,height);
+        const ml=iceVolumeMl(form,this.glass,radius,height);
         this.iceSlots[this.iceCount]=index;
         this.iceMl[this.iceCount++]=ml;
         this.solidIceMl+=ml;
