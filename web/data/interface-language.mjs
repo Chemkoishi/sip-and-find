@@ -81,6 +81,13 @@ export const interfacePairs = `微醺手册|Sip & Find
 配方匹配按选料 45% 和用量 55% 计算。某项严重不足或过量会限制最高分，缺失计量项时最高 55 分。适量或补满只核对种类，装饰不扣分。|Ingredients count for 45% and quantities for 55%. Major dose errors cap the score. A missing measured ingredient limits it to 55. Top-ups and unspecified amounts count by type. Garnish is optional.
 练习还核对有依据的手法、用冰和顺序，每遗漏一项按比例扣分，合计最多扣配方分的 25%。仅在操作产生混合或点击杯中轻搅后计入手法。无法测量用量时只报告选料、杯型及独立操作提示。|Practice checks documented technique, ice and order. Missed actions cost up to 25% of the match score. Mix the contents or use Stir in glass. Without measures you get ingredient, glass and separate technique feedback.
 按对应版本核对杯型，选错最多扣 5 分。分杯时输入整批用量，按总量打分，画面显示均分后的一杯。加冰按每杯计算。不评价实际口感。|Glassware costs at most 5 points. Split pours are measured and scored by batch. The preview shows one glass with ice per serving. Taste is not assessed.
+按住压榨|Hold to squeeze
+定量压榨|Measured squeeze
+自动压榨|Squeeze
+停止压榨|Stop squeezing
+正在按量压榨。|Squeezing to the selected amount.
+正在压榨，松手即停。|Squeezing. Release to stop.
+正在压榨，松手即停|Squeezing. Release to stop
 试调|Lab
 调酒实验台|Cocktail Lab
 试调模式|Lab mode
