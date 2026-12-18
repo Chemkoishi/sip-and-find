@@ -23,6 +23,15 @@ export function sentenceAt(text,offset){
 }
 
 const numericEnglish=[
+  [/^批量均分 (\d+) 杯$/u,'Split into $1 glasses'],
+  [/^均分 (\d+) 杯$/u,'$1 glasses'],
+  [/^每杯可装 ([\d.]+) mL$/u,'Room per glass $1 mL'],
+  [/^每杯约 ([\d.]+) mL$/u,'About $1 mL per glass'],
+  [/^整批均分 (\d+) 杯$/u,'Split between $1 glasses'],
+  [/^每杯 ([\d.]+)$/u,'Per glass $1'],
+  [/^共 ([\d.]+) mL$/u,'Total $1 mL'],
+  [/^剩 ([\d.]+) mL$/u,'$1 mL left'],
+  [/^· (\d+) 款$/u,'· $1 drinks'],
   [/^微醺手册 (\d+(?:\.\d+)+)$/u,'Sip & Find $1'],
   [/^(\d+) 份配方版本$/u,'$1 recipe versions'],
   [/^(\d+) 份离线配方。?$/u,'$1 offline recipes'],
@@ -79,7 +88,7 @@ const numericEnglish=[
 ];
 
 const prefixEnglish=[
-  ['杯中 ','In the glass: '],['目标 ','Target: '],['原方 ','Recipe: '],['还差 ','Still needed: '],['多出 ','Over by '],
+  ['整批 ','Batch '],['已知液量 ','Known volume '],['杯中 ','In the glass: '],['目标 ','Target: '],['原方 ','Recipe: '],['还差 ','Still needed: '],['多出 ','Over by '],
   ['缺少:','Missing: '],['可选其一:','Choose one: '],['取消选择 ','Deselect '],['装饰:','Garnish: '],
   ['按做法推断:','Based on method: '],['原料原文:','Original wording: '],['来源附注:','Source note: '],
   ['正在倒入','Pouring into '],['正在倒回','Pouring back into '],['已加入 ','Added '],['已记录 ','Recorded '],
@@ -168,6 +177,10 @@ export function createTranslationCatalog({recipes=[],materials=[],series=[],pers
       }
     }
 
+    if(target==='en'&&/^[✓○] /u.test(text)){
+      const inner=lookup(text.slice(2),target,depth+1);
+      if(inner)return text.slice(0,2)+inner;
+    }
     const parts=text.includes(' · ')?text.split(/(\s+·\s+)/u):text.split(/(\s+\/\s+|、|或)/u);
     if(parts.length>1){
       const translated=parts.map((part,index)=>index%2===0

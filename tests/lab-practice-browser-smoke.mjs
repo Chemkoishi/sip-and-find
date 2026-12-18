@@ -99,6 +99,11 @@ try{
     await get('#lab-glass').selectOption('rocks');
     await pour('base','gin',30);await pour('liqueur','campari',30);await pour('other','sweet-vermouth',30);
     await action('score');
+    assert.equal(await get('.lab-score-ring strong').innerText(),'75');
+    assert.match(await get('.method-review').innerText(),/缺少调制用冰/);
+    await action('reset');await action('ice');
+    await pour('base','gin',30);await pour('liqueur','campari',30);await pour('other','sweet-vermouth',30);
+    await action('gentle');await action('score');
     assert.equal(await get('.lab-score-ring strong').innerText(),'100');
     assert.equal(await get('#lab-results .lab-result-kicker').innerText(),'练习结果');
   });
@@ -132,7 +137,7 @@ try{
     assert.equal(await get('#lab-volume').innerText(),'180 mL');
     assert.match(await reading.innerText(),/目标 60 mL · 用量相符/);
     await action('score');
-    assert.equal(await get('.lab-score-ring strong').innerText(),'100');
+    assert.equal(await get('.lab-score-ring strong').innerText(),'75');
     assert.match(await get('#lab-results').innerText(),/练习 2 份/);
   });
 
@@ -162,8 +167,8 @@ try{
     assert.equal(await get('#lab-practice-scale').inputValue(),'2');
     await pour('base','gin',60);await pour('liqueur','campari',60);await pour('other','sweet-vermouth',60);
     await action('score');
-    assert.equal(await get('.lab-score-ring strong').innerText(),'100');
-    assert.match(await get('.lab-review-compare').innerText(),new RegExp(`同目标上次.*${previous} 分.*\\+${100-previous} 分`,'s'));
+    assert.equal(await get('.lab-score-ring strong').innerText(),'75');
+    assert.match(await get('.lab-review-compare').innerText(),new RegExp(`同目标上次.*${previous} 分.*\\+${75-previous} 分`,'s'));
     await page.screenshot({path:'test-output/lab-practice-review-mobile.png'});
     await action('save-practice');
     await page.reload();
@@ -179,6 +184,7 @@ try{
     await tap('#navigation [data-view="library"]');
     await get('#recipe-search').fill('Margarita');
     await tap('#result-list [data-open="margarita"]');
+    await tap('.series-panel summary');
     await get('#detail-version').selectOption(version.id);
     await tap('#detail-dialog [data-action="lab-practice"]');
     await target.waitFor();
