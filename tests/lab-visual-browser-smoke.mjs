@@ -30,7 +30,7 @@ async function pour(category,id,quantity){
   await click(target);
   await get('#lab-quantity').fill(String(quantity));
   await click('#lab-pour');
-  await page.waitForFunction(()=>document.querySelector('#lab-pour')?.textContent==='自动倒入');
+  await page.waitForFunction(()=>document.querySelector('#lab-pour')?.getAttribute('aria-busy')==='false');
 }
 const whenStill=()=>page.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.motion==='idle');
 const shade=(x,y)=>canvas.evaluate((node,{x,y,frame})=>{
