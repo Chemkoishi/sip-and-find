@@ -47,9 +47,10 @@ export function withAmounts(match,levels,factor=1){
     const rank={enough:0,present:1,unknown:2,short:3};
     choices.sort((a,b)=>rank[a.state]-rank[b.state]||b.amount-a.amount);
     const choice=choices[0]??{state:'unknown'};
-    const detail={...status.get(item),balance:choice.state};
+    const detail={...status.get(item),balance:choice.state,stockType:choice.type};
     if(choice.type&&required!==null){
-      usage.set(choice.type,(usage.get(choice.type)??0)+Math.min(choice.amount,required));
+      detail.reserved=Math.min(choice.amount,required);
+      usage.set(choice.type,(usage.get(choice.type)??0)+detail.reserved);
     }
     if(choice.state==='short'){
       const deficit=required===null?null:required-choice.amount;
