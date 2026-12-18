@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import recipes from '../web/data/recipes.mjs';
-import {assessPractice,canPracticeRecipe,rankCocktails,referenceMeasure,doseMeasure,totalPoints} from '../web/lab/scoring.mjs';
+import {assessFormula,assessPractice,canPracticeRecipe,rankCocktails,referenceMeasure,doseMeasure,totalPoints} from '../web/lab/scoring.mjs';
 import {servingGlassOptions} from '../web/lab/serving-glass.mjs';
 import {glassHasRoomForIce,iceHalfHeight,iceHalfWidth,iceShapeByCode,iceShapeById} from '../web/lab/ice-shapes.mjs';
 import {CupPhysics,MAX_PARTICLES,MAX_CUP_PARTICLES,MAX_BUBBLES,MAX_ICE_BODIES,glassHalfWidth,SCENE} from '../web/lab/physics.mjs';
@@ -31,10 +31,19 @@ test('可从全量离线库识别原量尼格罗尼并优先展示对应版本',
   assert.equal(new Set(result.matches.map(row=>row.recipe.familyId)).size,result.matches.length);
 });
 
-test('指定配方按原量可得满分，完全加错时也能列出缺料与多料',()=>{
+test('指定练习需要实际用冰和搅拌，完全加错时也能列出缺料与多料',()=>{
   const target=recipe('negroni');
   assert.ok(canPracticeRecipe(target));
-  assert.equal(assessPractice(target,negroni).score,100);
+  assert.equal(assessPractice(target,negroni).score,75);
+  const iced=[dose('ice',1,'cube'),...negroni];
+  const stirred=[{mode:'stir',after:4}];
+  assert.equal(assessPractice(target,iced,undefined,1,'rocks',stirred).score,100);
+  assert.ok(assessPractice(target,[...negroni,dose('ice',1,'cube')],undefined,1,'rocks',stirred).score<100);
+  assert.ok(assessPractice(target,iced,undefined,1,'rocks',[{mode:'shake',after:4}]).score<100);
+  assert.ok(assessPractice(target,iced,undefined,1,'rocks',[{mode:'stir',after:2}]).score<100);
+  const short=assessPractice(target,[...iced.slice(0,3),dose('sweet-vermouth',1)],undefined,1,'rocks',stirred);
+  assert.ok(short.score<60);
+  assert.equal(short.rows.at(-1).shortfall,'29 mL');
   const wrong=assessPractice(target,[dose('vodka',30)]);
   assert.equal(wrong.score,0);
   assert.equal(wrong.rows.filter(row=>!row.matched).length,3);
@@ -47,14 +56,14 @@ test('按配方版本核对出杯杯型，最多扣五分，酒名识别仍依�
   assert.deepEqual(servingGlassOptions(recipe('moscow-mule')),['mule-mug','rocks']);
   assert.deepEqual(servingGlassOptions(recipe('porn-star-martini')),['coupe','martini']);
   assert.deepEqual(servingGlassOptions({glass:'高球杯',glassOriginal:'Collins Glass'}),['collins']);
-  const good=assessPractice(target,negroni,undefined,1,'rocks');
+  const good=assessFormula(target,negroni,undefined,1,'rocks');
   const [wrong]=rankCocktails(commonRecipeBank(recipes),negroni,undefined,{glassId:'highball'}).matches;
   assert.equal(good.score,100);
   assert.equal(wrong.recipe.id,target.id);
   assert.equal(wrong.rank,100);
   assert.equal(wrong.score,95);
   assert.deepEqual(wrong.servingGlass,{selected:'highball',expected:['rocks'],deduction:5});
-  const unknown=assessPractice({...target,glass:'按来源原文选杯'},negroni,undefined,1,'highball');
+  const unknown=assessFormula({...target,glass:'按来源原文选杯'},negroni,undefined,1,'highball');
   assert.equal(unknown.score,100);
   assert.deepEqual(unknown.servingGlass.expected,[]);
   const qualitative={...target,ingredients:target.ingredients.map(item=>({...item,amount:'适量'}))};
@@ -68,9 +77,9 @@ test('练习份数采用原方每份基准，比例配方按比例核对',()=>{
   const found=assessPractice(batch,negroni,undefined,2);
   assert.ok(found.score<100);
   assert.deepEqual(found.rows.find(row=>row.id==='gin').measure,{kind:'ml',low:60,high:60,reading:30});
-  assert.equal(assessPractice(batch,negroni.map(row=>({...row,quantity:60})),undefined,2).score,100);
+  assert.equal(assessFormula(batch,negroni.map(row=>({...row,quantity:60})),undefined,2).score,100);
   const ratio={...single,ingredients:single.ingredients.map(item=>item.id==='ice'?item:{...item,amount:'1 part'})};
-  assert.equal(assessPractice(ratio,negroni,undefined,4).score,100);
+  assert.equal(assessFormula(ratio,negroni,undefined,4).score,100);
   assert.equal(assessPractice(ratio,negroni,undefined,4).ratioScored,true);
 });
 

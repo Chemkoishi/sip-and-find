@@ -24,6 +24,16 @@ for(const name of ['鸡尾酒杯','大号鸡尾酒杯','cocktail','cocktail glas
   aliases.set(name,['coupe','martini']);
 }
 
+// A non-specific glass family admits several existing shapes. Where no
+// equivalent is available (e.g. a heated mug), leave the cup ungraded.
+aliases.set('高杯',['highball','collins']);
+aliases.set('平底杯',['rocks','highball','collins']);
+aliases.set('小平底杯',['rocks']);
+aliases.set('大号香槟杯',['flute','coupe']);
+aliases.set('高脚杯',['coupe','martini','wine','flute','margarita','snifter']);
+aliases.set('大号高脚杯',['wine','hurricane','margarita','snifter']);
+aliases.set('大号酒杯',['wine','hurricane','tiki','highball','collins','mule-mug','snifter','margarita']);
+
 function matchGlasses(description){
   if(typeof description!=='string')return [];
   const names=description.normalize('NFKC').toLowerCase().split(/\s*(?:[/、]|或|\bor\b)\s*/u);

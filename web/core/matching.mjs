@@ -1,4 +1,6 @@
 import {byId,canonicalMaterial,inventoryType,suppliesGenericType} from './catalog.mjs';
+import {normalizeDrinkName} from './name-lookup.mjs';
+import {stockLevels,withAmounts} from './stock.mjs';
 const basics=new Set(['ice','water']);
 const weight=(id,map)=>basics.has(id)?.2:({base:5,liqueur:3,juice:2}[map[id]?.category]??1.5);
 function indexStock(materials) {
@@ -40,23 +42,45 @@ export function requiredTools(recipe){
  const map={shake:['shaker','strainer'],stir:['mixing-glass','barspoon','strainer'],build:['barspoon'],blend:['blender'],layer:['barspoon'],muddle:['muddler'],heat:['stove'],swizzle:['barspoon'],'other-method':['unknown']};
  return [...new Set(recipe.methods.flatMap(id=>map[id]??['unknown']))];
 }
-export function findRecipes(recipes, { materials=[], methods=[], mode='fuzzy', query='', browse=false,source='',alcohol='',quality='',smart=false,maxMissing=null,hideZero=false,implicitBasics=false,tools=null,materialMap=byId }={}) {
+export function findRecipes(recipes, { materials=[], methods=[], mode='fuzzy', query='', browse=false,source='',alcohol='',quality='',smart=false,maxMissing=null,hideZero=false,implicitBasics=false,tools=null,materialMap=byId,profile=null,preserveOrder=false }={}) {
   const selected = new Set(materials.length&&implicitBasics?[...materials,'ice','water']:materials);
   const methodSet = new Set(methods);
-  const text = query.trim().toLocaleLowerCase();
+  const text=normalizeDrinkName(query);
+  if(!text&&query.trim())return [];
+  const ranks=new Map();
+  function nameMatches(recipe){
+    if(!text)return true;
+    let rank=3;
+    for(const label of [recipe.name,recipe.originalName,recipe.english,...(recipe.aliases??[])]){
+      const name=normalizeDrinkName(label);
+      if(name.includes(text))rank=Math.min(rank,name===text?0:name.startsWith(text)?1:2);
+    }
+    if(rank===3)return false;
+    ranks.set(recipe,rank);return true;
+  }
   const hasInventory = selected.size > 0;
   const stock=indexStock(selected);
+  const levels=profile&&hasInventory?stockLevels(profile,selected):null;
   const found = recipes.filter(r=>
     (!source || r.source?.id===source) &&
     (!alcohol || r.alcoholic===alcohol) &&
     (!quality || r.dataQuality?.status===quality) &&
     (!tools || requiredTools(r).every(id=>tools.includes(id))) &&
     (browse || methodSet.size===0 || r.methods.some(id=>methodSet.has(id))) &&
-    (!text || [r.name,r.originalName,r.english,...(r.aliases??[])].some(s=>s?.toLocaleLowerCase().includes(text)))
-  ).map(r=>({ ...matchInventory(r,stock,materialMap), unrestricted: browse || !hasInventory }));
-  return found.filter(r=>(browse || !hasInventory || mode!=='strict' || r.complete)&&
-    (browse||!hasInventory||!hideZero||r.coreOverlap)&&(browse||!hasInventory||maxMissing===null||r.missing.length<=Number(maxMissing)))
+    nameMatches(r)
+  ).map(r=>{
+    const m=matchInventory(r,stock,materialMap);
+    return {...(levels?withAmounts(m,levels):m),unrestricted:browse||!hasInventory};
+  });
+  return found.filter(r=>(browse || !hasInventory || mode!=='strict' || (r.complete&&!r.short?.length))&&
+    (browse||!hasInventory||!hideZero||r.coreOverlap)&&(browse||!hasInventory||maxMissing===null||(r.gaps??r.missing.length)<=Number(maxMissing)))
     .sort((a,b)=>{
+      if(preserveOrder)return 0;
+      if(text&&ranks.get(a.recipe)!==ranks.get(b.recipe))return ranks.get(a.recipe)-ranks.get(b.recipe);
+      if(levels&&!browse){
+        const delta=Number(a.gaps>0)-Number(b.gaps>0)||Number(a.readiness==='unknown')-Number(b.readiness==='unknown');
+        if(delta)return delta;
+      }
       if(browse || !hasInventory) return a.recipe.order-b.recipe.order;
       if(smart)return Number(b.complete)-Number(a.complete)||Number(b.baseReady)-Number(a.baseReady)||b.weightedRatio-a.weightedRatio||a.missing.length-b.missing.length||a.groupMatched.length-b.groupMatched.length||(a.recipe.order??1e6)-(b.recipe.order??1e6);
       return b.ratio-a.ratio || a.missing.length-b.missing.length || a.recipe.order-b.recipe.order;

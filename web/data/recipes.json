@@ -1743,7 +1743,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "大号香槟杯",
     "ingredients": [
       {
         "id": "extra-champagne",
@@ -1843,7 +1843,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "chartreuse-swizzle",
@@ -1852,7 +1853,7 @@
     "methods": [
       "swizzle"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高杯",
     "ingredients": [
       {
         "id": "extra-green-chartreuse",
@@ -1949,7 +1950,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "clover-club",
@@ -2603,7 +2605,7 @@
     "methods": [
       "blend"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高脚杯",
     "ingredients": [
       {
         "id": "extra-gold-jamaican-rum",
@@ -2708,7 +2710,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "dry-martini",
@@ -3661,7 +3664,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "岩石杯",
     "ingredients": [
       {
         "id": "tequila",
@@ -3752,7 +3755,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "grasshopper",
@@ -4447,7 +4451,7 @@
       "layer",
       "heat"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "爱尔兰咖啡杯",
     "ingredients": [
       {
         "id": "extra-irish-whiskey",
@@ -4540,7 +4544,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "john-collins",
@@ -5880,7 +5885,7 @@
     "methods": [
       "muddle"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "朱利普杯",
     "ingredients": [
       {
         "id": "bourbon",
@@ -5979,7 +5984,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "missionarys-downfall",
@@ -5988,7 +5994,7 @@
     "methods": [
       "blend"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "大号高脚杯",
     "ingredients": [
       {
         "id": "rum-white",
@@ -6102,7 +6108,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "mojito",
@@ -7628,7 +7635,7 @@
       "shake",
       "muddle"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "大号高脚杯",
     "ingredients": [
       {
         "id": "extra-pisco",
@@ -7737,7 +7744,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "pisco-sour",
@@ -7746,7 +7754,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高脚杯",
     "ingredients": [
       {
         "id": "extra-pisco",
@@ -7843,7 +7851,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "planters-punch",
@@ -7852,7 +7861,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "小平底杯或陶杯",
     "ingredients": [
       {
         "id": "extra-jamaican-rum",
@@ -7941,7 +7950,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "porn-star-martini",
@@ -8529,7 +8539,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高杯",
     "ingredients": [
       {
         "id": "vodka",
@@ -8634,7 +8644,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "rusty-nail",
@@ -8753,7 +8764,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "古典杯",
     "ingredients": [
       {
         "id": "cognac",
@@ -8852,7 +8863,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "sea-breeze",
@@ -9083,7 +9095,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "朱利普杯",
     "ingredients": [
       {
         "id": "extra-amontillado-sherry",
@@ -9192,7 +9204,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "sidecar",
@@ -10085,7 +10098,7 @@
     "methods": [
       "blend"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高脚杯",
     "ingredients": [
       {
         "id": "extra-rhum-martinique-agricole",
@@ -10213,7 +10226,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "tipperary",
@@ -10666,7 +10680,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "小平底杯",
     "ingredients": [
       {
         "id": "extra-white-smooth-grappa",
@@ -10773,7 +10787,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "vesper",
@@ -11219,7 +11234,7 @@
     "methods": [
       "blend"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高杯",
     "ingredients": [
       {
         "id": "extra-jamaican-dark-rum",
@@ -11358,7 +11373,8 @@
       "status": "edited",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-1934-cosmo",
@@ -11402,7 +11418,7 @@
     "steps": [
       "将所有原料添加到摇酒壶中",
       "加冰块，用力摇晃20秒",
-      "滤入冰镇的宽碗鸡尾酒杯中",
+      "滤入冰镇的碟形鸡尾酒杯中",
       "用橙色装饰"
     ],
     "stepLanguage": "zh-reference",
@@ -11568,7 +11584,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -11610,7 +11626,7 @@
     "garnishText": "Lemon twist",
     "steps": [
       "将所有材料加冰混合摇匀",
-      "滤入宽碗鸡尾酒杯，即可饮用"
+      "滤入碟形鸡尾酒杯，即可饮用"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -11659,7 +11675,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-212",
@@ -11957,7 +11974,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "加冰搅拌，滤入预先用绿查特酒冲洗过的短威士忌酒杯中，并用柠檬片装饰。"
+      "加冰搅拌，滤入预先用绿查特酒冲洗过的古典杯中，并用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -12675,7 +12692,7 @@
     "garnishes": [],
     "garnishText": "Sprig mint or rosemary for garnish",
     "steps": [
-      "将除起泡酒外的所有成分混合在摇酒器中并摇匀。",
+      "将除起泡酒外的所有成分混合在摇酒壶中并摇匀。",
       "滤入柯林斯杯或长笛中，并在上面加入起泡酒。",
       "用薄荷或迷迭香装饰"
     ],
@@ -13382,9 +13399,9 @@
     "garnishes": [],
     "garnishText": "Spray aromatic bitters over foaming cocktail from atomiser and then garnish with lemon & cherry sail (lemon slice & Luxardo Maraschino cherry on stick)",
     "steps": [
-      "混合所有成分，如果使用蛋清，则干摇",
-      "加冰并摇动10秒",
-      "滤入玻璃杯中"
+      "混合所有原料。若使用蛋清，先不加冰干摇。",
+      "加冰摇和 10 秒。",
+      "滤入杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -13600,7 +13617,7 @@
     "steps": [
       "将薄荷放入混合罐中轻轻搅拌。",
       "将剩余成分混合在混合罐中并加冰摇匀。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用白兰地樱桃装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -13794,7 +13811,7 @@
       "将除泥煤苏格兰威士忌外的所有成分混合在搅拌罐中，并加冰摇匀。",
       "滤入加冰的短威士忌杯中。",
       "最后用雾化器喷洒六次泥煤苏格兰威士忌。",
-      "用柠檬轮装饰。"
+      "用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -13998,9 +14015,9 @@
     "garnishes": [],
     "garnishText": "Garnish with a lime wheel.",
     "steps": [
-      "将杜松子酒、雪利酒、青柠汁和德梅拉拉糖浆与冰块一起放入摇酒壶中。",
+      "将金酒、雪利酒、青柠汁和德梅拉拉糖浆与冰块一起放入摇酒壶中。",
       "摇晃至冷。",
-      "我喜欢将姜汁啤酒直接添加到摇酒器中，然后慢慢倒入冰镇柯林斯玻璃杯中的新鲜冰块上。"
+      "我喜欢将姜汁啤酒直接添加到摇酒壶中，然后慢慢倒入冰镇柯林斯杯中的新鲜冰块上。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -14608,7 +14625,7 @@
     "garnishes": [],
     "garnishText": "Red Currents or Lemon Wedge",
     "steps": [
-      "将前四种原料加入摇酒罐中，加冰并短暂摇匀。",
+      "将前四种原料加入摇酒壶中，加冰并短暂摇匀。",
       "双重滤入加有碎冰的酒杯中，并在上面倒入普罗塞克酒。",
       "如果有的话用红醋栗装饰，如果没有则用柠檬片装饰"
     ],
@@ -15280,7 +15297,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯或鸡尾酒杯",
     "glassOriginal": "Wine",
     "ingredients": [
       {
@@ -15315,8 +15332,8 @@
     "garnishText": "lemon peel",
     "steps": [
       "在搅拌杯中，用搅拌棒将黄瓜片捣碎。",
-      "加入杜松子酒、阿佩罗酒、冰块，搅拌直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯或鸡尾酒杯中。",
+      "加入金酒、阿佩罗酒、冰块，搅拌直至冷却。",
+      "滤入冰镇的碟形鸡尾酒杯或鸡尾酒杯中。",
       "用柠檬皮装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -15365,7 +15382,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-army-navy",
@@ -15415,7 +15433,7 @@
     "garnishText": "",
     "steps": [
       "将所有成分与冰混合在摇酒壶中，摇匀直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯或鸡尾酒杯中。"
+      "滤入冰镇的碟形鸡尾酒杯或鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -15613,7 +15631,7 @@
     "garnishes": [],
     "garnishText": "lemon twist",
     "steps": [
-      "使用雾化器，向冰镇的宽碗鸡尾酒杯中喷洒苦艾酒。",
+      "使用雾化器，向冰镇的碟形鸡尾酒杯中喷洒苦艾酒。",
       "将所有其他成分放入搅拌杯中，并用冰搅拌。",
       "滤入准备好的玻璃杯中。",
       "在饮料中加入柠檬汁，然后用作装饰。"
@@ -16035,7 +16053,7 @@
     "garnishText": "2 Luxardo cherries (optional)",
     "steps": [
       "将波本威士忌和冰淇淋放入搅拌机中，搅拌直至呈奶油状。",
-      "倒入品脱玻璃杯或梅森罐中，并用樱桃装饰（如果使用）。用吸管食用。"
+      "倒入品脱玻璃杯或梅森罐中，并用樱桃装饰（如果使用）。配吸管饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -16650,7 +16668,7 @@
     "garnishes": [],
     "garnishText": "grated cinnamon",
     "steps": [
-      "将所有成分添加到摇酒器中并干摇（不加冰）以混合。",
+      "将所有成分添加到摇酒壶中并干摇（不加冰）以混合。",
       "在摇酒壶中加入冰块，摇匀直至冷却。",
       "双重滤入加冰的双短威士忌杯中。"
     ],
@@ -17898,7 +17916,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯或 Nick & Nora 杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -17955,7 +17973,7 @@
     "steps": [
       "将除装饰物以外的所有成分放入装满冰块的搅拌杯中混合。",
       "搅拌 15-20 秒直至充分冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯或 Nick & Nora 玻璃杯，并用橙色装饰。"
+      "滤入冰镇的碟形鸡尾酒杯或 Nick & Nora 玻璃杯，并用橙色装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -18006,7 +18024,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-bebbo",
@@ -18057,7 +18076,7 @@
     "steps": [
       "将所有成分放入摇酒壶中。",
       "加冰并摇匀直至充分冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中，并用一条安古斯图拉苦酒装饰。"
+      "滤入冰镇的碟形鸡尾酒杯中，并用一条安古斯图拉苦酒装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -18266,10 +18285,10 @@
     "garnishText": "Optionally garnish with a lemon or orange zest.",
     "steps": [
       "将蜂蜜与柠檬汁和橙汁搅拌直至溶解",
-      "加入杜松子酒并加冰摇匀",
+      "加入金酒并加冰摇匀",
       "滤入冰镇鸡尾酒杯中",
       "**变化：**",
-      "- 巴尔山杜松子酒有时被推荐用于蜂蜜浸液，但也可以使用其他杜松子酒（包括巴尔山汤姆猫杜松子酒）。",
+      "- 巴尔山金酒有时被推荐用于蜂蜜浸液，但也可以使用其他金酒（包括巴尔山汤姆猫金酒）。",
       "- 蜂蜜可以用温水 1:1 稀释以稀释稠度。",
       "- 蜂蜜可以用原味糖浆代替水按 1:1 稀释。",
       "- 可以用罗勒或百里香小枝代替柠檬皮来装饰。",
@@ -18375,7 +18394,7 @@
     "steps": [
       "将所有成分倒入摇酒壶中。",
       "加冰，充分摇匀并过滤。",
-      "盛入宽碗鸡尾酒杯或马提尼杯中。",
+      "盛入碟形鸡尾酒杯或马提尼杯中。",
       "上面滴几滴橄榄油。",
       "**注意：** 任何预装瓶甜菜汁都无法与新鲜榨汁的甜菜相媲美。如果您家里没有自己的榨汁机，最好的选择是去当地的新鲜果汁店，让他们为您制作一批新鲜果汁。 16 盎司。外带杯可调制 16 种鸡尾酒。天然杂货店出售不错的瓶装甜菜汁，但他们通常会添加柠檬汁和柠檬酸形式的酸作为防腐剂，在这种情况下，您可以减少青柠汁的用量以保持鸡尾酒的平衡。"
     ],
@@ -18577,7 +18596,7 @@
     "steps": [
       "将所有成分添加到搅拌杯中。",
       "加入冰块，搅拌直至冷却。",
-      "滤入加冰的短威士忌酒杯（最好是大立方体）。",
+      "滤入加冰的古典杯（最好是大立方体）。",
       "用橙皮装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -19451,7 +19470,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Cocktail",
     "ingredients": [
       {
@@ -19493,7 +19512,7 @@
     "garnishText": "cherry",
     "steps": [
       "将所有成分与冰混合在搅拌杯中，搅拌直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用一颗樱桃装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -19543,7 +19562,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-black-russian",
@@ -19938,7 +19958,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Cocktail",
     "ingredients": [
       {
@@ -19973,7 +19993,7 @@
     "garnishText": "grapefruit twist",
     "steps": [
       "将除柚子花以外的所有成分混合在装满冰块的摇酒壶中，摇匀直至冷却，约 15 秒。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "将一块葡萄柚皮拧在饮料上，然后放入玻璃杯中。"
     ],
     "stepLanguage": "zh-reference",
@@ -20022,7 +20042,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-blood-and-sand",
@@ -20072,7 +20093,7 @@
     "garnishText": "Orange peel",
     "steps": [
       "将所有材料加冰混合摇匀",
-      "滤入宽碗鸡尾酒杯中",
+      "滤入碟形鸡尾酒杯中",
       "烧橙皮并装饰"
     ],
     "stepLanguage": "zh-reference",
@@ -20228,7 +20249,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -20276,7 +20297,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "在高脚玻璃杯的边缘涂上芹菜盐，加满冰块，放在一边。",
+      "用芹菜盐装饰高杯杯口，加满冰块备用。",
       "将伏特加、克拉马托汁、伍斯特沙司、塔巴斯科辣酱和辣根加入装有冰块的搅拌杯中。",
       "来回倒入另一个搅拌杯中几次以混合。",
       "滤入准备好的玻璃杯中。",
@@ -20330,7 +20351,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-bloody-mary",
@@ -20509,7 +20531,7 @@
     "garnishText": "Lemon peel",
     "steps": [
       "将所有成分与冰块一起放入摇酒壶中并剧烈摇晃。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "榨出柠檬皮并用作装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -20568,7 +20590,7 @@
     "methods": [
       "blend"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "飓风杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -20630,9 +20652,9 @@
     "garnishes": [],
     "garnishText": "sliced pineapple, pineapple fronds, orchid",
     "steps": [
-      "将所有成分混合在摇酒罐中。",
-      "用 4 盎司碎冰快速搅拌 4 至 5 秒。",
-      "将 8 盎司碎冰倒入防风杯中。",
+      "将所有成分混合在摇酒壶中。",
+      "加入 4 盎司碎冰，快速搅打 4 至 5 秒。",
+      "倒入装有 8 盎司碎冰的飓风杯。",
       "用菠萝片、菠萝叶和兰花装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -20685,7 +20707,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-bluebird-eggnog",
@@ -20741,7 +20764,7 @@
     "garnishes": [],
     "garnishText": "white chocolate eggshell (see Editor’s Note)",
     "steps": [
-      "将所有成分添加到摇酒器中并剧烈干摇。",
+      "将所有成分添加到摇酒壶中并剧烈干摇。",
       "加入冰块，快速摇匀。",
       "双重滤入装有淡冰的短威士忌杯中。",
       "装饰时，在鸡尾酒上放一个白巧克力蛋壳。",
@@ -20963,7 +20986,7 @@
     "garnishes": [],
     "garnishText": "Skewered maraschino cherry",
     "steps": [
-      "在一个装满冰块的混合杯中，混合前四种成分并搅拌至冷却。滤入冰镇的宽碗鸡尾酒杯，并在上面倒入起泡酒。用串樱桃装饰。"
+      "在一个装满冰块的混合杯中，混合前四种成分并搅拌至冷却。滤入冰镇的碟形鸡尾酒杯，并在上面倒入起泡酒。用串樱桃装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -21163,7 +21186,7 @@
       "滤入柯林斯杯中。",
       "倒入苏打水，从玻璃杯上方约 6 英寸处倒入。",
       "等待几秒钟，然后再加入一点苏打水。这会将泡沫提升到玻璃顶部上方。",
-      "用吸管食用。"
+      "配吸管饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -21789,7 +21812,7 @@
     "steps": [
       "将所有原料添加到摇酒壶中",
       "加冰并用力摇晃 20 秒",
-      "滤入冰镇的宽碗鸡尾酒杯中"
+      "滤入冰镇的碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -21996,7 +22019,7 @@
     "garnishText": "orange peel",
     "steps": [
       "将果酱与柠檬汁放在摇酒壶底部搅拌直至溶解。",
-      "加入杜松子酒和库拉索岛酒。加冰摇匀。滤入冰镇鸡尾酒宽碗鸡尾酒杯中。",
+      "加入金酒和库拉索岛酒。加冰摇匀。滤入冰镇碟形鸡尾酒杯中。",
       "切碎一些橙皮放在饮料顶部作为装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -22096,7 +22119,7 @@
     "garnishText": "Apple slice and rosemary sprig",
     "steps": [
       "在高球杯中加入冰块。",
-      "倒入杜松子酒、苹果汁和柠檬汁。",
+      "倒入金酒、苹果汁和柠檬汁。",
       "淋上淡汤力水。",
       "搅拌一次使其融合。",
       "用苹果片和迷迭香枝装饰。"
@@ -22346,7 +22369,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -22402,8 +22425,8 @@
     "garnishText": "orange twist (expressed and discarded), cherry",
     "steps": [
       "将所有成分搅拌直至在装满冰的搅拌杯中冷却。",
-      "滤入宽碗鸡尾酒杯或 Nick & Nora 玻璃杯中。",
-      "在表面呈现橙色扭曲，然后丢弃。用樱桃装饰。"
+      "滤入碟形鸡尾酒杯或 Nick & Nora 玻璃杯中。",
+      "在酒液表面挤出橙皮油，丢弃橙皮，用樱桃装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -22454,7 +22477,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-cable-car",
@@ -23562,7 +23586,7 @@
       "将所有成分放入摇酒壶中混合。",
       "加入少量卵石冰并摇匀。",
       "倒入冰镇的双短威士忌杯中，并在上面加入更多的卵石冰。",
-      "用薄荷花束装饰，并用吸管食用。"
+      "用薄荷花束装饰，并配吸管饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -23854,7 +23878,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "在短威士忌杯中将杜松子酒、金巴利酒和苦艾酒与冰块一起搅拌，然后装饰。"
+      "在短威士忌杯中将金酒、金巴利酒和苦艾酒与冰块一起搅拌，然后装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -24207,7 +24231,7 @@
     "steps": [
       "将除汤力水以外的所有原料加入摇酒壶中，不加冰。",
       "摇匀，然后加冰并充分摇匀直至冷却并起泡沫。",
-      "将冰镇汤力水加入空的柯林斯玻璃杯中，然后将鸡尾酒滤入汤力水中，直到饮料顶部低于边缘半英寸。",
+      "将冰镇汤力水加入空的柯林斯杯中，然后将鸡尾酒滤入汤力水中，直到饮料顶部低于边缘半英寸。",
       "等待泡沫完全沉淀，然后过滤剩余的鸡尾酒。"
     ],
     "stepLanguage": "zh-reference",
@@ -24364,7 +24388,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯或鸡尾酒杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -24413,7 +24437,7 @@
     "garnishText": "expressed lemon peel",
     "steps": [
       "将所有成分放入搅拌杯中，加冰搅拌直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯或鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯或鸡尾酒杯中。",
       "挤出柠檬皮并丢弃。"
     ],
     "stepLanguage": "zh-reference",
@@ -24464,7 +24488,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-celery-gin-sour",
@@ -24513,7 +24538,7 @@
     "garnishes": [],
     "garnishText": "Celery ends",
     "steps": [
-      "将芹菜与柠檬汁搅匀，然后与杜松子酒和冰块一起摇匀。"
+      "将芹菜与柠檬汁搅匀，然后与金酒和冰块一起摇匀。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -25259,7 +25284,7 @@
     "steps": [
       "将除起泡桃红葡萄酒外的所有原料加入加冰的摇酒壶中。",
       "摇匀直至冷却。",
-      "将起泡桃红葡萄酒加入摇酒器中，然后将鸡尾酒滤入装满冰块的玻璃杯中。",
+      "将起泡桃红葡萄酒加入摇酒壶中，然后将鸡尾酒滤入装满冰块的玻璃杯中。",
       "装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -25380,7 +25405,7 @@
     "garnishes": [],
     "garnishText": "Grapefruit wheel",
     "steps": [
-      "将 4 个 ají dulce 辣椒放入摇酒器中并搅匀。将其余成分与冰一起添加。用力摇晃约 5 秒钟，或直至摇酒器外部结霜。滤入加冰的玻璃杯中。"
+      "将 4 个 ají dulce 辣椒放入摇酒壶中并搅匀。将其余成分与冰一起添加。用力摇晃约 5 秒钟，或直至摇酒壶外部结霜。滤入加冰的玻璃杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -25695,9 +25720,9 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将香波酒或石榴糖浆、柠檬汁、蛋白或对半蛋清、杜松子酒与冰块一起放入摇酒壶中混合。",
+      "将香波酒或石榴糖浆、柠檬汁、蛋白或对半蛋清、金酒与冰块一起放入摇酒壶中混合。",
       "用力摇晃 10 秒钟，直到原料变冷并且混合物起泡并带有粉红色腮红。",
-      "滤入马提尼酒或宽碗鸡尾酒杯，确保上面有一层薄薄的泡沫和一些小冰片。",
+      "滤入马提尼酒或碟形鸡尾酒杯，确保上面有一层薄薄的泡沫和一些小冰片。",
       "用薄荷叶装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -26529,7 +26554,7 @@
       "将所有原料添加到摇酒壶中",
       "加冰块，用力摇晃10秒",
       "滤入加有碎冰的高球杯中",
-      "用柠檬轮装饰"
+      "用柠檬片装饰"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -26926,9 +26951,9 @@
     "garnishes": [],
     "garnishText": "lime wheel",
     "steps": [
-      "将所有成分添加到摇酒器中并摇匀。",
-      "双重滤入冰镇的宽碗鸡尾酒杯中。",
-      "用石灰轮装饰。"
+      "将所有成分添加到摇酒壶中并摇匀。",
+      "双重滤入冰镇的碟形鸡尾酒杯中。",
+      "用青柠片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -27217,8 +27242,8 @@
     "garnishText": "",
     "steps": [
       "将所有成分与一勺碎冰混合 15 秒。",
-      "倒入 8 1/2 盎司的宽碗鸡尾酒杯中。",
-      "用吸管食用。"
+      "倒入 8 1/2 盎司的碟形鸡尾酒杯中。",
+      "配吸管饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -27748,7 +27773,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "柯林斯杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -27840,7 +27865,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-death-flip",
@@ -28208,7 +28234,7 @@
     "garnishes": [],
     "garnishText": "candied ginger, lime peel, and a fresh bunch of mint",
     "steps": [
-      "将除姜汁啤酒外的所有原料添加到摇摇罐中。",
+      "将除姜汁啤酒外的所有原料添加到摇酒壶中。",
       "加冰并摇匀直至冷却。",
       "滤入加有冰矛的高球杯中。",
       "淋上姜汁啤酒。",
@@ -28616,7 +28642,7 @@
     "garnishText": "",
     "steps": [
       "将所有成分与冰混合在摇酒壶中，摇匀直至冷却。",
-      "滤入宽碗鸡尾酒杯中。",
+      "滤入碟形鸡尾酒杯中。",
       "在饮料表面挤出葡萄柚味，然后丢弃。"
     ],
     "stepLanguage": "zh-reference",
@@ -29471,7 +29497,7 @@
     "steps": [
       "将三片黄瓜片和薄荷叶放入摇酒壶中。",
       "轻轻地搅动 5-7 秒。",
-      "将杜松子酒、青柠汁、原味糖浆和冰块加入摇酒壶中。",
+      "将金酒、青柠汁、原味糖浆和冰块加入摇酒壶中。",
       "摇动 10-20 秒。",
       "滤入鸡尾酒杯中。"
     ],
@@ -29573,7 +29599,7 @@
     "garnishText": "green olive, orange twist",
     "steps": [
       "将所有成分与冰混合在搅拌杯中，搅拌直至冷却。",
-      "滤入盛有新鲜冰块的短威士忌酒杯中，然后用镐上的橄榄和橙花装饰。"
+      "滤入盛有新鲜冰块的古典杯中，然后用镐上的橄榄和橙花装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -29686,8 +29712,8 @@
     "garnishText": "orange twist",
     "steps": [
       "将所有成分与冰混合在搅拌杯中，搅拌直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
-      "在饮料表面涂抹三个橙色扭曲，丢弃前两个，保留第三个用于装饰。"
+      "滤入冰镇的碟形鸡尾酒杯中。",
+      "依次扭转三条橙皮，在酒面挤出橙皮油。丢弃前两条，保留第三条装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -29746,7 +29772,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "Nick & Nora 杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -29868,7 +29894,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-el-abuelo",
@@ -30439,7 +30466,7 @@
     "garnishes": [],
     "garnishText": "Prairie Oyster in a shot glass",
     "steps": [
-      "在摇酒器中混合除苏打水以外的所有成分。加入一小块冰块，摇匀直至冰块溶解；这有助于乳化蛋清。",
+      "在摇酒壶中混合除苏打水以外的所有成分。加入一小块冰块，摇匀直至冰块溶解；这有助于乳化蛋清。",
       "在摇酒壶中加入更多的冰块并用力摇匀，然后滤入起泡杯或柯林斯短杯中。",
       "上面加苏打水。",
       "将嘶嘶声与草原牡蛎一起盛入小玻璃杯中。",
@@ -31151,7 +31178,7 @@
     "garnishText": "lemon twist and brandied cherry",
     "steps": [
       "将除苦艾酒外的所有成分混合在混合杯中，加碎冰搅拌直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯，用苦艾酒冲洗或雾化。",
+      "滤入冰镇的碟形鸡尾酒杯，用苦艾酒冲洗或雾化。",
       "榨出柠檬汁，然后用作装饰。最后以一杯白兰地樱桃结束。"
     ],
     "stepLanguage": "zh-reference",
@@ -31557,9 +31584,9 @@
     "garnishes": [],
     "garnishText": "Hibiscus dust (optional)",
     "steps": [
-      "将起泡酒倒入冰镇的宽碗鸡尾酒杯中。摇匀剩余成分，滤入宽碗鸡尾酒杯中。可选：摇匀鸡尾酒表面的木槿花粉，然后用吧勺搅拌。",
-      "百香果香草糖浆如果使用冷冻果泥，请解冻 2 1/4 盎司。完全百香果泥（Long Goodbye 使用 Perfect Purée）并恢复至室温。添加 2 1/4 盎司。砂糖和 1/3 茶匙。香草糖浆并搅拌至完全混合。冷藏保存。制作约 6 份，可在冰箱的密封容器中保存 2 周。",
-      "木槿花粉使用香料研磨机，将 1/4 杯干木槿花研磨成细粉。存放在摇床中。大约可做 6 份。"
+      "将起泡酒倒入冰镇的碟形杯。其余原料摇和后细滤入杯。也可在表面撒少许木槿花粉，用吧匙轻轻旋搅。",
+      "百香果香草糖浆：将 2¼ 盎司百香果泥完全解冻并回温，加入 2¼ 盎司砂糖和 ⅓ 茶匙香草糖浆，搅匀后冷藏。约制成 6 份，原方注明可密封冷藏 2 周。",
+      "木槿花粉：用研磨机将 ¼ 杯干木槿花磨成细粉，装入撒粉罐。约可做 6 份。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -31918,7 +31945,7 @@
     "garnishText": "",
     "steps": [
       "将所有材料放入搅拌杯中，加冰搅拌。",
-      "滤入宽碗鸡尾酒杯中。",
+      "滤入碟形鸡尾酒杯中。",
       "挤出柠檬皮并丢弃。"
     ],
     "stepLanguage": "zh-reference",
@@ -32012,7 +32039,7 @@
     "steps": [
       "将所有原料加入加冰的摇酒壶中。",
       "剧烈摇晃直至完全冷却。",
-      "滤入冰过的宽碗鸡尾酒杯或盛有大冰块的短威士忌杯中。",
+      "滤入冰过的碟形鸡尾酒杯或盛有大冰块的短威士忌杯中。",
       "装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -32654,7 +32681,7 @@
     "steps": [
       "将所有原料添加到摇酒壶中",
       "加冰块，用力摇晃20秒",
-      "滤入冰镇的宽碗鸡尾酒杯中"
+      "滤入冰镇的碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -32747,7 +32774,7 @@
     "steps": [
       "将所有成分混合到摇酒壶中",
       "加冰摇匀12-15秒",
-      "滤入冰镇的宽碗鸡尾酒杯中"
+      "滤入冰镇的碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -32853,8 +32880,8 @@
     "steps": [
       "将青柠汁、甘蔗糖浆和薄荷枝放入摇酒壶中混合。",
       "把配料弄混。",
-      "接下来，添加保乐力加和杜松子酒。",
-      "将摇酒器加满冰块，摇匀。",
+      "接下来，添加保乐力加和金酒。",
+      "将摇酒壶加满冰块，摇匀。",
       "双重滤入冰镇鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
@@ -32913,7 +32940,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -32961,9 +32988,9 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "在摇酒罐中加入青柠汁、原味糖浆和薄荷，然后搅拌均匀。",
-      "加入杜松子酒、茴香酒和冰块，摇匀直至冷却。",
-      "滤入宽碗鸡尾酒杯中。"
+      "在摇酒壶中加入青柠汁、原味糖浆和薄荷，然后搅拌均匀。",
+      "加入金酒、茴香酒和冰块，摇匀直至冷却。",
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -33013,7 +33040,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-frozen-margarita",
@@ -33069,7 +33097,7 @@
     "garnishes": [],
     "garnishText": "lime and kosher salt rim, optional",
     "steps": [
-      "如果使用石灰盐边缘，请准备玻璃杯。用石灰轮润湿双短威士忌酒杯的一半边缘，然后轻轻浸入粗盐中。",
+      "如果使用青柠盐边缘，请准备玻璃杯。用青柠片润湿双份古典杯的一半边缘，然后轻轻浸入粗盐中。",
       "将所有成分放入搅拌机中混合。",
       "在 13 盎司双短威士忌杯中倒入一勺卵石冰（见编者注）。",
       "将冰块加入搅拌机中，搅拌至光滑。",
@@ -33266,7 +33294,7 @@
     "garnishes": [],
     "garnishText": "grapefruit twist",
     "steps": [
-      "将除柚子花以外的所有成分混合在柯林斯玻璃杯中。",
+      "将除柚子花以外的所有成分混合在柯林斯杯中。",
       "加冰块并以苏打水补足。",
       "在饮料上表达出葡萄柚的味道，然后滴入玻璃杯中。"
     ],
@@ -33750,10 +33778,10 @@
     "garnishes": [],
     "garnishText": "lime wheel and a sprinkle of ancho powder",
     "steps": [
-      "在摇酒罐中倒入半满的卵石冰。",
+      "在摇酒壶中倒入半满的卵石冰。",
       "加入所有成分并摇匀。",
       "将僵尸杯装满半满卵石冰。",
-      "滤入杯子，并用石灰轮和少许凤尾鱼粉装饰。"
+      "滤入杯子，并用青柠片和少许安乔辣椒粉装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -34051,7 +34079,7 @@
     "garnishes": [],
     "garnishText": "Garnish with a lime wheel",
     "steps": [
-      "将杜松子酒、青柠汁和糖浆加入摇酒壶中。加入冰块并摇匀直至冷却。",
+      "将金酒、青柠汁和糖浆加入摇酒壶中。加入冰块并摇匀直至冷却。",
       "滤入玻璃杯中，如果需要的话，在上面撒上一点苏打水。"
     ],
     "stepLanguage": "zh-reference",
@@ -34149,7 +34177,7 @@
     "garnishes": [],
     "garnishText": "Basil leaves",
     "steps": [
-      "将罗勒叶放入摇酒罐中搅匀。",
+      "将罗勒叶放入摇酒壶中搅匀。",
       "加入剩余成分和冰块，摇匀直至冷却。",
       "双重滤入装满冰块的短威士忌杯中。",
       "用罗勒叶装饰。"
@@ -34252,7 +34280,7 @@
     "steps": [
       "将所有成分添加到搅拌杯中。",
       "加冰，搅拌至冷却。",
-      "滤入宽碗鸡尾酒杯中，并用压榨出的橙皮装饰。"
+      "滤入碟形鸡尾酒杯中，并用压榨出的橙皮装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -34357,7 +34385,7 @@
     "garnishes": [],
     "garnishText": "orange slice",
     "steps": [
-      "将杜松子酒、柠檬汁、石榴糖浆和原味糖浆加入摇酒壶中。",
+      "将金酒、柠檬汁、石榴糖浆和原味糖浆加入摇酒壶中。",
       "加冰并摇匀直至冷却。",
       "加冰滤入柯林斯杯中。",
       "用一片橙子装饰。"
@@ -34569,7 +34597,7 @@
     "garnishText": "mint leaves",
     "steps": [
       "将青柠汁、糖浆和薄荷放入搅拌杯中搅拌均匀。",
-      "加入杜松子酒、姜汁啤酒和冰块，摇匀。",
+      "加入金酒、姜汁啤酒和冰块，摇匀。",
       "滤入装满冰块的高球杯中。",
       "用薄荷叶装饰"
     ],
@@ -34913,7 +34941,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "大号鸡尾酒杯或葡萄酒杯",
     "glassOriginal": "Wine",
     "ingredients": [
       {
@@ -34938,10 +34966,10 @@
       }
     ],
     "garnishes": [],
-    "garnishText": "Any of the following to spice your cocktail: Lime, lemon, cucumber, mint, orange peel, juniper berries, blood orange slice, rosemary",
+    "garnishText": "可选青柠、柠檬、黄瓜、薄荷、橙皮、杜松子、血橙片或迷迭香。",
     "steps": [
-      "在大鸡尾酒杯或葡萄酒杯中加入大量冰块，搅拌以冷却玻璃杯。排出所有融化的水。",
-      "倒入杜松子酒。添加装饰物。将汤力水倒入玻璃杯中（以增加气泡）。搅拌一次即可饮用。"
+      "在大号鸡尾酒杯或葡萄酒杯里放入大量冰块，搅拌冷杯，倒掉融水。",
+      "加入金酒和装饰，将汤力水沿吧匙倒入杯中，轻搅一次即可。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -35744,7 +35772,7 @@
     "garnishText": "Garnish with a pear slice or lemon wheel.",
     "steps": [
       "加冰摇匀",
-      "双重滤入宽碗鸡尾酒杯中。"
+      "双重滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -36555,7 +36583,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将所有成分加冰摇匀 15 秒。滤入 5 1/2 盎司的宽碗鸡尾酒杯。"
+      "将所有成分加冰摇匀 15 秒。滤入 5 1/2 盎司的碟形鸡尾酒杯。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -37007,7 +37035,7 @@
     "garnishText": "pineapple wedge, citrus wheel, or pineapple fronds, for garnish",
     "steps": [
       "将所有成分加冰混合并摇匀",
-      "滤入冰镇的宽碗鸡尾酒杯并装饰"
+      "滤入冰镇的碟形鸡尾酒杯并装饰"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -37291,7 +37319,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -37333,7 +37361,7 @@
     "garnishText": "",
     "steps": [
       "将所有成分与冰混合在摇酒壶中，摇匀直至冷却。",
-      "滤入宽碗鸡尾酒杯中。",
+      "滤入碟形鸡尾酒杯中。",
       "将葡萄柚皮压在饮料表面并丢弃。"
     ],
     "stepLanguage": "zh-reference",
@@ -37383,7 +37411,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-harvard",
@@ -37525,9 +37554,9 @@
     "garnishes": [],
     "garnishText": "long curl of orange peel",
     "steps": [
-      "将伏特加和橙汁加冰块放入玻璃杯中搅拌",
-      "将加利亚诺浮在上面",
-      "装饰并上桌"
+      "将伏特加和橙汁在杯中加冰搅拌。",
+      "将加利亚诺利口酒轻轻浮在表面。",
+      "装饰后即可饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -37624,7 +37653,7 @@
     "garnishes": [],
     "garnishText": "Whipped cream, sea salt, instant coffee powder",
     "steps": [
-      "将所有材料放入摇酒壶中，加冰块，摇匀。双重滤入装满新鲜冰块的短威士忌酒杯中。用一大块新鲜生奶油、少许马尔登盐和速溶浓缩咖啡粉装饰。"
+      "将所有材料放入摇酒壶中，加冰块，摇匀。双重滤入装满新鲜冰块的古典杯中。用一大块新鲜生奶油、少许马尔登盐和速溶浓缩咖啡粉装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -37832,7 +37861,7 @@
     "steps": [
       "将所有原料放入摇酒壶中，加碎冰混合",
       "摇晃直至两侧结霜",
-      "滤入宽碗鸡尾酒杯中，并用青柠块装饰"
+      "滤入碟形鸡尾酒杯中，并用青柠块装饰"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -38244,7 +38273,7 @@
     "garnishText": "Lemon peel",
     "steps": [
       "在玻璃杯中装满冰块。搅拌以冷却玻璃杯，然后滤出融化的水。",
-      "将咖啡、蜂蜜糖浆和杜松子酒放入玻璃杯中混合。",
+      "将咖啡、蜂蜜糖浆和金酒放入玻璃杯中混合。",
       "搅拌至冷却，然后加入汤力水",
       "根据需要添加更多冰块，然后将柠檬皮拧在饮料顶部并用作装饰。"
     ],
@@ -38603,7 +38632,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "耐热马克杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -38681,7 +38710,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-hot-oaxacan-penicillin",
@@ -38819,7 +38849,7 @@
     "steps": [
       "将烈酒和蜂蜜或枫糖浆加入杯子中。",
       "倒入热水，轻轻搅拌以溶解蜂蜜或枫糖浆。",
-      "用柠檬轮和肉桂棒装饰。"
+      "用柠檬片和肉桂棒装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -38924,7 +38954,7 @@
     "garnishText": "Raspberry",
     "steps": [
       "将所有成分加入加冰的摇酒壶中并摇匀。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -39572,7 +39602,7 @@
     "steps": [
       "将所有成分混合在混合罐中并加冰摇匀。",
       "滤入装有大冰块的冰镇短威士忌杯中。",
-      "用凤尾鱼辣椒粉和菠萝叶装饰。"
+      "用安乔辣椒粉和菠萝叶装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -39775,7 +39805,7 @@
       "将所有成分添加到摇动的罐子中。",
       "加冰。",
       "摇动 8-10 秒。",
-      "双重滤入冰镇的宽碗鸡尾酒杯中。",
+      "双重滤入冰镇的碟形鸡尾酒杯中。",
       "享受吧！"
     ],
     "stepLanguage": "zh-reference",
@@ -39881,9 +39911,9 @@
     "garnishes": [],
     "garnishText": "lime wheel",
     "steps": [
-      "将杜松子酒、苏兹酒、青柠甜酒和苦精酒加入冰镇的柯林斯杯中。",
+      "将金酒、苏兹酒、青柠甜酒和苦精酒加入冰镇的柯林斯杯中。",
       "上面加冰和补品。",
-      "用石灰轮装饰"
+      "用青柠片装饰"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -40181,7 +40211,7 @@
     "garnishes": [],
     "garnishText": "Garnish with a cucumber slice.",
     "steps": [
-      "将黄瓜片放入摇酒器中搅匀。",
+      "将黄瓜片放入摇酒壶中搅匀。",
       "将爱尔兰威士忌、圣日耳曼威士忌、柠檬汁和原味糖浆加入加冰的摇酒壶中，摇匀直至充分冷却。",
       "滤入加有新鲜冰块的冰镇短威士忌杯中。"
     ],
@@ -40388,7 +40418,7 @@
     "garnishes": [],
     "garnishText": "half orange wheel",
     "steps": [
-      "在柯林斯玻璃杯中加入冰块。添加前四种成分并搅拌。",
+      "在柯林斯杯中加入冰块。添加前四种成分并搅拌。",
       "上面放上苏打水，然后用半个橙色轮装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -40482,7 +40512,7 @@
     "garnishText": "",
     "steps": [
       "将所有材料加冰混合摇匀",
-      "滤入宽碗鸡尾酒杯，即可饮用"
+      "滤入碟形鸡尾酒杯，即可饮用"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -40785,7 +40815,7 @@
     "garnishText": "Lemon peel",
     "steps": [
       "将所有成分放入搅拌杯中，加冰并搅拌",
-      "滤入宽碗鸡尾酒杯，即可饮用"
+      "滤入碟形鸡尾酒杯，即可饮用"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -40990,7 +41020,7 @@
     "garnishes": [],
     "garnishText": "mint sprig",
     "steps": [
-      "将摇酒器装满冰块。用手指捏碎 3 片薄荷叶，然后将其放入摇酒壶中。添加波本威士忌、Bärenjäger 和橙汁。摇匀并滤入冰镇、加冰的柯林斯杯中。上面放上泡好的茶，然后装饰。"
+      "将摇酒壶装满冰块。用手指捏碎 3 片薄荷叶，然后将其放入摇酒壶中。添加波本威士忌、Bärenjäger 和橙汁。摇匀并滤入冰镇、加冰的柯林斯杯中。上面放上泡好的茶，然后装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -41091,7 +41121,7 @@
     "steps": [
       "将所有原料直接倒入装满冰块的高球威士忌中。轻轻搅拌。",
       "注意：",
-      "为汤姆·柯林斯使用“老汤姆”杜松子酒。"
+      "为汤姆·柯林斯使用“老汤姆”金酒。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -41217,8 +41247,8 @@
     "garnishes": [],
     "garnishText": "pineapple wedge, Luxardo cherry",
     "steps": [
-      "在摇酒器中混合饮料成分。加冰并摇动 15 秒。",
-      "滤入加冰的柯林斯杯或水杯中。用菠萝角和用镐钉上的樱桃装饰。用吸管食用。",
+      "在摇酒壶中混合饮料成分。加冰并摇动 15 秒。",
+      "滤入加冰的柯林斯杯或水杯中。用菠萝角和用签子串起的樱桃装饰。配吸管饮用。",
       "编者注",
       "红石榴糖浆",
       "将等量的石榴汁和砂糖放入平底锅中，用小火混合。搅拌直至溶解。放入密封容器中并在冰箱中保存最多一周。"
@@ -41282,7 +41312,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Cocktail",
     "ingredients": [
       {
@@ -41332,7 +41362,7 @@
     "steps": [
       "将黄瓜和盐放入搅拌罐中搅拌均匀。",
       "加入所有剩余成分并加冰摇匀。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用薄荷叶、薄荷叶上的 1 滴玫瑰水和 3 滴安戈斯图拉苦精装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -41383,7 +41413,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-jungle-bird",
@@ -41554,10 +41585,10 @@
     "garnishes": [],
     "garnishText": "Dehydrated pineapple slice",
     "steps": [
-      "将除起泡酒之外的所有成分添加到摇酒器中。",
+      "将除起泡酒之外的所有成分添加到摇酒壶中。",
       "用擀面杖或搅拌棒将 2 个冰块打碎，直到它们变成小块。",
-      "将冰块添加到摇酒器中，关闭并快速摇动，直到您不再听到摇酒器内冰块的咔嗒声。",
-      "打开摇酒器，倒入起泡酒。",
+      "将冰块添加到摇酒壶中，关闭并快速摇动，直到您不再听到摇酒壶内冰块的咔嗒声。",
+      "打开摇酒壶，倒入起泡酒。",
       "然后直接倒入玻璃杯中。",
       "装饰。"
     ],
@@ -41753,7 +41784,7 @@
     "garnishText": "orange twist",
     "steps": [
       "将所有成分放入搅拌杯中并搅拌。",
-      "过滤并倒入宽碗鸡尾酒杯中。",
+      "过滤并倒入碟形鸡尾酒杯中。",
       "用橙色装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -41845,8 +41876,8 @@
     "garnishes": [],
     "garnishText": "Garnish with 2 brandied cherries and a mint sprig speared on a pick.",
     "steps": [
-      "将黑麦威士忌、黑樱桃利口酒和柠檬汁加入加冰的摇酒器中，摇匀直至充分冷却。",
-      "滤入冰镇鸡尾酒杯或宽碗鸡尾酒杯。"
+      "将黑麦威士忌、黑樱桃利口酒和柠檬汁加入加冰的摇酒壶中，摇匀直至充分冷却。",
+      "滤入冰镇鸡尾酒杯或碟形鸡尾酒杯。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -43200,7 +43231,7 @@
     "garnishText": "candied ginger",
     "steps": [
       "将所有成分与冰混合在摇酒壶中，摇匀直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用蜜饯姜装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -43634,7 +43665,7 @@
     "garnishes": [],
     "garnishText": "Tajín (to rim the glass), pineapple half-wheel",
     "steps": [
-      "在短威士忌酒杯中加入塔金（Tajín），然后放在一边。",
+      "在古典杯中加入塔金（Tajín），然后放在一边。",
       "将所有成分与冰混合在摇酒壶中，摇匀直至冷却。",
       "滤入准备好的加冰的玻璃杯中。",
       "用菠萝半轮装饰。"
@@ -43837,7 +43868,7 @@
     "garnishText": "Grated coffee bean",
     "steps": [
       "在搅拌杯中，将伏特加、咖啡利口酒和阿玛罗混合。",
-      "加冰搅拌，滤入装有一大块冰块的短威士忌酒杯中，然后在上面放上生奶油。装饰。",
+      "加冰搅拌，滤入装有一大块冰块的古典杯中，然后在上面放上生奶油。装饰。",
       "梅斯卡尔鲜奶油：用 ½ 盎司搅打 ½ 杯浓奶油。梅斯卡尔酒直至浓稠，然后加入浓郁的原味糖浆[2:1]调味。"
     ],
     "stepLanguage": "zh-reference",
@@ -44269,7 +44300,7 @@
     "steps": [
       "将所有成分混合到摇酒壶中",
       "加冰摇匀12-15秒",
-      "两次滤入宽碗鸡尾酒杯中"
+      "两次滤入碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -44840,7 +44871,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "铜杯",
     "glassOriginal": "Julep",
     "ingredients": [
       {
@@ -44938,7 +44969,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-manhattan",
@@ -45185,8 +45217,8 @@
     "garnishes": [],
     "garnishText": "sea salt, lime wedge",
     "steps": [
-      "在柯林斯玻璃杯边缘涂上海盐。",
-      "将前三种成分加入加冰的摇酒器中，摇匀直至冷却。",
+      "在柯林斯杯边缘涂上海盐。",
+      "将前三种成分加入加冰的摇酒壶中，摇匀直至冷却。",
       "倒入准备好的柯林斯杯中，加入苏打水并搅拌。",
       "用青柠角装饰。"
     ],
@@ -45374,7 +45406,7 @@
     "steps": [
       "在装有冰的混合杯中，搅拌两种成分以冷却并稀释混合物。",
       "滤入您想要的玻璃杯中。如果使用鸡尾酒杯，请先将其冷却；如果用低杯饮用，请添加一大块冰块。",
-      "最后加上橙色的扭曲。"
+      "最后用扭转的橙皮装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -45568,7 +45600,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "在装满冰块的摇酒罐中加入朗姆酒、利口酒和青柠汁，摇匀直至充分冷却。",
+      "在装满冰块的摇酒壶中加入朗姆酒、利口酒和青柠汁，摇匀直至充分冷却。",
       "通过细网过滤器双重过滤至 Nick & Nora 鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
@@ -46188,7 +46220,7 @@
     "garnishes": [],
     "garnishText": "Lemon wedge, paper parasol",
     "steps": [
-      "将无花果蜜饯和柠檬汁加入摇酒器中，搅拌直至蜜饯至少部分溶解。加入阿佩罗酒、波特酒、干邑白兰地、法莱纳姆酒和苦精，加冰摇匀。双滤入玻璃杯中，然后轻轻搅拌普罗塞克，并添加新鲜冰块。用柠檬角装饰，边缘粘上鸡尾酒遮阳伞。"
+      "将无花果蜜饯和柠檬汁加入摇酒壶中，搅拌直至蜜饯至少部分溶解。加入阿佩罗酒、波特酒、干邑白兰地、法莱纳姆酒和苦精，加冰摇匀。双重过滤后倒入玻璃杯中，然后轻轻搅拌普罗塞克，并添加新鲜冰块。用柠檬角装饰，边缘粘上鸡尾酒遮阳伞。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -46249,7 +46281,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Cocktail",
     "ingredients": [
       {
@@ -46292,7 +46324,7 @@
     "steps": [
       "将所有成分混合在搅拌杯中。",
       "加冰搅拌。",
-      "滤入冰镇的宽碗鸡尾酒杯中。"
+      "滤入冰镇的碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -46341,7 +46373,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-mexican-firing-squad",
@@ -46490,8 +46523,8 @@
     "garnishes": [],
     "garnishText": "cucumber slice and piquín chile, cayenne or other powdered chile",
     "steps": [
-      "将配料加入装有冰的摇摇罐中，摇匀直至冷却。",
-      "滤入宽碗鸡尾酒杯（如果使用），或加新鲜冰块的短威士忌杯中。",
+      "将配料加入装有冰的摇酒壶中，摇匀直至冷却。",
+      "滤入碟形鸡尾酒杯（如果使用），或加新鲜冰块的短威士忌杯中。",
       "漂浮一片黄瓜片作为装饰，并在上面撒上 piquín chile、cayenne 或其他辣椒粉。"
     ],
     "stepLanguage": "zh-reference",
@@ -46584,7 +46617,7 @@
     "garnishText": "lime wedge",
     "steps": [
       "将所有成分混合在混合罐中并加冰摇匀。",
-      "滤入冰过的宽碗鸡尾酒杯或盛有大冰块的短威士忌酒杯中。",
+      "滤入冰过的碟形鸡尾酒杯或盛有大冰块的古典杯中。",
       "用青柠角装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -47028,7 +47061,7 @@
     "garnishText": "Salt the rim of a chilled beer mug by rubbing it with a lime wedge and dipping rim in the coarse salt. Save the lime wedge to squeeze over and drop into finished drink.",
     "steps": [
       "收集原料。",
-      "在碟子上铺上一层片状盐或辣椒青柠混合物。在冰镇啤酒杯或大玻璃杯的边缘涂上石灰楔，将其弄湿。将玻璃杯的边缘浸入调味料或盐中，滚动以覆盖整个圆周。",
+      "在碟子上铺上一层片状盐或辣椒青柠混合物。在冰镇啤酒杯或大玻璃杯的边缘涂上青柠角，将其弄湿。将玻璃杯的边缘浸入调味料或盐中，滚动以覆盖整个圆周。",
       "将玻璃杯装满冰块约一半，然后加入青柠汁、辣椒酱、酱油和伍斯特沙司。搅拌以混合所有成分。",
       "慢慢地将啤酒倒入玻璃杯中。用青柠角装饰即可饮用。"
     ],
@@ -47130,7 +47163,7 @@
     "garnishText": "",
     "steps": [
       "将配料放入搅拌杯中，置于碎冰上，搅拌直至充分冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。"
+      "滤入冰镇的碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -47517,7 +47550,7 @@
     "steps": [
       "将所有成分放入摇酒壶中，然后在不加冰的情况下干摇混合。",
       "加入冰块，剧烈摇晃。",
-      "滤入宽碗鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -48855,7 +48888,7 @@
     "garnishText": "candied ginger",
     "steps": [
       "将所有成分与冰混合在摇酒壶中，摇匀直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用蜜饯姜装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -49070,7 +49103,7 @@
     "garnishText": "lime wedge",
     "steps": [
       "将除苏打水之外的所有成分添加到摇酒壶中",
-      "短暂摇晃 5 秒，滤入装满冰块的短威士忌酒杯中",
+      "短暂摇晃 5 秒，滤入装满冰块的古典杯中",
       "加入苏打水并搅拌"
     ],
     "stepLanguage": "zh-reference",
@@ -50240,7 +50273,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将摇酒壶装满一半冰块。加入杜松子酒、本笃会酒和葡萄柚汁。充分摇匀，然后双重滤入装满冰块的高球杯中。",
+      "将摇酒壶装满一半冰块。加入金酒、本笃会酒和葡萄柚汁。充分摇匀，然后双重滤入装满冰块的高球杯中。",
       "倒入苏打水并轻轻搅拌。用青柠皮装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -50765,7 +50798,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯或鸡尾酒杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -50807,7 +50840,7 @@
     "garnishText": "",
     "steps": [
       "将所有成分与冰混合在摇酒壶中，摇匀直至冷却。",
-      "滤入宽碗鸡尾酒杯或鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯或鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -50856,7 +50889,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-oak-kin",
@@ -50864,7 +50898,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -50913,7 +50947,7 @@
     "garnishText": "Orange and lime peels",
     "steps": [
       "将所有成分添加到装有冰的混合杯中并搅拌。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用橙皮和青柠皮榨汁并用作装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -50964,7 +50998,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-oaxaca-old-fashioned",
@@ -51013,7 +51048,7 @@
     "garnishes": [],
     "garnishText": "orange twist",
     "steps": [
-      "将除了橙味之外的所有成分混合在一个装有一大块冰块的短威士忌酒杯中。搅拌直至冷却。要在上面放上火焰橙花，请小心地将一块银元大小的橙皮放在饮料上，带皮的一面朝下。点燃一根火柴，用它来温暖果皮的皮肤侧。将火柴放在饮料上方几英寸处，快速朝火柴方向挤压果皮。果皮中的油会短暂点燃，落在饮料表面。"
+      "将除了橙味之外的所有成分混合在一个装有一大块冰块的古典杯中。搅拌直至冷却。要在上面放上火焰橙花，请小心地将一块银元大小的橙皮放在饮料上，带皮的一面朝下。点燃一根火柴，用它来温暖果皮的皮肤侧。将火柴放在饮料上方几英寸处，快速朝火柴方向挤压果皮。果皮中的油会短暂点燃，落在饮料表面。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -51728,7 +51763,7 @@
     "steps": [
       "在摇酒壶中混合所有成分",
       "加冰摇匀10-12秒",
-      "两次滤入冰镇的宽碗鸡尾酒杯中"
+      "两次滤入冰镇的碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -52348,8 +52383,8 @@
     "garnishText": "Pineapple wedge",
     "steps": [
       "将朗姆酒、菠萝汁、橙汁和椰子奶油加入装有冰块的摇酒壶中，剧烈摇晃但短暂混合。",
-      "滤入防风杯或加碎冰的小酒杯中。",
-      "用新鲜磨碎的肉豆蔻和菠萝角装饰。用吸管食用。"
+      "滤入飓风杯或加碎冰的小酒杯中。",
+      "用新鲜磨碎的肉豆蔻和菠萝角装饰。配吸管饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -52441,7 +52476,7 @@
     "garnishText": "Garnish with orange peel.",
     "steps": [
       "加冰搅拌。",
-      "滤入宽碗鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -52532,7 +52567,7 @@
     "garnishes": [],
     "garnishText": "Garnish with an orange peel.",
     "steps": [
-      "滤入宽碗鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -52815,7 +52850,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯或 Nick & Nora 杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -52856,7 +52891,7 @@
     "garnishes": [],
     "garnishText": "lime zest",
     "steps": [
-      "将所有成分放入摇酒壶中。加冰剧烈摇晃。滤入宽碗鸡尾酒杯或尼克和诺拉杯，最后撒上青柠皮碎。"
+      "将所有成分放入摇酒壶中。加冰剧烈摇晃。滤入碟形鸡尾酒杯或尼克和诺拉杯，最后撒上青柠皮碎。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -52905,7 +52940,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-paris-is-burning",
@@ -53167,11 +53203,11 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "玻璃杯中的混乱薄荷",
-      "添加其他成分",
-      "将碎冰倒入玻璃杯中，用吧勺搅拌",
-      "在玻璃杯中加入更多碎冰",
-      "用吸管食用"
+      "在杯中轻捣薄荷叶。",
+      "加入其余原料。",
+      "加碎冰至半杯，用吧匙搅拌。",
+      "再补碎冰至杯口。",
+      "配吸管饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -53278,7 +53314,7 @@
     "steps": [
       "将除苏打水外的所有原料加入加冰的摇酒壶中",
       "摇动10秒",
-      "滤入大冰柱上的柯林斯玻璃杯中",
+      "滤入大冰柱上的柯林斯杯中",
       "上面加苏打水"
     ],
     "stepLanguage": "zh-reference",
@@ -53337,7 +53373,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Cocktail",
     "ingredients": [
       {
@@ -53365,7 +53401,7 @@
     "garnishes": [],
     "garnishText": "Garnish with a lemon peel.",
     "steps": [
-      "滤入宽碗鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -53413,7 +53449,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-pearl-diver",
@@ -53917,7 +53954,7 @@
     "garnishes": [],
     "garnishText": "Top end (stem) of the chilli pepper",
     "steps": [
-      "切一小块辣椒（约 1/4 英寸宽）并用搅拌棒压入摇酒罐中。",
+      "切一小块辣椒（约 1/4 英寸宽）并用搅拌棒压入摇酒壶中。",
       "用手拍打香菜（为了释放香气，将叶子或小枝放在一只手上，然后用另一只手轻轻拍打它——这会稍微加热装饰物，并在使用前开始提取油），然后放入。",
       "添加其余成分，摇匀并滤入装满冰块的威士忌短杯（用于盛放烈酒的短杯）。",
       "切掉辣椒的顶端，然后将茎朝上放在上面。"
@@ -54026,7 +54063,7 @@
     "garnishes": [],
     "garnishText": "Garnish with a french sprig of mint, or a handful of borage or other edible flowers.",
     "steps": [
-      "按照给出的顺序在装满冰块的高玻璃杯中建造，最后加入水果和黄瓜，轻轻搅拌以淹没。"
+      "在装满冰块的高杯中按配方顺序兑和，最后放入水果和黄瓜，轻搅至浸入酒液。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -54425,7 +54462,7 @@
     "garnishText": "",
     "steps": [
       "将所有成分混合在混合罐中并加冰摇匀。",
-      "滤入冰镇的宽碗鸡尾酒杯或鸡尾酒杯中。"
+      "滤入冰镇的碟形鸡尾酒杯或鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -54532,7 +54569,7 @@
     "steps": [
       "将所有原料添加到摇酒壶中",
       "加冰块并摇动10秒",
-      "滤入冰镇的宽碗鸡尾酒杯中"
+      "滤入冰镇的碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -54731,7 +54768,7 @@
     "garnishes": [],
     "garnishText": "Garnish with orange zest.",
     "steps": [
-      "将所有成分直接倒入小玻璃杯或典型的陶土玻璃中。",
+      "将所有成分直接倒入小玻璃杯或典型的陶杯中。",
       "注意：",
       "根据口味添加稀释液，可以水、冰或果汁的形式添加。"
     ],
@@ -54839,8 +54876,8 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将除五香酒糖浆以外的所有成分与冰混合在摇酒器中。",
-      "摇动约 10-15 秒，直至摇酒器变冷并结霜。",
+      "将除五香酒糖浆以外的所有成分与冰混合在摇酒壶中。",
+      "摇动约 10-15 秒，直至摇酒壶变冷并结霜。",
       "滤入装有新鲜冰块的大短威士忌杯中。",
       "将五香酒糖浆沉入杯底，加入。"
     ],
@@ -54941,7 +54978,7 @@
     "garnishes": [],
     "garnishText": "lemon twist",
     "steps": [
-      "将所有成分放入搅拌杯中，加冰搅拌。滤入冰镇的宽碗鸡尾酒杯并装饰。"
+      "将所有成分放入搅拌杯中，加冰搅拌。滤入冰镇的碟形鸡尾酒杯并装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -55061,7 +55098,7 @@
     "garnishText": "Lemon wheel and edible flower",
     "steps": [
       "将 1 个草莓放入摇酒壶中并搅匀。",
-      "将除起泡酒之外的剩余成分添加到摇酒器中。",
+      "将除起泡酒之外的剩余成分添加到摇酒壶中。",
       "加冰摇匀，滤入装满冰块的玻璃杯中。",
       "淋上起泡酒。",
       "装饰。",
@@ -56555,10 +56592,10 @@
     "garnishes": [],
     "garnishText": "mint sprig for garnish",
     "steps": [
-      "在一个高玻璃杯中，将薄荷叶与原味糖浆和青柠汁轻轻搅匀",
-      "加入朗姆酒并在上面加碎冰",
-      "短暂搅拌混合直至玻璃结霜",
-      "添加更多碎冰，上面撒上苦精和薄荷枝"
+      "在高杯中轻捣薄荷叶、糖浆和青柠汁。",
+      "加入朗姆酒，放上碎冰。",
+      "短暂旋搅至杯壁结霜。",
+      "补入碎冰，淋上苦精，放上薄荷枝。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -56773,7 +56810,7 @@
     "garnishes": [],
     "garnishText": "spring of mint",
     "steps": [
-      "将前三种成分添加到摇酒器中，并与一些冰块一起摇匀。",
+      "将前三种成分添加到摇酒壶中，并与一些冰块一起摇匀。",
       "滤入柯林斯杯中。",
       "上面加苏打水，加冰，然后将甜苦艾酒浮在上面。",
       "用薄荷枝装饰。"
@@ -57194,11 +57231,11 @@
     "steps": [
       "将除苏打水以外的所有原料倒入加冰的摇酒壶中。",
       "摇动两分钟。",
-      "玻璃杯中的双重应变。",
-      "将饮料倒回摇酒器中，不加冰用力摇晃一分钟。",
+      "用滤冰器和细滤网双重过滤，倒入杯中。",
+      "将饮料倒回摇酒壶中，不加冰用力摇晃一分钟。",
       "滤入高球杯中，加入苏打水。",
       "或者，如果使用搅拌机：",
-      "在摇酒器或搅拌机中，将杜松子酒、柠檬汁、青柠汁、原味糖浆、橙花水和蛋清混合。",
+      "在摇酒壶或搅拌机中，将金酒、柠檬汁、青柠汁、原味糖浆、橙花水和蛋清混合。",
       "不加冰搅拌或摇匀直至起泡，然后加入奶油。",
       "加冰摇匀至冷，然后将苏打水加入摇酒壶中。",
       "滤入高脚冰镇玻璃杯即可享用。"
@@ -57410,9 +57447,9 @@
     "garnishes": [],
     "garnishText": "Garnish with an Angostura bitters swirl.",
     "steps": [
-      "将所有成分添加到摇酒器中并干摇，不加冰。",
+      "将所有成分添加到摇酒壶中并干摇，不加冰。",
       "加冰并再次摇晃直至冷却。",
-      "滤入宽碗鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -57518,7 +57555,7 @@
     "garnishes": [],
     "garnishText": "Speared cherries, orange peel",
     "steps": [
-      "将所有成分添加到摇酒器中，剧烈摇晃 45 秒。",
+      "将所有成分添加到摇酒壶中，剧烈摇晃 45 秒。",
       "加冰并再次摇晃 15 至 30 秒以完全冷却。",
       "滤入玻璃杯中。",
       "在饮用前将橙油挤在饮料上。",
@@ -57912,7 +57949,7 @@
     "garnishes": [],
     "garnishText": "orange twist",
     "steps": [
-      "将除橙花以外的所有成分混合在一个装满一大块冰块的短威士忌酒杯中。",
+      "将除橙花以外的所有成分混合在一个装满一大块冰块的古典杯中。",
       "搅拌约30秒直至冷却。",
       "在饮料上表达出橙色的味道，然后滴入玻璃杯中。"
     ],
@@ -57970,7 +58007,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯或鸡尾酒杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -58011,10 +58048,10 @@
     "garnishes": [],
     "garnishText": "brandied cherry (preferably Luxardo)",
     "steps": [
-      "在冰镇的宽碗鸡尾酒杯或鸡尾酒杯中，加入少许苦艾酒。滚动以涂上并丢弃多余的。",
+      "在冰镇的碟形鸡尾酒杯或鸡尾酒杯中，加入少许苦艾酒。滚动以涂上并丢弃多余的。",
       "将所有成分添加到搅拌杯中。",
       "加冰并搅拌均匀。",
-      "滤入准备好的宽碗鸡尾酒杯或鸡尾酒杯。",
+      "滤入准备好的碟形鸡尾酒杯或鸡尾酒杯。",
       "用白兰地樱桃装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -58064,7 +58101,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-reno",
@@ -58172,7 +58210,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Cocktail",
     "ingredients": [
       {
@@ -58207,7 +58245,7 @@
     "garnishText": "orange peel for garnish",
     "steps": [
       "将所有原料加冰混合，搅拌约15秒",
-      "滤入冰镇的宽碗鸡尾酒杯并装饰"
+      "滤入冰镇的碟形鸡尾酒杯并装饰"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -58255,7 +58293,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-rib-tickler",
@@ -58934,7 +58973,7 @@
     "garnishes": [],
     "garnishText": "Garnish with fresh arugula.",
     "steps": [
-      "将芝麻菜放入摇摇罐中，加冰，摇动 10 秒。添加剩余成分，摇匀直至冷却。双滤入冰镇玻璃杯中，加新鲜冰块。"
+      "将芝麻菜放入摇酒壶中，加冰，摇动 10 秒。添加剩余成分，摇匀直至冷却。双重过滤后倒入冰镇玻璃杯中，加新鲜冰块。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -59047,7 +59086,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "在摇酒壶中加入杜松子酒、阿玛罗酒、金巴利酒、菠萝汁、青柠汁和冷萃咖啡。向摇酒壶中添加冰块。",
+      "在摇酒壶中加入金酒、阿玛罗酒、金巴利酒、菠萝汁、青柠汁和冷萃咖啡。向摇酒壶中添加冰块。",
       "充分摇匀直至混合物冷却。",
       "在玻璃杯中装满碎冰。",
       "将鸡尾酒滤过碎冰。",
@@ -59274,7 +59313,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "在冰上摇匀，倒入加冰的柯林斯杯中。在上面倒入矿泉水，然后将所有的安戈斯图拉破折号添加到顶部。用吸管食用。"
+      "加冰摇和，倒入装有冰块的柯林斯杯。补入矿泉水，在表面加上配方中的安格仕苦精，配吸管饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -59962,7 +60001,7 @@
     "steps": [
       "将所有成分添加到摇酒壶中。",
       "加冰并摇匀直至冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用鼠尾草叶和柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -60482,9 +60521,9 @@
     "garnishes": [],
     "garnishText": "Saturn + rings!",
     "steps": [
-      "将所有原料添加到摇酒壶中",
-      "加冰块，用力摇晃10秒",
-      "滤入装有碎冰的短威士忌杯中"
+      "将所有原料放入摇酒壶。",
+      "加冰用力摇和 10 秒。",
+      "滤入装满碎冰的古典杯。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -61873,7 +61912,7 @@
     "steps": [
       "将所有成分添加到混合摇酒壶中。",
       "加冰并用力摇晃 20 秒。",
-      "滤入冰镇的宽碗鸡尾酒杯中。"
+      "滤入冰镇的碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -62187,7 +62226,7 @@
     "garnishes": [],
     "garnishText": "Garnish with a celery spear.",
     "steps": [
-      "在摇酒器底部，将墨西哥胡椒、香菜和龙舌兰花蜜搅匀。",
+      "在摇酒壶底部，将墨西哥胡椒、香菜和龙舌兰花蜜搅匀。",
       "加入芹菜汁、青柠汁和盐溶液。加冰并摇匀直至充分冷却。",
       "细滤入带有 Tajín 边缘的双短威士忌杯，置于大规格冰块上。"
     ],
@@ -62913,7 +62952,7 @@
     "garnishes": [],
     "garnishText": "Garnish with two skewered Luxardo maraschino cherries.",
     "steps": [
-      "在柯林斯玻璃杯中加入冰块。",
+      "在柯林斯杯中加入冰块。",
       "加入石榴糖浆和青柠汁。",
       "在上面加入姜汁汽水，轻轻搅拌混合。"
     ],
@@ -63222,7 +63261,7 @@
     "garnishes": [],
     "garnishText": "Lime wheel",
     "steps": [
-      "加冰摇匀，滤入冰镇的宽碗鸡尾酒杯中"
+      "加冰摇匀，滤入冰镇的碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -63440,7 +63479,7 @@
     "garnishes": [],
     "garnishText": "Garnish with pineapple and maraschino cherry",
     "steps": [
-      "将所有原料倒入装有冰块的摇酒壶中。摇匀。滤入飓风玻璃。"
+      "将所有原料倒入装有冰块的摇酒壶中。摇匀。滤入飓风杯。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -63536,7 +63575,7 @@
     "garnishText": "",
     "steps": [
       "将所有原料加入加冰的摇酒壶中",
-      "摇匀并滤入冰镇的宽碗鸡尾酒杯中。"
+      "摇匀并滤入冰镇的碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -63761,7 +63800,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "在摇酒器中，将黄瓜和香菜搅匀。",
+      "在摇酒壶中，将黄瓜和香菜搅匀。",
       "加入梅斯卡尔酒、浸泡三秒的酒、青柠汁、龙舌兰糖浆和冰，摇匀直至充分冷却。",
       "双重过滤至 Nick & Nora 玻璃杯中。",
       "用一片用萨尔德古萨诺调味的冰冻豆薯装饰。"
@@ -64179,7 +64218,7 @@
     "garnishes": [],
     "garnishText": "salt rim",
     "steps": [
-      "在一个大的短威士忌酒杯的边缘加盐。",
+      "在一个大的古典杯的边缘加盐。",
       "将所有成分放入摇酒壶中，加冰，然后摇匀直至冷却。",
       "滤入装有冰块的大短威士忌杯中。"
     ],
@@ -64402,7 +64441,7 @@
     "garnishes": [],
     "garnishText": "Lemon twist",
     "steps": [
-      "将所有成分添加到搅拌杯中，加满冰块，然后搅拌。过滤玻璃。装饰。"
+      "将原料倒入搅拌杯，加满冰块并搅拌。滤入成品杯，最后装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -64601,7 +64640,7 @@
     "steps": [
       "将所有成分混合到摇酒壶中",
       "加冰摇匀",
-      "滤入冰镇的宽碗鸡尾酒杯中"
+      "滤入冰镇的碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -65031,9 +65070,9 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将所有成分添加到摇酒器中并干摇。",
+      "将所有成分添加到摇酒壶中并干摇。",
       "加冰块，然后再次摇匀。",
-      "滤入宽碗鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -65518,7 +65557,7 @@
     "garnishes": [],
     "garnishText": "orange peel",
     "steps": [
-      "将所有成分加入摇酒罐中",
+      "将所有成分加入摇酒壶中",
       "加冰并摇晃10-15秒",
       "滤入装有大块冰块的玻璃杯中",
       "表达橘子皮"
@@ -65626,7 +65665,7 @@
     "garnishes": [],
     "garnishText": "Orange twist",
     "steps": [
-      "将所有成分放入装有冰的混合罐中搅拌，然后滤入盛有新鲜冰块的短威士忌酒杯中。",
+      "将所有成分放入装有冰的混合罐中搅拌，然后滤入盛有新鲜冰块的古典杯中。",
       "将橙皮油挤在饮料上并用作装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -66023,7 +66062,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "加冰搅拌，滤入装有大冰块的短威士忌酒杯中，并用扭曲的橙油装饰。"
+      "加冰搅拌，滤入放有大冰块的古典杯，扭转橙皮挤出香油。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -66535,7 +66574,7 @@
     "garnishes": [],
     "garnishText": "Strawberry and mint sprig",
     "steps": [
-      "将前 4 种成分加入摇酒器中，加冰摇匀。",
+      "将前 4 种成分加入摇酒壶中，加冰摇匀。",
       "滤入装满冰块的玻璃杯中，并在上面加入草莓苏打水。",
       "装饰。"
     ],
@@ -66845,7 +66884,7 @@
     "garnishes": [],
     "garnishText": "Garnish with mint springs and optionally an orange slice as well.",
     "steps": [
-      "将除姜汁啤酒外的所有成分倒入摇酒壶中，加冰摇匀，不加过滤地倒入柯林斯玻璃杯或原装 S. Bastard 马克杯中，并加入姜汁啤酒。"
+      "将除姜汁啤酒外的所有成分倒入摇酒壶中，加冰摇匀，不加过滤地倒入柯林斯杯或原装 S. Bastard 马克杯中，并加入姜汁啤酒。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -66953,7 +66992,7 @@
     "steps": [
       "在摇酒壶中混合所有成分",
       "加冰摇匀10-12秒",
-      "两次滤入苦艾酒冲洗过的冰镇宽碗鸡尾酒杯中"
+      "两次滤入苦艾酒冲洗过的冰镇碟形鸡尾酒杯中"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -67011,7 +67050,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "双份古典杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -67135,7 +67174,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-t-summer-night",
@@ -67201,7 +67241,7 @@
       "切好青柠，准备压榨和装饰，然后取出薄荷叶和薄荷小枝",
       "在你的酒杯中倒入冰块",
       "将手中的薄荷捣碎，放入玻璃杯中",
-      "将杜松子酒、接骨木花利口酒和青柠汁倒在冰上",
+      "将金酒、接骨木花利口酒和青柠汁倒在冰上",
       "用吧勺将所有材料搅拌均匀",
       "如果需要的话添加更多的冰块并加入普罗塞克起泡酒",
       "加满苏打水",
@@ -67293,7 +67333,7 @@
     "garnishText": "pinch smoked sea salt for garnish\n\nlemon twist for garnish",
     "steps": [
       "将除装饰物以外的所有原料放入搅拌杯中，短暂搅拌 10-20 秒",
-      "滤入放在一块大石头上的短威士忌酒杯中",
+      "滤入放在一块大石头上的古典杯中",
       "在上面撒一点盐，用柠檬麻花装饰"
     ],
     "stepLanguage": "zh-reference",
@@ -67398,7 +67438,7 @@
     "garnishes": [],
     "garnishText": "mint",
     "steps": [
-      "将除姜汁啤酒外的所有原料添加到摇酒罐中",
+      "将除姜汁啤酒外的所有原料添加到摇酒壶中",
       "加冰并摇晃10-15秒",
       "滤入冰块，淋上姜汁啤酒"
     ],
@@ -67599,7 +67639,7 @@
     "garnishes": [],
     "garnishText": "Garnish with a half-wheel of grapefruit.",
     "steps": [
-      "在摇酒壶中加入冰块并摇晃直至结霜。  将内容物双重过滤（通过细网过滤器将摇酒器中的内容物倒入柯林斯玻璃杯中，加冰，并以苏打水补足。"
+      "在摇酒壶中加入冰块并摇晃直至结霜。  将内容物双重过滤（通过细网过滤器将摇酒壶中的内容物倒入柯林斯杯中，加冰，并以苏打水补足。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -67697,9 +67737,9 @@
     "garnishes": [],
     "garnishText": "sugar (to rim the glass), orange flower water",
     "steps": [
-      "要准备一个宽碗鸡尾酒杯或鸡尾酒杯，请在边缘涂上糖。",
+      "要准备一个碟形鸡尾酒杯或鸡尾酒杯，请在边缘涂上糖。",
       "将所有成分与冰混合在摇酒壶中，摇匀直至冷却。",
-      "滤入准备好的宽碗鸡尾酒杯或鸡尾酒杯中。",
+      "滤入准备好的碟形鸡尾酒杯或鸡尾酒杯中。",
       "用3滴橙花水装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -68569,7 +68609,7 @@
     "garnishText": "",
     "steps": [
       "将所有成分混合在混合罐中并加冰摇匀。",
-      "滤入冰镇的宽碗鸡尾酒杯中。"
+      "滤入冰镇的碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -68683,10 +68723,10 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "在摇酒器中加入所有成分。",
+      "在摇酒壶中加入所有成分。",
       "剧烈干摇 30 秒（不加冰）。",
       "在摇酒壶中加入一勺冰，再摇晃 30 秒。",
-      "两次滤入宽碗鸡尾酒杯中。",
+      "两次滤入碟形鸡尾酒杯中。",
       "注意：对于万圣节版本，在浸泡过程中添加 2 袋天体覆盆子茶，以获得诡异的黑色。"
     ],
     "stepLanguage": "zh-reference",
@@ -69100,7 +69140,7 @@
     "steps": [
       "将所有成分添加到搅拌杯中。",
       "加入冰块，搅拌直至冷却。",
-      "滤入宽碗鸡尾酒杯中。",
+      "滤入碟形鸡尾酒杯中。",
       "用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -69306,7 +69346,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将前 4 种原料加入摇酒罐中，加入一些冰块，然后摇匀。双滤入加冰的酒杯中。在上面加入莫斯卡托，轻轻搅拌混合。"
+      "将前 4 种原料加入摇酒壶中，加入一些冰块，然后摇匀。双重过滤后倒入加冰的酒杯中。在上面加入莫斯卡托，轻轻搅拌混合。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -69412,7 +69452,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将所有原料加冰摇匀，然后滤入宽碗鸡尾酒杯中。"
+      "将所有原料加冰摇匀，然后滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -69568,7 +69608,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Cocktail",
     "ingredients": [
       {
@@ -69609,9 +69649,9 @@
     "garnishes": [],
     "garnishText": "dried roses and sprig of thyme",
     "steps": [
-      "将液体倒入装有冰的摇酒器中，用力摇晃 10 秒钟。",
-      "在冰镇的宽碗鸡尾酒杯上从橙皮中榨出橙油并丢弃。",
-      "双重滤入宽碗鸡尾酒杯中。",
+      "将液体倒入装有冰的摇酒壶中，用力摇晃 10 秒钟。",
+      "在冰镇的碟形鸡尾酒杯上从橙皮中榨出橙油并丢弃。",
+      "双重滤入碟形鸡尾酒杯中。",
       "编者注",
       "洛神花红石榴糖浆"
     ],
@@ -69662,7 +69702,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-the-mean-fiddler",
@@ -69838,7 +69879,7 @@
       "将 3 片鼠尾草叶和肉桂糖浆放入摇酒壶中，用搅拌器轻轻压碎鼠尾草。",
       "加入青柠汁和波本威士忌。",
       "加冰并摇匀直至冷却。",
-      "滤入宽碗鸡尾酒杯中，并用鼠尾草叶装饰。"
+      "滤入碟形鸡尾酒杯中，并用鼠尾草叶装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -70782,7 +70823,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将薄荷和黄瓜放入搅拌罐中搅匀。加入冰块、伏特加、柠檬汁和原味糖浆，摇匀冷却。滤入冰镇的宽碗鸡尾酒杯，并以苏打水补足。"
+      "将薄荷和黄瓜放入搅拌罐中搅匀。加入冰块、伏特加、柠檬汁和原味糖浆，摇匀冷却。滤入冰镇的碟形鸡尾酒杯，并以苏打水补足。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -70910,7 +70951,7 @@
     "garnishes": [],
     "garnishText": "Cucumber slice",
     "steps": [
-      "将所有原料（泥炭苏格兰威士忌除外）与冰搅拌，然后滤入冰镇的宽碗鸡尾酒杯中。",
+      "将所有原料（泥炭苏格兰威士忌除外）与冰搅拌，然后滤入冰镇的碟形鸡尾酒杯中。",
       "将一片黄瓜片浮在饮料上，然后在上面滴上 3 滴泥炭苏格兰威士忌。"
     ],
     "stepLanguage": "zh-reference",
@@ -71670,7 +71711,7 @@
     "steps": [
       "将所有成分加入加冰的摇酒壶中，摇匀直至充分冷却。",
       "滤入盛有碎冰或碎冰的大短威士忌杯中。",
-      "用石灰轮、薄荷小枝和兰花装饰（可选）。"
+      "用青柠片、薄荷小枝和兰花装饰（可选）。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -71728,7 +71769,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "柯林斯杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -71783,7 +71824,7 @@
     "garnishes": [],
     "garnishText": "orange half slice, mint sprig",
     "steps": [
-      "将所有成分添加到摇酒器中，并与冰块一起摇匀。",
+      "将所有成分添加到摇酒壶中，并与冰块一起摇匀。",
       "倒入柯林斯杯中。",
       "用半片橙子和薄荷枝装饰。"
     ],
@@ -71836,7 +71877,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-tipperary",
@@ -71976,11 +72018,11 @@
     "garnishes": [],
     "garnishText": "lime strips",
     "steps": [
-      "洗净肥厚的新鲜青柠。切成两半，将两半榨汁，将汁液放在一边备用。将废壳切成细条，放入小混合罐或玻璃杯中。加入杜松子酒并搅拌一分钟左右。",
+      "洗净肥厚的新鲜青柠。切成两半，将两半榨汁，将汁液放在一边备用。将废壳切成细条，放入小混合罐或玻璃杯中。加入金酒并搅拌一分钟左右。",
       "在一个装了一半冰块的大高球杯中，小心地倾斜地倒入汤力水，以免扰乱泡腾，然后将一根吸管滑入玻璃杯的一侧。",
-      "用勺子将杜松子酒和青柠混合物过滤到顶部，使其漂浮。用钳子或勺子，在上面撒上切碎的青柠条。就这样呈现，但在饮用前轻轻混合。",
+      "用勺子将金酒和青柠混合物过滤到顶部，使其漂浮。用钳子或勺子，在上面撒上切碎的青柠条。就这样呈现，但在饮用前轻轻混合。",
       "编者注",
-      "这可能看起来很硬，但在浸渍过程中，榨汁的外壳实际上会吸收大量的杜松子酒——最多 3/4 盎司——如果不加强的话，会让饮料变淡。"
+      "这可能看起来很硬，但在浸渍过程中，榨汁的外壳实际上会吸收大量的金酒——最多 3/4 盎司——如果不加强的话，会让饮料变淡。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -72036,7 +72078,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Nick and Nora",
     "ingredients": [
       {
@@ -72066,8 +72108,8 @@
     "steps": [
       "将青柠切成两半，然后将一半切成四份。",
       "将青柠放入原味糖浆中搅匀。",
-      "加入青柠汁和杜松子酒。",
-      "摇匀并滤入宽碗鸡尾酒杯中。"
+      "加入青柠汁和金酒。",
+      "摇匀并滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -72115,7 +72157,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-tommys-margarita",
@@ -72362,7 +72405,7 @@
     "garnishes": [],
     "garnishText": "dehydrated lime wheel",
     "steps": [
-      "将汤力水、Italicus 和杜松子酒加入装满冰块的高球杯中",
+      "将汤力水、Italicus 和金酒加入装满冰块的高球杯中",
       "倒入苏打水，搅拌"
     ],
     "stepLanguage": "zh-reference",
@@ -72786,7 +72829,7 @@
     "garnishes": [],
     "garnishText": "Orange wedge and spritz of peated scotch",
     "steps": [
-      "将除苏打水外的所有成分混合在摇酒器中，并在不加冰的情况下用力摇晃 10 秒。",
+      "将除苏打水外的所有成分混合在摇酒壶中，并在不加冰的情况下用力摇晃 10 秒。",
       "加冰块，再摇晃10秒。",
       "滤入加冰的玻璃杯中，并以苏打水补足。",
       "装饰。"
@@ -72892,7 +72935,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "内置一个装满冰块的双短威士忌酒杯。",
+      "内置一个装满冰块的双份古典杯。",
       "将浑浊的苹果汁浮在上面。"
     ],
     "stepLanguage": "zh-reference",
@@ -73291,7 +73334,7 @@
     "garnishText": "grapefruit twist",
     "steps": [
       "将所有成分搅拌直至在装满冰的搅拌杯中冷却。",
-      "滤入宽碗鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -73348,7 +73391,7 @@
     "methods": [
       "stir"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "碟形鸡尾酒杯",
     "glassOriginal": "Cocktail",
     "ingredients": [
       {
@@ -73396,8 +73439,8 @@
     "garnishes": [],
     "garnishText": "lemon twist",
     "steps": [
-      "将杜松子酒、干苦艾酒、黑樱桃酒、苦艾酒和苦精酒加入装有冰的混合杯中，搅拌直至充分冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "将金酒、干苦艾酒、黑樱桃酒、苦艾酒和苦精酒加入装有冰的混合杯中，搅拌直至充分冷却。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -73448,7 +73491,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-tuxedo",
@@ -73612,7 +73656,7 @@
     "steps": [
       "在摇酒壶中加入所有成分",
       "加冰摇匀10-12秒",
-      "两次滤入冰镇的宽碗鸡尾酒杯中",
+      "两次滤入冰镇的碟形鸡尾酒杯中",
       "用柠檬片装饰"
     ],
     "stepLanguage": "zh-reference",
@@ -73777,7 +73821,7 @@
     "methods": [
       "blend"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高球杯",
     "glassOriginal": null,
     "ingredients": [
       {
@@ -73878,7 +73922,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "ba-valkyrie",
@@ -74842,8 +74887,8 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "建造一个装满冰块的高球威士忌。",
-      "搅拌。"
+      "在装满冰块的高球杯中直接兑和。",
+      "搅拌均匀。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -74948,7 +74993,7 @@
     "steps": [
       "将所有成分混合在混合罐中并加冰摇匀。",
       "滤入加冰的玻璃杯中。",
-      "用撒有凤尾鱼智利粉的柠檬轮装饰。"
+      "用撒有安乔辣椒粉的柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -75112,7 +75157,8 @@
     "id": "ba-whiskey-smash",
     "english": "Whiskey Smash",
     "methods": [
-      "shake"
+      "muddle",
+      "swizzle"
     ],
     "glass": "古典杯 / 岩石杯",
     "glassOriginal": "Lowball",
@@ -75155,11 +75201,11 @@
     "garnishes": [],
     "garnishText": "mint sprig and lemon wheel",
     "steps": [
-      "在一个短威士忌杯中，将薄荷与纯糖浆轻轻搅匀，以释放油脂。",
-      "加入柠檬片，搅成泥状，出汁。",
-      "加入碎冰或小冰块，然后倒入波本威士忌。",
-      "轻轻搅拌混合。",
-      "用薄荷泉和柠檬轮装饰。"
+      "在古典杯中将薄荷和糖浆轻捣出香气。",
+      "放入柠檬块，轻捣出汁。",
+      "加入碎冰或小冰块，倒入波本威士忌。",
+      "轻轻旋搅混合。",
+      "用薄荷枝和柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -75642,7 +75688,7 @@
     "garnishes": [],
     "garnishText": "Orange twist",
     "steps": [
-      "在冰上建造玻璃"
+      "在加了冰块的杯中直接兑和。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -75726,8 +75772,8 @@
     "garnishes": [],
     "garnishText": "cucumber and orange peel",
     "steps": [
-      "在双层短威士忌酒杯中建造一个大立方体。",
-      "用一大片黄瓜和少许橙皮装饰。"
+      "在双份古典杯中放一块大方冰，直接兑和。",
+      "用长黄瓜片和扭转的橙皮装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -76220,7 +76266,7 @@
     "garnishes": [],
     "garnishText": "",
     "steps": [
-      "将前四种成分加入摇酒器中，加冰摇匀。",
+      "将前四种成分加入摇酒壶中，加冰摇匀。",
       "将大冰块滤入短威士忌杯中。",
       "慢慢地将 Cherry Heering 倒在冰上，使其沉入饮料底部。"
     ],
@@ -76415,7 +76461,7 @@
     "steps": [
       "将所有成分与冰混合在搅拌杯中。",
       "搅拌直至冷却。",
-      "滤入宽碗鸡尾酒杯中。"
+      "滤入碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -76513,7 +76559,7 @@
     "garnishes": [],
     "garnishText": "Orange half and 1 cherry",
     "steps": [
-      "在冰镇的短威士忌酒杯中，将糖、苦精、橙角和樱桃搅成浓稠的糊状，小心不要过度劳累橙皮。",
+      "在冰镇的古典杯中，将糖、苦精、橙角和樱桃搅成浓稠的糊状，小心不要过度劳累橙皮。",
       "加入白兰地或干邑白兰地并搅拌。",
       "在玻璃杯中倒入碎冰即可享用。"
     ],
@@ -76639,7 +76685,7 @@
       "加入奶油并再次干摇。",
       "加冰并再次摇晃 30 至 40 秒。",
       "将冰块从摇酒壶中滤出，再次干摇 1 分钟。",
-      "将摇酒器中的内容物倒入高球杯中并静置，然后再添加最后的配料。"
+      "将摇酒壶中的内容物倒入高球杯中并静置，然后再添加最后的配料。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -76923,7 +76969,7 @@
     "garnishText": "2 lemon twists (discarded)",
     "steps": [
       "将摇酒壶中的成分与冰混合，摇匀直至冷却。",
-      "双重滤入冰镇的宽碗鸡尾酒杯或鸡尾酒杯中。",
+      "双重滤入冰镇的碟形鸡尾酒杯或鸡尾酒杯中。",
       "将柠檬汁挤在饮料表面并丢弃。"
     ],
     "stepLanguage": "zh-reference",
@@ -78111,8 +78157,8 @@
     "steps": [
       "将所有原料与一块冰块一起放入摇酒壶中。",
       "摇动直到冰融化并且混合物起泡。",
-      "倒入装满碎冰的短威士忌酒杯中。",
-      "用石灰轮和磨碎的肉豆蔻装饰。"
+      "倒入装满碎冰的古典杯中。",
+      "用青柠片和磨碎的肉豆蔻装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -78210,7 +78256,7 @@
     "steps": [
       "将雪利酒、苦艾酒和苦味酒倒入调酒杯中。",
       "在玻璃杯中加入冰块并快速搅拌。",
-      "滤入宽碗鸡尾酒杯中，并用橙皮碎装饰"
+      "滤入碟形鸡尾酒杯中，并用橙皮碎装饰"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -78304,7 +78350,7 @@
     "garnishes": [],
     "steps": [
       "收集原料。",
-      "将杜松子酒倒入温热的杯子或爱尔兰咖啡杯中。",
+      "将金酒倒入温热的杯子或爱尔兰咖啡杯中。",
       "倒入热巧克力。",
       "搅拌均匀。",
       "也可以在上面撒上生奶油和巧克力粉或巧克力碎。",
@@ -79094,7 +79140,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "在玻璃杯中倒入桃子杜松子酒。",
+      "在玻璃杯中倒入桃子金酒。",
       "用勺子小心地将贝利爱尔兰奶油放在上面。",
       "慢慢加入少许蓝柑橘。",
       "最后加入少许石榴糖浆。"
@@ -79719,7 +79765,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将玻璃杯装满冰块，倒入伏特加、朗姆酒、杜松子酒、糖醋龙舌兰酒、柠檬青柠苏打水和蓝柑橘酒。",
+      "将玻璃杯装满冰块，倒入伏特加、朗姆酒、金酒、糖醋龙舌兰酒、柠檬青柠苏打水和蓝柑橘酒。",
       "搅拌混合。",
       "用柠檬片和樱桃装饰。"
     ],
@@ -81355,7 +81401,7 @@
     "garnishes": [],
     "steps": [
       "在玻璃杯中装满冰块。",
-      "倒入杜松子酒、苏打水和柠檬汁。",
+      "倒入金酒、苏打水和柠檬汁。",
       "小心地倒入石榴糖浆。"
     ],
     "stepLanguage": "zh-reference",
@@ -81784,9 +81830,9 @@
     ],
     "garnishes": [],
     "steps": [
-      "用冰冷却宽碗鸡尾酒杯并放在一边。",
+      "用冰冷却碟形鸡尾酒杯并放在一边。",
       "将所有成分加入加冰的摇酒壶中并摇匀。",
-      "滤入冰镇的宽碗鸡尾酒杯中。"
+      "滤入冰镇的碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -81886,7 +81932,7 @@
       "用勺子舀出果肉，放入一个大碗中。",
       "倒入一杯水，用手掌收集并挤压果肉，以分离种子并榨汁。",
       "将果汁压过汤筛，从浓浆中滤出纤维和种子。",
-      "将筛子中剩余的果肉舀入容器中，并添加更多的水。重复挤压过程并拉紧，直到只剩下纤维。",
+      "将筛子中剩余的果肉舀入容器中，并添加更多的水。重复挤压并过滤，直到只剩下纤维。",
       "将粗糖加入滤汁中，并根据口味用盐和孜然粉调味。",
       "将果汁放入搅拌机中。",
       "倒入高脚杯中即可享用。"
@@ -82112,7 +82158,7 @@
       "加入红糖、砂糖和黑咖啡搅拌均匀。",
       "让糖和咖啡溶解，等到沸腾。",
       "加入肉桂、盐和月桂叶，然后再次搅拌直至闻到香味，带来 wedang bajigur 的香味。",
-      "再次煮至沸腾，捞出趁热食用。",
+      "再次煮至沸腾，捞出趁热饮用。",
       "Wedang Bajigur 可供享用并温暖身体。"
     ],
     "stepLanguage": "zh-reference",
@@ -82726,7 +82772,7 @@
       "混合物沸腾后，将火调低，煮约 30 分钟，直至大麦膨胀并软化。如有必要，加更多的水。",
       "关火前5-10分钟加入冰糖。",
       "搅拌直至冰糖完全溶解。丢弃班兰叶。",
-      "趁热食用。或者让它冷却并放入冰箱并冷藏后享用。"
+      "趁热饮用。或者让它冷却并放入冰箱并冷藏后享用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -83136,7 +83182,7 @@
       "加入罗勒、香茅和姜，煮3-4分钟",
       "如果潘纳不是很浓，可以加一些柠檬汁。",
       "加入粗糖搅拌均匀然后关掉煤气",
-      "过滤并趁热食用。"
+      "过滤并趁热饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -83643,7 +83689,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "混乱成分",
+      "将原料放在一起捣压。",
       "滤出无花果籽",
       "倒入鸡尾酒杯中，加冰块享用",
       "用无花果装饰"
@@ -83773,7 +83819,7 @@
       "生姜烧焦后去皮捣碎，备用。",
       "将生姜、香茅、桂皮、肉桂、盐和糖煮沸。",
       "关小火，继续煮至开水浓稠。",
-      "提升和拉紧。",
+      "离火后过滤。",
       "冷却普莱托克啤酒。",
       "与冰混合。",
       "趁冷立即食用。"
@@ -84362,7 +84408,7 @@
       "用搅拌机将姜黄、高良姜和大米搅拌均匀，直至所有材料都变得光滑。",
       "水烧开，将所有材料倒入水中。",
       "不断搅拌几分钟。",
-      "存放在冰箱中。冷食。"
+      "存放在冰箱中。冷饮。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -84770,7 +84816,7 @@
     "garnishes": [],
     "steps": [
       "将冰放入高球杯中。",
-      "添加 Becherovka 和奎宁水。",
+      "添加 Becherovka 和汤力水。",
       "用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -85064,7 +85110,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将朗姆酒、伏特加和菠萝汁放入摇酒器中混合。",
+      "将朗姆酒、伏特加和菠萝汁放入摇酒壶中混合。",
       "用力摇晃直至起泡。",
       "倒入马提尼杯。",
       "在中间加一点石榴糖浆。用橙色轮装饰。"
@@ -85149,7 +85195,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
+      "将摇酒壶装满冰块。",
       "添加香草伏特加和苦杏酒。",
       "摇匀并滤入小玻璃杯中。",
       "立即上菜。"
@@ -85247,7 +85293,7 @@
     "garnishes": [],
     "steps": [
       "将烈酒与冰混合到混合杯中。",
-      "搅拌直至冷却。滤入装有一半冰块的短威士忌酒杯中。",
+      "搅拌直至冷却。滤入装有一半冰块的古典杯中。",
       "将短威士忌杯的剩余部分倒入白啤酒。",
       "用橙皮装饰。"
     ],
@@ -85421,7 +85467,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将短威士忌酒杯装满冰块。",
+      "将古典杯装满冰块。",
       "添加一份甘露酒、两份伏特加。",
       "混合，在上面添加一颗樱桃即可享用。"
     ],
@@ -85711,7 +85757,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "在玻璃边缘放一块石灰楔，并涂上片状盐。",
+      "在玻璃边缘放一块青柠角，并涂上片状盐。",
       "将黑莓、李子、百里香、青柠汁、蜂蜜（如果使用）和橙皮碎放入摇酒壶或玻璃罐中。",
       "将所有成分混在一起，压扁所有东西以释放水果中的汁液。",
       "加入龙舌兰酒。",
@@ -85954,7 +86000,7 @@
       "将橙汁、樱桃利口酒、苦艾酒和苏格兰威士忌加入搅拌罐中。",
       "将冰块加入搅拌罐中。",
       "摇匀。",
-      "双重滤入冰镇的宽碗鸡尾酒杯中。",
+      "双重滤入冰镇的碟形鸡尾酒杯中。",
       "用橙色条装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -86181,7 +86227,7 @@
     "garnishes": [],
     "steps": [
       "将少量红色果酱放入荔枝中，然后在里面加入蓝莓，制成血腥眼球装饰。",
-      "将冰、椰子朗姆酒、桃杜松子酒和伏特加加入摇摇杯中，搅拌直至冷却。",
+      "将冰、椰子朗姆酒、桃金酒和伏特加加入摇摇杯中，搅拌直至冷却。",
       "将混合物滤入小玻璃杯中，并添加少量红色食用色素。用眼球装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -86875,7 +86921,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
+      "将摇酒壶装满冰块。",
       "加入伏特加、蓝柑橘酒和青柠汁。",
       "摇匀并滤入小玻璃杯中。",
       "立即上菜。"
@@ -87260,7 +87306,7 @@
     "garnishes": [],
     "steps": [
       "拿一个摇酒壶，装满一半的碎冰。",
-      "加入杜松子酒、蓝柑橘酒和苏打水，摇匀直至结霜。",
+      "加入金酒、蓝柑橘酒和苏打水，摇匀直至结霜。",
       "取一个冰镇的鸡尾酒杯，将液体混合物滤入其中。",
       "盛入马提尼酒杯中。",
       "用柠檬片或柠檬片装饰，然后立即食用。",
@@ -88477,7 +88523,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒和爱尔兰奶油在小玻璃杯中混合 - *不要搅拌*",
+      "将金酒和爱尔兰奶油在小玻璃杯中混合 - *不要搅拌*",
       "轻轻倾斜玻璃杯，帮助混合物凝结至所需水平。",
       "在混合物中加入少量石榴糖浆，如果需要稠度，可以多晃动玻璃杯。"
     ],
@@ -88580,7 +88626,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒、柠檬汁和糖浆放入摇酒壶中，加入一把冰块，摇匀。",
+      "将金酒、柠檬汁和糖浆放入摇酒壶中，加入一把冰块，摇匀。",
       "然后滤入装满碎冰的威士忌短杯中。",
       "将奶油淋在顶部，使其“渗入”饮料中。",
       "用柠檬片和黑莓装饰。"
@@ -89391,7 +89437,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "倒入麦片牛奶、德梅拉拉糖浆和波本威士忌摇壶。",
+      "倒入麦片牛奶、德梅拉拉糖浆和波本威士忌摇酒壶。",
       "加冰摇匀。",
       "滤入玻璃杯并用谷物片装饰（建议：幸运符棉花糖）"
     ],
@@ -89505,7 +89551,7 @@
     "steps": [
       "将超标朗姆酒、香蕉利口酒、燕麦片、肉桂糖浆和青柠汁放入摇酒壶中混合。",
       "加入一些碎冰或碎冰，摇晃直至融化。",
-      "倒入一个大的短威士忌酒杯中，加入黑朗姆酒，并在上面加入更多的碎冰。",
+      "倒入一个大的古典杯中，加入黑朗姆酒，并在上面加入更多的碎冰。",
       "用薄荷枝、烧焦的肉桂棒和可食用的花朵装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -90100,7 +90146,7 @@
       "在摇酒壶中加入冰块，然后加入所有液体成分。",
       "摇动约 30 秒。摇晃会产生冰片，这很有趣。",
       "品尝，然后滤入冰镇的鸡尾酒杯中，直接饮用。",
-      "注意：您可以通过将奶油杜松子酒和苦艾酒增加到 0.5 盎司来改变这一点。"
+      "注意：您可以通过将奶油金酒和苦艾酒增加到 0.5 盎司来改变这一点。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -90371,7 +90417,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将奶油糖果杜松子酒倒入小玻璃杯中。",
+      "将奶油糖果金酒倒入小玻璃杯中。",
       "将爱尔兰奶油倒在勺子背面，慢慢地漂浮在上面。",
       "立即上菜。"
     ],
@@ -90474,8 +90520,8 @@
     "garnishes": [],
     "steps": [
       "将所有材料加冰摇匀。",
-      "细滤回摇床。",
-      "Fine Starin（即不加冰）。",
+      "用细滤网滤回摇酒壶。",
+      "不加冰细滤（来源此步拼写有误，请结合原文核对）。",
       "细滤入冰镇玻璃杯中。"
     ],
     "stepLanguage": "zh-reference",
@@ -91188,9 +91234,9 @@
     ],
     "garnishes": [],
     "steps": [
-      "将石灰洗净，切掉两端。将青柠切成 8 或 9 块，去掉中间产生苦味的白色部分。",
+      "将青柠洗净，切掉两端。将青柠切成 8 或 9 块，去掉中间产生苦味的白色部分。",
       "将碎片放入玻璃杯中，倒入一汤匙糖。将糖粉用力压入玻璃杯中，直到尽可能完全地提取果汁。",
-      "用一层碎冰或简单的冰块（靠近边缘）覆盖石灰糖混合物，然后将其调平至距离边缘一指的位置。",
+      "用一层碎冰或简单的冰块（靠近边缘）覆盖青柠糖混合物，然后将其调平至距离边缘一指的位置。",
       "盛入短威士忌杯中。"
     ],
     "stepLanguage": "zh-reference",
@@ -91486,7 +91532,7 @@
     "garnishes": [],
     "steps": [
       "先将龙舌兰酒倒入玻璃杯中，与罗勒叶混合。",
-      "轻轻倒入橙色利口酒和凤尾鱼，以保持饮料顶部附近的橙色光芒。",
+      "在表面轻轻加入橙味利口酒和 Ancho Reyes 辣椒利口酒，让橙色留在上层。",
       "将草莓和青柠切片，放在玻璃杯边缘做装饰。",
       "将弗雷斯诺辣椒放入饮料中央，轻轻混合。"
     ],
@@ -91607,7 +91653,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将伏特加、杜松子酒、白朗姆酒和龙舌兰酒放入大玻璃杯中",
+      "将伏特加、金酒、白朗姆酒和龙舌兰酒放入大玻璃杯中",
       "加入柠檬汁、适量鲜榨橙汁和大量冰块",
       "加入大量冰块",
       "用一片新鲜橙子装饰"
@@ -92153,7 +92199,7 @@
       "很大程度上取决于您的特定机器。打开蒸锅并让它预热。",
       "将牛奶倒入不锈钢水罐中。将蒸汽棒尖端浸入牛奶表面以下至少半英寸，然后打开蒸汽开关。当泡沫上升时，逐渐降低水罐，使棒尖保持在牛奶表面下方。当牛奶开始加热时，稍微倾斜水罐以旋转牛奶并继续蒸汽，直到水罐的侧面变得几乎太热而无法容纳。关闭蒸汽，同时仍将棒尖保持在牛奶表面下方。",
       "要制作一杯顺滑的卡布奇诺，其中顶部的温热牛奶和泡沫牛奶均匀地融入整个饮料中，请将牛奶以细细稳定的流的方式轻轻地倒在浓缩咖啡上。对于带有泡沫头的卡布奇诺，用勺子挡住泡沫，然后轻轻地将牛奶倒在浓缩咖啡上。用勺子把泡沫舀到上面。",
-      "如果需要，撒上可可粉或肉桂粉。趁热食用。"
+      "如果需要，撒上可可粉或肉桂粉。趁热饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -92332,8 +92378,8 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
-      "加入焦糖伏特加、酸苹果杜松子酒和苹果汁。",
+      "将摇酒壶装满冰块。",
+      "加入焦糖伏特加、酸苹果金酒和苹果汁。",
       "摇匀并滤入小玻璃杯中。",
       "立即上菜。"
     ],
@@ -93580,7 +93626,7 @@
       "将所有材料放入搅拌机中，搅拌均匀。",
       "将奶昔过筛，避免结块，使其光滑。",
       "用杏仁和更多干果装饰。",
-      "冷食。"
+      "冷饮。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "unknown",
@@ -94556,7 +94602,7 @@
       "冷却鸡尾酒杯。",
       "食用前切一片柠檬并擦拭玻璃杯边缘。",
       "将杯子倒置在装有糖的盘子上，使糖粘附在湿润的部分上。",
-      "在摇酒壶中添加四块或五块冰块。倒入杜松子酒和苦艾酒，摇晃一分钟。",
+      "在摇酒壶中添加四块或五块冰块。倒入金酒和苦艾酒，摇晃一分钟。",
       "上桌，加入柠檬片即可享用。"
     ],
     "stepLanguage": "zh-reference",
@@ -94660,11 +94706,11 @@
     ],
     "garnishes": [],
     "steps": [
-      "调制鸡尾酒。将波本威士忌、柠檬汁、原味糖浆和蛋清放入摇酒壶中。暂时不要加冰。",
-      "干摇鸡尾酒。密封摇床并剧烈摇晃 10 秒钟。 （这被称为“干摇”。在向摇酒壶中添加冰块之前，最好先加入蛋清。）",
-      "再次加冰摇匀。加冰，再次密封，再摇动 7 至 10 秒以冷却。",
-      "过滤鸡尾酒。在摇酒器顶部安装霍桑过滤器，然后将鸡尾酒通过细网过滤器倒入宽碗鸡尾酒杯中。这被称为“双重过滤”，这种方法用于从鲜榨柠檬汁中捕获任何冰碎片或果肉。",
-      "装饰并上桌。用刺过的马拉斯奇诺樱桃装饰。"
+      "将波本威士忌、柠檬汁、糖浆和蛋清放入摇酒壶，先不加冰。",
+      "盖紧摇酒壶，用力干摇 10 秒，让蛋清充分混合。",
+      "加冰，盖好后再摇 7 至 10 秒至冷却。",
+      "用霍桑滤冰器和细网筛双重过滤，倒入碟形杯，滤去冰屑和果肉。",
+      "用签子串起马拉斯奇诺樱桃装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -94715,7 +94761,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "od-clavis-riga",
@@ -95749,7 +95796,7 @@
     "garnishes": [],
     "steps": [
       "将搅拌机装满冰块。",
-      "加入椰子奶油、龙舌兰酒和橙皮秒。",
+      "加入椰子奶油、龙舌兰酒和三秒橙酒。",
       "高速搅拌直至光滑。",
       "将椰子撒在盘子上。",
       "弄湿四个玻璃杯的边缘。",
@@ -96405,9 +96452,9 @@
     ],
     "garnishes": [],
     "steps": [
-      "在玻璃杯的尖端涂上石灰。",
+      "在玻璃杯的尖端涂上青柠。",
       "将玻璃顶浸入盐中。",
-      "将两半石灰挤入玻璃杯中。",
+      "将两半青柠挤入玻璃杯中。",
       "倒入啤酒。"
     ],
     "stepLanguage": "zh-reference",
@@ -96599,7 +96646,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将 Southern Comfort 和青柠汁加入装满冰块的柯林斯玻璃杯中。",
+      "将 Southern Comfort 和青柠汁加入装满冰块的柯林斯杯中。",
       "上面放上柠檬苏打水。"
     ],
     "stepLanguage": "zh-reference",
@@ -96968,7 +97015,7 @@
     "garnishes": [],
     "steps": [
       "将 2 个青柠切成楔形作为装饰。",
-      "在玻璃杯边缘涂上切好的石灰。",
+      "在玻璃杯边缘涂上切好的青柠。",
       "将玻璃边缘浸入倒在小盘子上的海盐中。",
       "在你的玻璃杯中测试你的瓶子，你可以看到我使用的玻璃杯是用适合啤酒瓶颈部的孔制成的。",
       "从搅拌机中倒入玛格丽塔（参见下面的冷冻玛格丽塔配方），小心地将 Coronita（小 7 盎司科罗娜啤酒）倒入玻璃杯中。就是这样！用切好的青柠和彩色吸管装饰。",
@@ -98216,7 +98263,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "在宽碗鸡尾酒杯的边缘加入糖，放在一边。",
+      "在碟形鸡尾酒杯的边缘加入糖，放在一边。",
       "将所有成分加入加冰的摇酒壶中并摇匀。",
       "滤入准备好的玻璃杯中。",
       "用柠檬片装饰。",
@@ -98552,7 +98599,7 @@
     "garnishes": [],
     "steps": [
       "将冰块和黄瓜片放入一个大玻璃杯中。",
-      "撒上薄荷糖浆，然后加入杜松子酒和奎宁水。搭配鸡尾酒时撒上青柠皮。",
+      "撒上薄荷糖浆，然后加入金酒和汤力水。搭配鸡尾酒时撒上青柠皮。",
       "加一片柠檬，享受它的美味。"
     ],
     "stepLanguage": "zh-reference",
@@ -99041,7 +99088,7 @@
     "garnishes": [],
     "steps": [
       "将所有成分与冰混合在摇酒壶中，摇匀直至充分冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -99322,7 +99369,7 @@
     "steps": [
       "将黑朗姆酒、姜汁啤酒和青柠汁混合在装满冰块的玻璃杯中。",
       "搅拌配料。",
-      "用石灰楔装饰玻璃。"
+      "用青柠角装饰玻璃。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -99501,7 +99548,7 @@
       "将2杯水放入锅中煮沸，加入切好的达亚克洋葱。",
       "煮10-15分钟，直到水变成微红色。",
       "将茶滤入杯中，稍稍冷却。",
-      "加入蜂蜜调味，趁热食用。"
+      "加入蜂蜜调味，趁热饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "unknown",
@@ -100498,7 +100545,7 @@
     "garnishes": [],
     "steps": [
       "将所有成分与冰混合在搅拌杯中。",
-      "充分搅拌并滤入宽碗鸡尾酒杯中。",
+      "充分搅拌并滤入碟形鸡尾酒杯中。",
       "用柠檬片装饰"
     ],
     "stepLanguage": "zh-reference",
@@ -102130,7 +102177,7 @@
       "将伯爵茶放入沸水中浸泡 4 分钟。",
       "取出茶并加入蜂蜜或所选甜味剂直至溶解。",
       "加入冰块，搅拌至冷却。如果需要，添加更多。",
-      "添加一杯您最喜欢的杜松子酒。",
+      "添加一杯您最喜欢的金酒。",
       "注入冷水，如果需要的话，留出空间加入牛奶或奶油。",
       "上面放上自选的牛奶或奶油。"
     ],
@@ -103072,7 +103119,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将玻璃杯倒入一半冰块，倒入 50 毫升杜松子酒。",
+      "将玻璃杯倒入一半冰块，倒入 50 毫升金酒。",
       "加入一两片凉黄瓜和一些薄荷叶。",
       "倒入 20 毫升 Bottlegreen® 接骨木花甜酒，加入更多冰块，最后加入冰镇苏打水。",
       "搅拌并加入几片黄瓜和最后一小枝薄荷。"
@@ -103181,7 +103228,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将冰、杜松子酒、接骨木花利口酒和柠檬汁加入混合杯中，摇匀直至混合并冷却。",
+      "将冰、金酒、接骨木花利口酒和柠檬汁加入混合杯中，摇匀直至混合并冷却。",
       "将混合物滤入香槟杯或马提尼杯底部，并在上面倒入香槟。",
       "用柠檬片装饰。"
     ],
@@ -103490,7 +103537,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒、青柠汁、接骨木花汁和苹果汁加入装有碎冰的摇酒壶中并摇匀",
+      "将金酒、青柠汁、接骨木花汁和苹果汁加入装有碎冰的摇酒壶中并摇匀",
       "与一片黄瓜和薄荷叶一起放入玻璃杯中"
     ],
     "stepLanguage": "zh-reference",
@@ -105269,7 +105316,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒、糖浆和柠檬汁放入装满冰块的摇酒壶中混合。",
+      "将金酒、糖浆和柠檬汁放入装满冰块的摇酒壶中混合。",
       "用力摇晃并滤入冰镇的香槟杯中。",
       "加满香槟并轻轻搅拌。"
     ],
@@ -105478,9 +105525,9 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒、原味糖浆和青柠汁放入摇酒壶中。",
+      "将金酒、原味糖浆和青柠汁放入摇酒壶中。",
       "加冰并充分摇匀直至鸡尾酒冷却。",
-      "将鸡尾酒倒入宽碗鸡尾酒杯中，加入少许苦艾酒。",
+      "将鸡尾酒倒入碟形鸡尾酒杯中，加入少许苦艾酒。",
       "拍打薄荷叶并将其漂浮在鸡尾酒的顶部。"
     ],
     "stepLanguage": "zh-reference",
@@ -106017,7 +106064,7 @@
     "garnishes": [],
     "steps": [
       "在玻璃杯中加入冰块。",
-      "加入橙汁和桃杜松子酒。",
+      "加入橙汁和桃金酒。",
       "（可选）加一片橙子片装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -106234,7 +106281,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "在玻璃杯边缘擦石灰，并在边缘撒盐。",
+      "在玻璃杯边缘擦青柠，并在边缘撒盐。",
       "将碎柠檬冰倒入玻璃杯中一半。",
       "倒入柠檬汁、原味糖浆和三秒。搅拌混合。",
       "使用勺子背面，将注入蝴蝶豌豆的龙舌兰酒分层。上面放上变色魔法冰。",
@@ -106435,7 +106482,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒和苦艾酒倒入摇酒壶中。",
+      "将金酒和苦艾酒倒入摇酒壶中。",
       "加冰搅拌均匀。",
       "滤入冰镇的马提尼杯中。",
       "用腌洋葱装饰即可饮用。"
@@ -106536,10 +106583,10 @@
     ],
     "garnishes": [],
     "steps": [
-      "在搅拌杯中加入冰块，然后加入杜松子酒、原味糖浆和青柠汁。",
+      "在搅拌杯中加入冰块，然后加入金酒、原味糖浆和青柠汁。",
       "用吧勺搅拌冰块和配料几分钟。",
       "将鸡尾酒滤入冰镇马提尼酒或鸡尾酒杯中。",
-      "用石灰楔/轮装饰。"
+      "用青柠角/轮装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -106629,7 +106676,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒倒入玻璃杯中。",
+      "将金酒倒入玻璃杯中。",
       "加冰并倒入青柠汁。",
       "将新鲜青柠汁挤到上面并搅拌 - 上桌即可享用！"
     ],
@@ -106733,13 +106780,13 @@
     "garnishes": [],
     "steps": [
       "准备鸡尾酒时，在鸡尾酒杯中加入冰块以冷却。",
-      "在摇酒壶中加入杜松子酒、接骨木花利口酒、青柠汁和原味糖浆。",
+      "在摇酒壶中加入金酒、接骨木花利口酒、青柠汁和原味糖浆。",
       "在摇酒壶中添加冰块。",
       "用力摇晃约 15 秒，将所有成分充分混合并冷却。",
       "将混合物滤入冰镇的鸡尾酒杯中。",
       "在玻璃杯中加入苏打水，以获得所需的泡沫。",
       "用柠檬皮碎装饰鸡尾酒。",
-      "立即上桌，享受这款清爽的杜松子酒接骨木花汽水！"
+      "立即上桌，享受这款清爽的金酒接骨木花汽水！"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -106854,7 +106901,7 @@
     "steps": [
       "在准备饮料之前，将苏打水放在冰箱中至少 30 分钟。",
       "将糖与柠檬汁混合在一杯酒中。",
-      "加入石榴和杜松子酒。",
+      "加入石榴和金酒。",
       "将玻璃杯装满冰块，然后加入苏打水。",
       "添加新鲜迷迭香 - 尽情享受吧！"
     ],
@@ -106964,7 +107011,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将前四种成分添加到摇酒器中并干摇（不加冰）约 10 秒。",
+      "将前四种成分添加到摇酒壶中并干摇（不加冰）约 10 秒。",
       "加入 3 或 4 个冰块并摇匀。",
       "双重滤入冰镇的汽水杯中，并以苏打水补足。",
       "与冰混合。",
@@ -107064,11 +107111,11 @@
     ],
     "garnishes": [],
     "steps": [
-      "用冰和苏打水冷却玻璃杯。",
-      "将杜松子酒、原味糖浆、柠檬汁和蛋清加入混合罐中，干摇 10 秒。",
-      "在搅拌罐中加入冰块，再摇动 10 秒。",
-      "在玻璃杯中装满冰块，然后将饮料滤入玻璃杯中。",
-      "在饮料上挤一些柠檬皮，然后在玻璃杯中加入柠檬片。"
+      "用冰和苏打水冷杯。",
+      "将金酒、糖浆、柠檬汁和蛋清加入摇酒壶，不加冰干摇 10 秒。",
+      "加冰后再摇 10 秒。",
+      "在杯中加满冰块，滤入酒液。",
+      "在表面挤出柠檬皮油，用柠檬皮卷装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -107165,10 +107212,10 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒倒入玻璃杯中。",
-      "根据您的口味，在上面放上柠檬片和黄瓜。",
-      "加冰块，倒入汤力水。",
-      "将新鲜柠檬汁挤到上面并搅拌 - 上桌即可享用！"
+      "将金酒倒入杯中。",
+      "按口味放上柠檬角和黄瓜。",
+      "加入冰块和汤力水。",
+      "挤入新鲜柠檬汁，轻搅后即可饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -107284,11 +107331,11 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒和奎宁水倒入气球玻璃杯中。",
-      "将石灰挤入玻璃中。",
-      "用透明冰块填满玻璃杯。",
-      "用葡萄柚、杜松子、草莓和迷迭香装饰饮料。",
-      "冷食。"
+      "将金酒和汤力水倒入大肚高脚杯。",
+      "将青柠汁挤入杯中。",
+      "加透明冰块至接近满杯。",
+      "用西柚、杜松子、草莓和迷迭香装饰。",
+      "冰凉饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -107576,7 +107623,7 @@
     "steps": [
       "用中火加热水（120 毫升）和砂糖（150 克），制作姜汁原味糖浆。搅拌直至混合。混合后，离火并加入新鲜生姜（1 片）。让其冷却。",
       "将威士忌 (60 毫升)、青柠汁 (1)、蛋白 (1) 和 1 份生姜糖浆放入玻璃杯中混合，混合您的饮料。摇动 20 秒。",
-      "滤入宽碗鸡尾酒杯中，并用柠檬装饰（适量）。服务并享受！"
+      "滤入碟形鸡尾酒杯中，并用柠檬装饰（适量）。服务并享受！"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -109718,9 +109765,9 @@
       "将户外烤架预热至中高温，并在烤架上涂上少许油。",
       "将青柠横向切成两半。将 1 半切成 3 个轮子。",
       "将糖倒入浅碗中。将半个青柠、两个青柠轮和葡萄柚浸入糖中，彻底裹上糖衣。",
-      "将青柠和柚子切面朝下放在热烤架上。煮5到10分钟，偶尔转动石灰轮，直到变成棕色并形成烧烤痕迹。转移到有边烤盘上冷却。",
-      "将剩余的石灰轮擦在 2 个高球杯的边缘上。将边缘浸入粗盐中。将玻璃杯装满冰块。",
-      "将烤好的青柠和葡萄柚榨汁放入小水罐中。倒入积聚在烤盘上的所有果汁。加入龙舌兰酒或梅斯卡尔酒和纯糖浆搅拌。将混合物分装在玻璃杯中，然后加入苏打水。用烤石灰轮装饰。"
+      "将青柠和柚子切面朝下放在热烤架上。煮5到10分钟，偶尔转动青柠片，直到变成棕色并形成烧烤痕迹。转移到有边烤盘上冷却。",
+      "将剩余的青柠片擦在 2 个高球杯的边缘上。将边缘浸入粗盐中。将玻璃杯装满冰块。",
+      "将烤好的青柠和葡萄柚榨汁放入小水罐中。倒入积聚在烤盘上的所有果汁。加入龙舌兰酒或梅斯卡尔酒和纯糖浆搅拌。将混合物分装在玻璃杯中，然后加入苏打水。用烤青柠片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -110473,7 +110520,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将短威士忌酒杯装满冰块。",
+      "将古典杯装满冰块。",
       "倒入伏特加。",
       "加满橙汁苏打水。",
       "用半橙色轮装饰。"
@@ -111404,7 +111451,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将所有成分放入饮料摇酒器中。",
+      "将所有成分放入饮料摇酒壶中。",
       "摇匀并将其倒入玻璃杯中。",
       "瞧！"
     ],
@@ -111595,7 +111642,7 @@
       "将混合物通过筛子放入一个大碗中，用木勺向下推混合物，将所有液体释放到碗中，完成后丢弃筛子中的液体。",
       "将液体倒入水罐中，加入2汤匙白糖混合在一起，将水罐放入冰箱至少4小时，让所有味道充分发挥。",
       "4小时后，您的horchata de chufas就可以上桌了，将horchata快速混合并转移到高脚玻璃杯中，添加吸管饮用，记住始终要在非常冷的情况下享用horchata。",
-      "您可以添加杜松子酒。"
+      "您可以添加金酒。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -112858,7 +112905,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒、干苦艾酒、甜苦艾酒、橙汁、苦味酒和冰块放入摇酒壶中。",
+      "将金酒、干苦艾酒、甜苦艾酒、橙汁、苦味酒和冰块放入摇酒壶中。",
       "摇匀直至冷却。",
       "滤入鸡尾酒杯。",
       "如果需要，可以用橙皮装饰。"
@@ -114405,9 +114452,9 @@
     "steps": [
       "将短威士忌杯装满冰块。",
       "将六片姜根放入离心机中并提取汁液。",
-      "将四片黄瓜放入摇酒器中，用杵压碎。",
+      "将四片黄瓜放入摇酒壶中，用杵压碎。",
       "添加 1 cl 青柠汁、1.5 cl 姜汁和 6 cl 棕色朗姆酒。",
-      "将摇酒器装满冰块并摇匀。",
+      "将摇酒壶装满冰块并摇匀。",
       "短威士忌杯中的中国人",
       "加入姜汁啤酒并轻轻混合。",
       "用姜片和黄瓜片装饰。"
@@ -114929,7 +114976,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将伏特加、杜松子酒、哈密瓜酒和糖醋混合物加入装满冰块的玻璃杯中。",
+      "将伏特加、金酒、哈密瓜酒和糖醋混合物加入装满冰块的玻璃杯中。",
       "上面放上雪碧或其他柠檬苏打水。",
       "（可选）用樱桃、青柠、柠檬或橙子装饰。",
       "搅拌均匀即可享用。"
@@ -115351,7 +115398,7 @@
     "steps": [
       "在搅拌杯中加入四分之三的冰块，然后加入所有成分。",
       "摇晃约 30 秒直至冷却。",
-      "滤入盛有冰块或一大块冰块的短威士忌酒杯中，然后添加装饰物。"
+      "滤入盛有冰块或一大块冰块的古典杯中，然后添加装饰物。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -115538,8 +115585,8 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
-      "加入伏特加、橙皮秒和青柠汁。",
+      "将摇酒壶装满冰块。",
+      "加入伏特加、三秒橙酒和青柠汁。",
       "用力摇晃 10-15 秒。",
       "滤入冰镇的玻璃杯中。"
     ],
@@ -115643,7 +115690,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒、伏特加、青柠汁和三秒酒放入摇酒壶中，加冰混合。",
+      "将金酒、伏特加、青柠汁和三秒酒放入摇酒壶中，加冰混合。",
       "摇匀并滤入装满冰块的冰品脱玻璃杯中。",
       "倒入7up即可饮用。"
     ],
@@ -115836,7 +115883,7 @@
     "steps": [
       "将青柠块、蜂蜜和糖放入短威士忌杯中。",
       "搅拌得刚好足以释放出青柠汁，并与蜂蜜和糖混合，但不要太多，以免将髓捣碎（这会释放出苦味）。",
-      "加入一些碎冰，然后加入伏特加，搅拌以混合成分，并从玻璃杯底部取出青柠。添加更多的冰块，直到玻璃杯装满，然后用石灰轮装饰。",
+      "加入一些碎冰，然后加入伏特加，搅拌以混合成分，并从玻璃杯底部取出青柠。添加更多的冰块，直到玻璃杯装满，然后用青柠片装饰。",
       "上菜并享受吧！"
     ],
     "stepLanguage": "zh-reference",
@@ -115954,8 +116001,8 @@
     ],
     "garnishes": [],
     "steps": [
-      "拿一个摇酒器并装满冰块。",
-      "倒入百加得椰子朗姆酒、孟买蓝宝石杜松子酒和青柠汁。充分摇匀，然后将其倒入冷玻璃杯中。",
+      "拿一个摇酒壶并装满冰块。",
+      "倒入百加得椰子朗姆酒、孟买蓝宝石金酒和青柠汁。充分摇匀，然后将其倒入冷玻璃杯中。",
       "倒入姜汁啤酒，然后加入米多里（midori），然后加入蓝柑橘和甜菜汁。",
       "上面撒上玫瑰花瓣，然后加入青柠皮。",
       "享受吧！"
@@ -116576,7 +116623,7 @@
       "将猕猴桃和糖放入摇酒壶中。",
       "将猕猴桃和糖搅拌至呈糊状。",
       "加入冰块和清酒。",
-      "将盖子盖上摇床并摇匀。",
+      "盖紧摇酒壶并摇匀。",
       "将饮料倒入玻璃杯中。",
       "享受吧！"
     ],
@@ -116710,7 +116757,7 @@
       "白糖可用1汤匙蜂蜜代替。",
       "将果汁倒入玻璃杯中，加入浸泡过的奇亚籽、冰块，然后加入汤力水。",
       "将第二个猕猴桃切成小块，用于装饰。",
-      "对于鸡尾酒，不要添加奇亚籽，而添加杜松子酒。"
+      "对于鸡尾酒，不要添加奇亚籽，而添加金酒。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -117538,7 +117585,7 @@
     "garnishes": [],
     "steps": [
       "将两颗朗姆酒和草莓放入搅拌机中，搅拌至光滑。",
-      "将混合后的混合物倒入水罐或混合玻璃杯中，然后冲洗搅拌机。",
+      "将混合后的混合物倒入水罐或搅拌杯中，然后冲洗搅拌机。",
       "将菠萝汁、椰子奶油和香蕉与碎冰一起放入搅拌机中，搅拌至光滑。",
       "将两种混合物从两侧倒入高脚玻璃杯中，观察草莓混合物像熔岩一样升到顶部。",
       "用菠萝角装饰。"
@@ -118698,7 +118745,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将石灰用热水清洗干净，晾干后切成小块，然后扔进长玻璃杯中。添加糖并与柠檬汁充分混合。",
+      "将青柠用热水清洗干净，晾干后切成小块，然后扔进长玻璃杯中。添加糖并与柠檬汁充分混合。",
       "去掉西瓜瓤，切成方块。将其与开胃酒一起倒入搅拌机中并混合。",
       "在玻璃杯中倒入 1/3 的冰块。加入西瓜混合物并搅拌均匀。添加卡瓦酒并用吸管饮用。"
     ],
@@ -119035,7 +119082,7 @@
     "garnishes": [],
     "steps": [
       "在摇酒壶中加入冰块。",
-      "将伏特加、朗姆酒、杜松子酒、龙舌兰酒、三秒酒和酸混合物倒在冰上；盖上盖子并摇匀。",
+      "将伏特加、朗姆酒、金酒、龙舌兰酒、三秒酒和酸混合物倒在冰上；盖上盖子并摇匀。",
       "将鸡尾酒倒入柯林斯杯或飓风杯中；上面撒上可乐来上色。",
       "用柠檬片装饰。"
     ],
@@ -119872,7 +119919,7 @@
     "steps": [
       "将所有原料倒入装满冰块的摇酒壶中。",
       "摇匀直至冷却，然后双重滤入冰镇的鸡尾酒杯中。",
-      "用一块石灰填满。"
+      "用一角青柠装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -121468,7 +121515,7 @@
     "garnishes": [],
     "steps": [
       "在搅拌机中加入碎冰。",
-      "倒入浓缩莱姆汁、龙舌兰酒和橙皮秒。",
+      "倒入浓缩莱姆汁、龙舌兰酒和三秒橙酒。",
       "搅拌至光滑。倒入玻璃杯中即可享用。"
     ],
     "stepLanguage": "zh-reference",
@@ -121746,7 +121793,7 @@
       "在玻璃杯中装满冰块。",
       "倒入马提尼酒，然后加入普罗塞克酒。",
       "用勺子从下到上轻轻转动冰块（仅 2 次以保留气泡）。",
-      "挤压玻璃杯中的石灰，然后将楔子放入玻璃杯中。",
+      "挤压玻璃杯中的青柠，然后将楔子放入玻璃杯中。",
       "取一些薄荷并将其放在玻璃杯的一角。"
     ],
     "stepLanguage": "zh-reference",
@@ -121846,7 +121893,7 @@
     "garnishes": [],
     "steps": [
       "在摇酒壶中加入冰块。",
-      "添加杜松子酒、伏特加和利莱白酒。",
+      "添加金酒、伏特加和利莱白酒。",
       "摇匀并滤入冰镇的马提尼杯中。",
       "用柠檬片装饰。"
     ],
@@ -122357,7 +122404,7 @@
       "用中低火加热混合物，搅拌直至糖完全溶解，所有成分混合（香草豆荚除外）。",
       "从火上移开并取出豆荚。让混合物冷却约 30 分钟。",
       "将绿茶混合物转移到水罐中，加入 2 杯伏特加。搅拌均匀。",
-      "将短威士忌酒杯装满冰块。",
+      "将古典杯装满冰块。",
       "加入2份抹茶绿茶利口酒，然后将约1份鲜奶油浮在上面。",
       "撒上一些抹茶粉。制作约 6 杯鸡尾酒。"
     ],
@@ -122841,7 +122888,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
+      "将摇酒壶装满冰块。",
       "添加龙舌兰酒、西瓜利口酒和青柠汁。",
       "摇匀并滤入小玻璃杯中。",
       "立即上菜。"
@@ -123023,7 +123070,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "铜杯或普通玻璃杯",
     "ingredients": [
       {
         "id": "tequila",
@@ -123112,7 +123159,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "od-mexican-sonora-michelada",
@@ -123163,7 +123211,7 @@
       "用盐和辣椒粉制成粉末混合物。",
       "在玻璃杯的尖端涂上青柠汁。",
       "将玻璃顶部浸入新的粉末混合物中。",
-      "将一颗石灰挤入玻璃杯中。",
+      "将一颗青柠挤入玻璃杯中。",
       "将您喜欢的酱汁加入玻璃杯中。",
       "将极冷的啤酒倒入玻璃杯中。",
       "用勺子稍微搅拌饮料。",
@@ -123396,7 +123444,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将一些冰块与梅斯卡尔酒、糖浆、墨西哥辣椒片、葡萄柚汁和香菜一起放入摇酒器中，然后摇匀。",
+      "将一些冰块与梅斯卡尔酒、糖浆、墨西哥辣椒片、葡萄柚汁和香菜一起放入摇酒壶中，然后摇匀。",
       "盛入玻璃杯中，加入冰块和汤力水。"
     ],
     "stepLanguage": "zh-reference",
@@ -123625,7 +123673,7 @@
       "倒入柠檬汁和调味品。",
       "加入番茄汁和无酒精啤酒。",
       "用吧勺搅拌并检查调味料。",
-      "用石灰角装饰"
+      "用青柠角装饰"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -124776,7 +124824,7 @@
     "methods": [
       "shake"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高球杯",
     "ingredients": [
       {
         "id": "ice",
@@ -124834,7 +124882,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将冰块、朗姆酒、八根碎薄荷枝、青柠汁和糖放入饮料摇壶中。",
+      "将冰块、朗姆酒、八根碎薄荷枝、青柠汁和糖放入饮料摇酒壶中。",
       "摇匀并在高球杯中加冰块享用。在每个玻璃杯中加入少许苏打水。",
       "用一片青柠和一小枝薄荷装饰。"
     ],
@@ -124889,7 +124937,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "od-monaco",
@@ -125116,7 +125165,7 @@
     "garnishes": [],
     "steps": [
       "将青柠汁挤入莫斯科骡子杯（或柯林斯杯）中，然后倒入用过的贝壳中。",
-      "加入2或3块冰块，然后倒入杜松子酒并倒入冷姜汁啤酒。",
+      "加入2或3块冰块，然后倒入金酒并倒入冷姜汁啤酒。",
       "添加新鲜薄荷枝。",
       "用搅拌棒食用。"
     ],
@@ -125322,7 +125371,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "添加雷奎拉、伏特加、杜松子酒。放下蜂蜜。",
+      "添加雷奎拉、伏特加、金酒。放下蜂蜜。",
       "将奶昔倒入玻璃杯中，加冰饮用。"
     ],
     "stepLanguage": "zh-reference",
@@ -127323,7 +127372,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将所有成分放入摇酒器中并摇匀。",
+      "将所有成分放入摇酒壶中并摇匀。",
       "添加一些薄荷叶即可饮用。"
     ],
     "stepLanguage": "zh-reference",
@@ -127539,7 +127588,7 @@
     "garnishes": [],
     "steps": [
       "将橙皮碎、蔓越莓和 2 滴苦橙放入摇酒壶中混合。",
-      "加入冰淇淋、香草糖浆、杜松子酒和橙汁汤。",
+      "加入冰淇淋、香草糖浆、金酒和橙汁汤。",
       "摇匀并加入少许苏打水。",
       "根据您的灵感进行装饰。"
     ],
@@ -128019,7 +128068,7 @@
     "steps": [
       "将薄荷叶与原味糖浆和青柠汁一起放入摇酒壶中搅匀。",
       "加入朗姆酒、苦精和冰块，摇匀直至完全冷却。",
-      "双重滤入宽碗鸡尾酒杯中。",
+      "双重滤入碟形鸡尾酒杯中。",
       "上面加香槟。"
     ],
     "stepLanguage": "zh-reference",
@@ -129529,9 +129578,9 @@
     "garnishes": [],
     "steps": [
       "将朗姆酒、菠萝汁、橙汁和椰子奶油加入装有冰块的摇酒壶中，剧烈摇晃但短暂混合。",
-      "滤入防风杯或加碎冰的小酒杯中。",
+      "滤入飓风杯或加碎冰的小酒杯中。",
       "用新鲜磨碎的肉豆蔻和菠萝角装饰。",
-      "用吸管食用。"
+      "配吸管饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -129870,8 +129919,8 @@
     ],
     "garnishes": [],
     "steps": [
-      "用一块石灰和塔金（如果使用的话）或盐在玻璃杯边缘。",
-      "将另一块石灰挤入玻璃杯中。",
+      "用青柠角润湿杯口，蘸上塔金辣椒盐或食盐。",
+      "将另一块青柠挤入玻璃杯中。",
       "在玻璃杯中加入少许盐。",
       "添加冰块和龙舌兰酒。",
       "加入葡萄柚苏打水并搅拌。",
@@ -130101,8 +130150,8 @@
     ],
     "garnishes": [],
     "steps": [
-      "在摇酒壶中加冰摇匀杜松子酒、苦味酒、青柠汁和木瓜汁。",
-      "滤入装有冰块的柯林斯玻璃杯中。",
+      "在摇酒壶中加冰摇匀金酒、苦味酒、青柠汁和木瓜汁。",
+      "滤入装有冰块的柯林斯杯中。",
       "将剩下的部分倒入苏打水，搅拌并用菠萝棒或罐装菠萝碎装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -130300,7 +130349,7 @@
     "steps": [
       "将波本威士忌、阿佩罗酒、阿玛罗诺尼诺酒和柠檬汁加入加冰的摇酒壶中。",
       "摇匀直至充分冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "如果您愿意，可以用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -130420,7 +130469,7 @@
     "garnishes": [],
     "steps": [
       "将除起泡酒之外的所有原料加入装有冰的摇酒壶中，剧烈摇晃直至充分冷却。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "用半个百香果装饰。",
       "与起泡酒边车（在侧面）一起食用。",
       "享受吧！"
@@ -130519,7 +130568,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将冷冻切片的桃子、桃子伏特加或杜松子酒和冰块加入搅拌机中。",
+      "将冷冻桃片、蜜桃伏特加或蜜桃甜酒和冰块放入搅拌机。",
       "充分搅拌直至混合物在搅拌机中均匀且呈奶油状。",
       "根据口味，如果需要，添加更多的冰块或桃子以使其保持一致，或添加更多的伏特加以使其更具流动性。",
       "将其倒在您最喜欢的饮料杯上，并在上面撒上红酒或普罗塞克，使其看起来可爱又美味。"
@@ -130841,7 +130890,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将桃杜松子酒、伏特加、橙汁、橙汁和青柠汁放入摇酒壶中。",
+      "将桃金酒、伏特加、橙汁、橙汁和青柠汁放入摇酒壶中。",
       "加入两把冰块，摇匀直至冷却。",
       "将饮料滤入鸡尾酒杯中。如果需要，可以用桃片装饰。"
     ],
@@ -130934,8 +130983,8 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
-      "加入桃杜松子酒、伏特加和混合酸酒。",
+      "将摇酒壶装满冰块。",
+      "加入桃金酒、伏特加和混合酸酒。",
       "摇匀并滤入小玻璃杯中。",
       "立即上菜。"
     ],
@@ -131372,10 +131421,10 @@
     ],
     "garnishes": [],
     "steps": [
-      "将新鲜姜片放入摇酒器中，轻轻搅拌以释放油脂。",
+      "将新鲜姜片放入摇酒壶中，轻轻搅拌以释放油脂。",
       "将混合的苏格兰威士忌、柠檬汁、蜂蜜糖浆和姜汁利口酒加入摇酒壶中。",
       "在摇酒壶中加入冰块并剧烈摇晃 10-15 秒。",
-      "将混合物双重过滤到装满冰块的短威士忌酒杯中。",
+      "将混合物双重过滤到装满冰块的古典杯中。",
       "将艾雷岛单一麦芽苏格兰威士忌慢慢倒在吧匙子的背面，使其浮在上面。",
       "用一片新鲜生姜装饰即可饮用。"
     ],
@@ -131482,7 +131531,7 @@
       "将融化的巧克力倒在一个小盘子上。",
       "将压碎的拐杖糖倒在另一个盘子上。",
       "首先将香槟杯的边缘浸入巧克力中，然后浸入压碎的拐杖糖中以涂上一层。",
-      "在每个玻璃杯中加入一盎司薄荷杜松子酒，然后在上面倒入香槟或普罗塞克。",
+      "在每个玻璃杯中加入一盎司薄荷金酒，然后在上面倒入香槟或普罗塞克。",
       "上菜前用完整的拐杖糖装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -131694,10 +131743,10 @@
     ],
     "garnishes": [],
     "steps": [
-      "将 Pick a Daisy 鸡尾酒原料放入摇酒器中。",
+      "将 Pick a Daisy 鸡尾酒原料放入摇酒壶中。",
       "加冰（可选）。",
       "用力刮胡子。",
-      "倒入宽碗鸡尾酒杯中享用。"
+      "倒入碟形鸡尾酒杯中享用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -132383,7 +132432,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
+      "将摇酒壶装满冰块。",
       "加入伏特加和菠萝汁。",
       "短暂摇晃并滤入玻璃杯中。",
       "立即上菜。"
@@ -132474,7 +132523,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
+      "将摇酒壶装满冰块。",
       "加入香草伏特加和菠萝汁并短暂摇匀。",
       "滤入小玻璃杯中。",
       "慢慢加入少量石榴糖浆，使其沉到底部。"
@@ -133650,9 +133699,9 @@
     ],
     "garnishes": [],
     "steps": [
-      "第一步是取一个摇酒壶，并在摇壶中装满四分之三的冰块",
-      "第二步是加入石榴汁、伏特加、橙皮秒杀、苏打水和柠檬汁",
-      "然后，盖上摇床并摇动 10-15 秒，或直到看到摇床外部形成冷凝",
+      "第一步是取一个摇酒壶，并在摇酒壶中装满四分之三的冰块",
+      "第二步是加入石榴汁、伏特加、三秒橙酒杀、苏打水和柠檬汁",
+      "盖紧摇酒壶，摇和 10 至 15 秒，或至壶壁凝结水珠。",
       "然后，将菌株倒入冰镇的鸡尾酒杯中",
       "最后加入石榴籽和柠檬皮丝（柠檬皮丝可不加）"
     ],
@@ -133871,7 +133920,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "冷却宽碗鸡尾酒杯或马提尼杯。",
+      "冷却碟形鸡尾酒杯或马提尼杯。",
       "将香草伏特加、Passoã、百香果泥、青柠汁和香草糖浆加入加冰的摇酒壶中。",
       "用力摇晃直至充分冷却。",
       "双重滤入冰镇玻璃杯中。",
@@ -135051,7 +135100,7 @@
       "预先压榨柑橘。",
       "将伏特加、胡萝卜汁、橙汁、青柠汁、姜豆蔻糖浆和少量苏打水/苏打水加入加冰的摇酒壶中。",
       "摇匀。",
-      "倒在一个镶有黑糖粒的短威士忌酒杯上。",
+      "倒在一个镶有黑糖粒的古典杯上。",
       "享受吧！"
     ],
     "stepLanguage": "zh-reference",
@@ -135369,11 +135418,11 @@
     ],
     "garnishes": [],
     "steps": [
-      "将 2.5 厘升鹌鹑蛋清、1.5 厘升柠檬汁、1.5 厘升青柠汁、5 厘升淡奶油、3 厘升糖浆和 5 厘升杜松子酒倒入摇酒壶中。",
+      "将 2.5 厘升鹌鹑蛋清、1.5 厘升柠檬汁、1.5 厘升青柠汁、5 厘升淡奶油、3 厘升糖浆和 5 厘升金酒倒入摇酒壶中。",
       "添加 0.5 cl 橙花水。",
       "干摇（无冰）。",
       "在摇酒壶中加入冰块，再次剧烈摇晃。",
-      "在冷却的柯林斯玻璃中过滤。",
+      "滤入冰镇的柯林斯杯。",
       "加入苏打水并轻轻混合。"
     ],
     "stepLanguage": "zh-reference",
@@ -135579,10 +135628,10 @@
     ],
     "garnishes": [],
     "steps": [
-      "将石灰洗净，切成4块。",
+      "将青柠洗净，切成4块。",
       "将碎片放入玻璃杯中，倒入一汤匙糖。用力压碎到玻璃杯中，直到尽可能完全地提取果汁。",
       "放入覆盆子并轻轻压碎。",
-      "用一层碎冰覆盖石灰糖混合物。",
+      "用一层碎冰覆盖青柠糖混合物。",
       "添加巴西朗姆酒。",
       "盛入短威士忌杯中。"
     ],
@@ -137176,7 +137225,7 @@
     "steps": [
       "将柠檬切成四等分，直接挤入玻璃杯中，确保柠檬皮中的精油接触到玻璃杯。",
       "将迷迭香在双手之间摩擦并扭动，以释放芳香剂，然后将其与冰块一起添加到玻璃杯中。",
-      "加入金巴利和安提卡配方，并加入奎宁水。",
+      "加入金巴利和安提卡配方，并加入汤力水。",
       "用长勺垂直搅拌一次。",
       "迷迭香小枝和柠檬片非常适合装饰。",
       "享受吧！"
@@ -137365,7 +137414,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "在品脱玻璃杯或量杯中搅拌杜松子酒、金巴利酒、柠檬汁和生姜。",
+      "在品脱玻璃杯或量杯中搅拌金酒、金巴利酒、柠檬汁和生姜。",
       "拌入康普茶。",
       "通过细网筛滤入加冰的柯林斯杯中。",
       "用柠檬片装饰。"
@@ -137515,7 +137564,7 @@
     "methods": [
       "muddle"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "平底杯",
     "ingredients": [
       {
         "id": "lime-juice",
@@ -137562,14 +137611,14 @@
     ],
     "garnishes": [],
     "steps": [
-      "掠夺冰。",
+      "准备碎冰。",
       "将薄荷与少许糖和朗姆酒压碎。",
       "榨出青柠汁。",
       "在平底玻璃杯中：",
       "用碎冰填充它。",
       "加入青柠汁和薄荷叶。",
       "添加朗姆酒。",
-      "配上香槟。"
+      "最后补入香槟。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -137622,7 +137671,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "od-rum-and-coke",
@@ -137658,7 +137708,7 @@
     "steps": [
       "将 1 盎司朗姆酒倒入短威士忌杯中。",
       "添加 3 盎司可乐。",
-      "将石灰楔放在玻璃边缘。"
+      "将青柠角放在玻璃边缘。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -138040,7 +138090,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒（或瓶子）充分冷却。",
+      "将金酒（或瓶子）充分冷却。",
       "倒入小玻璃杯中即可享用。"
     ],
     "stepLanguage": "zh-reference",
@@ -139233,7 +139283,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "平底杯",
     "ingredients": [
       {
         "id": "scotch",
@@ -139306,7 +139356,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "od-screamsicle",
@@ -139521,7 +139572,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高球杯",
     "ingredients": [
       {
         "id": "vodka",
@@ -139563,7 +139614,7 @@
     "steps": [
       "在高球杯中装满冰块。",
       "将果汁和伏特加搅拌在一起。",
-      "用石灰装饰。"
+      "用青柠装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -139615,7 +139666,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "od-selendang-mayang",
@@ -139821,7 +139873,7 @@
       "在平底锅上烘烤小茴香种子，直到它们开始变黑。",
       "加入水、糖和黑胡椒，定期搅拌以溶解糖。",
       "煮15分钟，过滤，冷却，这就是小茴香胡椒糖浆。",
-      "根据口味添加菠萝汁、杏仁汁、青柠汁、孜然胡椒糖浆、杜松子酒和一些额外的胡椒。",
+      "根据口味添加菠萝汁、杏仁汁、青柠汁、孜然胡椒糖浆、金酒和一些额外的胡椒。",
       "加入冰块，摇匀。",
       "过滤并立即食用。"
     ],
@@ -140130,8 +140182,8 @@
     "steps": [
       "将碎冰放入高球杯中。",
       "按顺序倒入配料，最后加入雪碧。",
-      "搅拌并用吸管食用。",
-      "用柠檬轮装饰。"
+      "搅拌并配吸管饮用。",
+      "用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -140378,7 +140430,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "品脱杯",
     "ingredients": [
       {
         "id": "extra-lager-style-beer",
@@ -140446,7 +140498,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "od-shembot",
@@ -140488,7 +140541,7 @@
     "garnishes": [],
     "steps": [
       "准备一个装满水的水罐（3/4 杯）。",
-      "将杜松子酒与哈密瓜汁和雀巢咖啡一起倒入水罐中。",
+      "将金酒与哈密瓜汁和雀巢咖啡一起倒入水罐中。",
       "用火柴或打火机点燃瓶子，然后将瓶子放入水罐中。",
       "加冰块食用；）"
     ],
@@ -140742,7 +140795,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "在柯林斯玻璃杯中加入冰块。",
+      "在柯林斯杯中加入冰块。",
       "添加姜汁汽水和柠檬酶，或仅添加 4 盎司姜汁汽水。",
       "添加少许石榴糖浆。",
       "搅拌均匀，并用樱桃装饰。"
@@ -141290,9 +141343,9 @@
     "garnishes": [],
     "steps": [
       "在摇酒壶中加入冰块 1/2-2/3。",
-      "将柠檬汁、杜松子酒和糖浆（可选）加入摇酒壶中。",
+      "将柠檬汁、金酒和糖浆（可选）加入摇酒壶中。",
       "彻底摇匀直至冷却。",
-      "将摇瓶中的内容物倒入装有冰的柯林斯杯中。",
+      "将摇酒壶中的内容物倒入装有冰的柯林斯杯中。",
       "加入覆盆子并装饰。",
       "上面加苏打水",
       "轻轻搅拌。",
@@ -141765,10 +141818,10 @@
     ],
     "garnishes": [],
     "steps": [
-      "将黑豆放入热水中浸泡30分钟。挤压和拉紧。",
+      "将印度藤黄果浸入热水中 30 分钟，挤出汁液并过滤。",
       "取两杯磨碎的新鲜椰子，加入温水混合。",
-      "过滤并除去椰奶。把它放在一边。",
-      "将椰奶放入罐子或搅拌碗中，加入椰子水。",
+      "过滤取出椰奶，放在一旁备用。",
+      "将椰奶放入罐子或搅拌碗中，加入先前滤出的藤黄果浸泡液。",
       "根据需要添加大蒜和青辣椒酱以及盐。",
       "充分混合并存放在冰箱中。",
       "用切碎的香菜叶装饰，冷藏后食用。"
@@ -142043,7 +142096,7 @@
     "garnishes": [],
     "steps": [
       "将一颗樱桃放入两个 4 盎司马提尼酒杯中；放在一边。",
-      "在摇酒壶中，将杜松子酒和伏特加混合。添加冰块至摇酒壶半满；摇晃直至非常冷。",
+      "在摇酒壶中，将金酒和伏特加混合。添加冰块至摇酒壶半满；摇晃直至非常冷。",
       "将伏特加混合物滤入准备好的马提尼杯中。在玻璃杯中倒入柠檬青柠碳酸饮料。"
     ],
     "stepLanguage": "zh-reference",
@@ -142257,9 +142310,9 @@
     "garnishes": [],
     "steps": [
       "将薄荷叶放入摇酒壶中，轻轻搅拌约 30 秒。",
-      "在摇酒器中添加冰块，冰块越大越好，这将产生一些经典的代基里酒状泡沫。",
-      "将杜松子酒、原味糖浆、苦味酒和柠檬汁加入摇酒壶中，盖上盖子并摇晃几秒钟。",
-      "将摇酒壶中的内容物滤入宽碗鸡尾酒杯中，用薄荷叶装饰。"
+      "在摇酒壶中添加冰块，冰块越大越好，这将产生一些经典的代基里酒状泡沫。",
+      "将金酒、原味糖浆、苦味酒和柠檬汁加入摇酒壶中，盖上盖子并摇晃几秒钟。",
+      "将摇酒壶中的内容物滤入碟形鸡尾酒杯中，用薄荷叶装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -143263,7 +143316,7 @@
     "garnishes": [],
     "steps": [
       "沿着玻璃杯的边缘放一片青柠片，然后将其浸入盐中以覆盖边缘。",
-      "在摇酒器中，将龙舌兰酒、罗望子酱、青柠汁、原味糖浆、辣椒粉和冰混合。",
+      "在摇酒壶中，将龙舌兰酒、罗望子酱、青柠汁、原味糖浆、辣椒粉和冰混合。",
       "充分摇匀 15-20 秒，直至混合物冷却。",
       "滤入准备好的装满冰块的玻璃杯中。",
       "用青柠片装饰即可饮用。"
@@ -144365,7 +144418,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将摇酒器装满冰块。",
+      "将摇酒壶装满冰块。",
       "添加香草伏特加、草莓利口酒和爱尔兰奶油。",
       "充分摇匀并滤入小玻璃杯中。",
       "立即上菜。"
@@ -144804,8 +144857,8 @@
     ],
     "garnishes": [],
     "steps": [
-      "在搅拌机中加入草莓、龙舌兰酒、青柠汁、橙皮秒、蜂蜜和冰。",
-      "脉冲混合物直至光滑。",
+      "将草莓、龙舌兰酒、青柠汁、三秒橙酒、蜂蜜和冰块放入搅拌机。",
+      "用脉冲模式搅打至顺滑。",
       "品尝并根据需要添加额外的龙舌兰酒或甜味剂。",
       "倒入玻璃杯中即可享用。"
     ],
@@ -144865,7 +144918,7 @@
     "methods": [
       "build"
     ],
-    "glass": "按来源原文选杯",
+    "glass": "高杯",
     "ingredients": [
       {
         "id": "mint",
@@ -144979,7 +145032,8 @@
       "status": "reference",
       "aligned": true,
       "missing": []
-    }
+    },
+    "glassNote": "按本版本步骤的明确杯名整理。"
   },
   {
     "id": "od-strawberry-saquerinha",
@@ -146294,7 +146348,7 @@
     "garnishes": [],
     "steps": [
       "将一些石榴糖浆倒入玻璃杯底部，然后慢慢地倒入一些冰块。放在一边。",
-      "在装有冰块的摇摇杯中，将桃杜松子酒和菠萝汁混合。摇匀。",
+      "在装有冰块的摇摇杯中，将桃金酒和菠萝汁混合。摇匀。",
       "慢慢地倒入石榴糖浆，几乎充满顶部。",
       "在另一个装有冰块的摇动玻璃杯中，将伏特加和蓝柑橘酒混合。摇匀并小心地铺在上面。",
       "用橙片和樱桃装饰。"
@@ -146684,7 +146738,7 @@
     "garnishes": [],
     "steps": [
       "将冰块加入摇酒壶中并混合成分。",
-      "将混合物滤入宽碗鸡尾酒杯中。",
+      "将混合物滤入碟形鸡尾酒杯中。",
       "用青柠角装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -147632,7 +147686,7 @@
     "steps": [
       "将配料放入装满冰块的高球杯中混合。",
       "搅拌。",
-      "用柠檬轮装饰。"
+      "用柠檬片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -147747,7 +147801,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "在装有冰块的摇摇杯中，将伏特加、威士忌、黑醋栗酒、蓝莓杜松子酒和原味糖浆混合。摇匀。",
+      "在装有冰块的摇摇杯中，将伏特加、威士忌、黑醋栗酒、蓝莓金酒和原味糖浆混合。摇匀。",
       "将混合物滤入加冰的玻璃杯中，并在上面加入柠檬苏打水。",
       "撒上一点百加得 151 或任何超标朗姆酒并点燃。"
     ],
@@ -147859,9 +147913,9 @@
     ],
     "garnishes": [],
     "steps": [
-      "将杜松子酒、绿查特酒、黑樱桃利口酒和青柠汁加入加冰的摇酒壶中。",
+      "将金酒、绿查特酒、黑樱桃利口酒和青柠汁加入加冰的摇酒壶中。",
       "用力摇晃直至非常冷。",
-      "滤入冰镇的宽碗鸡尾酒杯中。",
+      "滤入冰镇的碟形鸡尾酒杯中。",
       "如果需要，可以用白兰地樱桃装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -147978,7 +148032,7 @@
       "在玻璃杯中装满冰块。",
       "将朗姆酒和青柠汁加入玻璃杯中。",
       "将姜汁啤酒倒在上面，然后倒入苦味酒。",
-      "用石灰轮装饰。"
+      "用青柠片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -148079,12 +148133,12 @@
     ],
     "garnishes": [],
     "steps": [
-      "弄湿高球杯的边缘。并将其浸入粗盐中。",
-      "将边缘浸入粗盐中。",
-      "将玻璃杯装满冰块。",
-      "然后加入杜松子酒和柚子汁。",
-      "轻轻搅拌混合。",
-      "用柚子片装饰。"
+      "润湿高球杯口，蘸粗盐。",
+      "将杯口均匀蘸上粗盐。",
+      "杯中加满冰块。",
+      "倒入金酒和西柚汁。",
+      "轻轻搅匀。",
+      "用西柚片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -148321,7 +148375,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "使用摇酒器与冰块混合，滤入小碗中，喷洒 1/2 佛手柑香水。",
+      "使用摇酒壶与冰块混合，滤入小碗中，喷洒 1/2 佛手柑香水。",
       "玻璃器皿：杯子。",
       "百里香和蜜饯杏馅。"
     ],
@@ -148639,7 +148693,7 @@
     "garnishes": [],
     "steps": [
       "收集原料。",
-      "将冰块、杜松子酒、柠檬汁和原味糖浆放入柯林斯玻璃杯中。",
+      "将冰块、金酒、柠檬汁和原味糖浆放入柯林斯杯中。",
       "充分搅拌。",
       "上面加苏打水。",
       "可选：用樱桃或柠檬片装饰",
@@ -149939,7 +149993,7 @@
     "garnishes": [],
     "steps": [
       "将所有材料加冰搅拌。",
-      "滤入冰镇的宽碗鸡尾酒杯中。"
+      "滤入冰镇的碟形鸡尾酒杯中。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "alcoholic",
@@ -150714,7 +150768,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将威士忌、桃子杜松子酒和椰子朗姆酒放入小玻璃杯中混合。",
+      "将威士忌、桃子金酒和椰子朗姆酒放入小玻璃杯中混合。",
       "在另一个玻璃杯中倒入少量能量饮料。",
       "将注射液放入能量饮料中并立即饮用。"
     ],
@@ -151048,9 +151102,9 @@
     ],
     "garnishes": [],
     "steps": [
-      "制作杜松子酒浸液：将杜松子酒与青柠叶混合。每 2 盎司杜松子酒混合 1 个双开菲尔青柠叶。",
-      "用粗棉布过滤并保留浸过的杜松子酒。",
-      "用搅拌机将浸杜松子酒、其他液体成分和碎冰混合。",
+      "制作金酒浸液：将金酒与青柠叶混合。每 2 盎司金酒混合 1 个双开菲尔青柠叶。",
+      "用粗棉布过滤并保留浸过的金酒。",
+      "用搅拌机将浸金酒、其他液体成分和碎冰混合。",
       "盛入精美玻璃杯中，配上青柠片、开菲尔叶和少许肉豆蔻作为装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -151728,7 +151782,7 @@
       "可选：在玻璃杯边缘涂上盐。",
       "将青柠汁、橙汁和龙舌兰糖浆加入加冰的摇酒壶中。",
       "短暂摇匀，滤入加有新鲜冰块的玻璃杯中。",
-      "如果需要的话，在上面加苏打水，并用石灰轮装饰。"
+      "如果需要的话，在上面加苏打水，并用青柠片装饰。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -153748,7 +153802,7 @@
     "steps": [
       "将所有材料洗净，然后在锅中烧开水，将所有材料放入wedang uwuh中。",
       "将 wedang uwuh 煮沸，直至沸水呈深红色。",
-      "关火，等到温开水浓了。放入茶壶中，加入蜂蜜混合物直至充分混合。趁热食用。"
+      "关火，等到温开水浓了。放入茶壶中，加入蜂蜜混合物直至充分混合。趁热饮用。"
     ],
     "stepLanguage": "zh-reference",
     "alcoholic": "non-alcoholic",
@@ -154616,7 +154670,7 @@
     "garnishes": [],
     "steps": [
       "将椰奶、龙舌兰酒、橙皮酒、青柠汁和冰放入搅拌机中混合。搅拌直至光滑。",
-      "用石灰楔子镶边玻璃，并浸入砂糖中。",
+      "用青柠角子镶边玻璃，并浸入砂糖中。",
       "倒入玻璃杯中，用青柠和蔓越莓装饰。"
     ],
     "stepLanguage": "zh-reference",
@@ -155037,7 +155091,7 @@
     ],
     "garnishes": [],
     "steps": [
-      "将咖啡利口酒和伏特加倒入装满冰块的短威士忌酒杯中。",
+      "将咖啡利口酒和伏特加倒入装满冰块的古典杯中。",
       "将鲜奶油浮在上面，慢慢搅拌。"
     ],
     "stepLanguage": "zh-reference",

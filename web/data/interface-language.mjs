@@ -11,6 +11,76 @@ export const interfacePairs = `微醺手册|Sip & Find
 选材|Mix
 选材调酒|Mix with what you have
 选好手边的材料，让下一杯灵感自然发生。|Pick the ingredients you have and find your next drink.
+在配方详情展开“配方对照”，可切换同名版本或选两至四份同系列变体进行对比。|Expand Compare in a recipe to switch versions or compare two to four variations.
+酒柜、收藏、调酒记录和个人配方保存在当前设备，可导出备份。匹配时会核对酒柜里的已知余量，未知数量会单独提示。|Your bar, favorites, journal and recipes stay on this device. You can export a backup. Matches check known stock and flag unconfirmed amounts.
+勾选后点击“收入酒柜”，按清单中的毫升数补充已记录的容量。未标量或单位不同的材料请在酒柜核对。|Select purchases and add them to your bar to credit the volumes listed. Verify unknown or incompatible units in your bar.
+先干摇|Dry shake first
+干摇后加冰|Dry shake before ice
+冰型|Ice type
+使用碎冰|Use crushed ice
+此版本需要碎冰|This version calls for crushed ice
+先不加冰摇和，再加入冰块摇和一次|Shake first without ice, then shake again with ice
+先在杯中加冰，再倒入原料|Add ice to the glass before pouring
+先搅拌使糖溶解，再摇和|Stir to dissolve the sugar before shaking
+加入原料后拖动摇酒壶往返摇和|Add ingredients, then drag the shaker back and forth
+加料后轻搅，或拖动搅拌棒|Stir gently after adding ingredients, or drag the spoon
+按配方加入所需原料和冰后再搅拌|Add the required ingredients and ice before stirring
+按配方加入所需原料和冰后再摇和|Add the required ingredients and ice before shaking
+用量或单位待确认，保留原值|Check the original amount or unit
+按整批实倒量评分|Scored by actual batch totals
+原方未标明液量|Liquid volume not specified
+酒柜已更新|Bar updated
+撤销更新|Undo update
+今日推荐|Today's pick
+换一杯|Another
+种类齐全|All types on hand
+补料灵感|Restock ideas
+材料及用量充足|Enough in stock
+差一种|One short
+现在能做|Can make
+只差一种|One short
+存入酒柜|Save bar
+已记录的余量会与配方用量比较。未填数量或单位无法换算时，结果会提示确认。不会自动扣减。|Recipes are checked against recorded amounts. Confirm any unknown quantities. Stock is not deducted automatically.
+已知库存只补差额，替代材料默认采用首选。|Only the shortfall is added for known quantities. Alternatives default to the first option.
+余量待确认|Check amounts
+余量不足|Short on stock
+配方对照|Compare
+本配方|Recipe
+待确认|Check
+已用完|Used up
+充足|Enough
+照着做|Follow steps
+模拟练习|Practice
+配方匹配|Recipe match
+练习分|Practice score
+按最近查看的时间排序。|Most recently viewed first.
+按种类和已知库存筛选，未记余量的材料需自行确认。|Matches ingredients and known stock. Check unrecorded quantities.
+只差一种材料或余量不足的配方。|Missing or short on just one ingredient.
+查看模糊匹配 · 保留酒名和做法|See near matches with the same name and method filters
+杯中轻搅|Stir in glass
+杯内轻搅|Stir in glass
+先加冰|Ice first
+先冰后酒|Ice before pouring
+先搅拌再摇和|Stir before shaking
+加料后搅拌|Stir after adding ingredients
+加料后摇和|Shake after adding ingredients
+搅拌后摇和|Stir then shake
+分层后勿搅拌|Keep layers separate
+恢复单杯|Use one glass
+整批配料|Whole batch
+冰按每杯|Ice per glass
+操作核对|Technique
+暂无可评动作|No tracked actions
+混合时机|Mixing order
+缺少调制用冰|Add ice
+整批计量，冰按每杯加|Measure the batch and add ice per glass
+容量不足，请分杯或换杯|Split the batch or use a larger glass
+按整批总量倒入，画面显示其中一杯。|Pour the total amount. One serving is shown.
+每杯可装|Available per glass
+来源未标份数，按原方倍数练习。|Servings unspecified. Follow the recipe multiplier.
+配方匹配按选料 45% 和用量 55% 计算。某项严重不足或过量会限制最高分，缺失计量项时最高 55 分。适量或补满只核对种类，装饰不扣分。|Ingredients count for 45% and quantities for 55%. Major dose errors cap the score. A missing measured ingredient limits it to 55. Top-ups and unspecified amounts count by type. Garnish is optional.
+练习还核对有依据的手法、用冰和顺序，每遗漏一项按比例扣分，合计最多扣配方分的 25%。仅在操作产生混合或点击杯中轻搅后计入手法。无法测量用量时只报告选料、杯型及独立操作提示。|Practice checks documented technique, ice and order. Missed actions cost up to 25% of the match score. Mix the contents or use Stir in glass. Without measures you get ingredient, glass and separate technique feedback.
+按对应版本核对杯型，选错最多扣 5 分。分杯时输入整批用量，按总量打分，画面显示均分后的一杯。加冰按每杯计算。不评价实际口感。|Glassware costs at most 5 points. Split pours are measured and scored by batch. The preview shows one glass with ice per serving. Taste is not assessed.
 试调|Lab
 调酒实验台|Cocktail Lab
 试调模式|Lab mode
@@ -33,7 +103,6 @@ export const interfacePairs = `微醺手册|Sip & Find
 杯型参考待核对|Glassware reference unavailable
 选料与杯型|Ingredients and glassware
 原方用量以定性说明为主。|The recipe describes amounts qualitatively.
-杯型按对应版本的参考核对，选错最多扣 5 分。杯型参考待核对时按选料与用量评分。|Glassware is graded against the recipe version, with a deduction of up to 5 points. When no glass is specified, scoring uses ingredients and amounts.
 目标份数|Target servings
 目标用量进度|Progress toward target amount
 所选原料没有对应的必需用量。|The selected ingredient has no required amount in the target recipe.
@@ -155,7 +224,6 @@ export const interfacePairs = `微醺手册|Sip & Find
 删除酒柜|Delete bar
 默认酒柜|Default bar
 家中酒柜|Home bar
-数量仅作为备料记录；当前匹配检查是否拥有，不检查剩余量或自动扣减。|Amounts are for stock tracking. Recipe matching checks availability only.
 用当前选材更新酒柜|Update bar from selection
 载入酒柜并去选材|Load bar and pick ingredients
 添加已有材料|Add an ingredient
@@ -215,7 +283,6 @@ export const interfacePairs = `微醺手册|Sip & Find
 装饰与备注|Garnish and notes
 保存个人配方|Save personal recipe
 我的采购清单|My shopping list
-勾选代表已购，点击“收入酒柜”才会更新库存。清单数量按所加入的配方累加，冰块及适量材料保留说明。|Check off purchases, then use Add to bar to update your stock. Amounts are summed across recipes. Ice and open-ended quantities keep their notes.
 手动添加材料|Add an ingredient manually
 选择一种材料|Choose an ingredient
 添加|Add
@@ -252,10 +319,8 @@ export const interfacePairs = `微醺手册|Sip & Find
 按规格选材|Select by ingredient style
 白朗姆、金朗姆、黑朗姆等规格分开选择。搜索品牌可找到对应规格，原方写法保留在配方详情。旧版未细分库存可在选材页重新确认。|Select white, gold and dark rum separately. Search a brand to find its style. Recipe details show the original wording. Update older stock entries on the mixing screen.
 比较配方|Compare recipes
-配方详情可切换同名版本，展开同系列变体后也能挑选两至四份对比。|Switch versions from recipe details or compare two to four variants from a series.
 选好原料后可定量倒入，也可按住连续倒入。松手就停，每次记录实际倒入量。可选择杯型并拖动画面转动视角，最多偏离正面 45°。液体可分层，搅拌或摇和后逐渐混合。|Pour a fixed amount or hold to pour continuously. Release to stop. Every pour records the actual amount. Pick a glass and drag to rotate the view up to 45°. Liquids can layer and blend as you stir or shake.
 个人资料|Personal data
-酒柜、收藏、调酒记录和个人配方保存在当前设备，可导出备份。匹配按是否具备材料判断，库存数量用于记录。|Your bar, favorites, mixing log and personal recipes stay on this device and can be exported. Matching uses ingredient availability.
 未能打开外部浏览器。|Could not open the external browser.
 已按当前材料和做法更新配方。|Updated recipes for the selected ingredients and methods.
 已载入酒柜，做法选择保留。|Bar loaded. Your selected methods are retained.
@@ -434,8 +499,6 @@ IBA 官网版本|IBA website version
 对照常见配方|Compare with classic recipes
 配方匹配与评分|Recipe match and score
 评分规则|Scoring rules
-能比较用量时，总分由选料 65% 与用量 35% 组成。选料看缺料和多加项，用量按原方数值或范围比较，多加的液体也会扣用量分。标注份数的配方按每份核对，只有比例的配方按比例核对。|The score is 65% ingredients and 35% amounts when amounts are comparable. Missing and extra ingredients affect the ingredient score. Amounts, including extra liquids, are checked against the source. Measures are compared per serving or by ratio.
-原方写“适量”或“补满”的材料按种类核对。可选装饰与适量冰块不要求加入。吧匙、dash、滴等按各自单位核对。|Open-ended amounts and top-ups are checked by ingredient. Optional garnishes and ice as needed are optional. Barspoons, dashes and drops keep their own units.
 摇酒壶|Shaker
 搅拌杯|Mixing glass
 原杯|Serving glass
