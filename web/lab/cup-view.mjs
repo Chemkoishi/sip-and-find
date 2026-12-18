@@ -144,13 +144,13 @@ export class CupView {
     this.setLayers(contents.layers);
     this.rememberDrop(effect);
     this.physics.setVolume(contents.visibleMl);
+    this.physics.volume=this.physics.targetVolume;
     this.air.add(effect.look,effect.visibleMl,performance.now());
     const settled=!this.canAnimate();
     if(this.tool==='shake'&&!settled){
       this.openUntil=performance.now()+570;
       this.physics.sealed=false;
     }
-    if(settled)this.physics.volume=this.physics.targetVolume;
     this.physics.add({...effect,settled});
     if(settled){this.physics.settleIce();this.paint();}
     else this.wake(2350);
@@ -180,22 +180,23 @@ export class CupView {
     this.rememberDrop(effect);
     const preview=layersWithStream(committed,effect);
     this.layers=preview.layers;
-    this.stream={effect,layer:preview.stream,lastDrip:-Infinity,lastEmissionMl:0,lastGasMl:0,lastFeed:performance.now(),rate:0};
+    this.stream={effect,layer:preview.stream,baselineMl:preview.baselineMl,lastDrip:-Infinity,
+      lastEmissionMl:0,lastMl:0,lastFeed:performance.now(),rate:0};
   }
 
   feedStream(ml,total){
     const stream=this.stream;
     if(!stream)return;
     const now=performance.now();
-    const added=Math.max(0,ml-stream.layer.ml);
+    const added=Math.max(0,ml-stream.lastMl);
     const instantaneous=added/Math.max(0.016,(now-stream.lastFeed)/1000);
     stream.rate=stream.rate*0.4+instantaneous*0.6;
     stream.lastFeed=now;
-    stream.layer.ml=ml;
+    stream.layer.ml=stream.baselineMl+ml;
     this.physics.setVolume(total);
     this.physics.volume=this.physics.targetVolume;
-    this.air.add(stream.effect.look,Math.max(0,ml-stream.lastGasMl),now);
-    stream.lastGasMl=ml;
+    this.air.add(stream.effect.look,added,now);
+    stream.lastMl=ml;
     if(!this.canAnimate()){
       this.paint();
       return;
@@ -211,7 +212,7 @@ export class CupView {
 
   endStream(contents,ml){
     if(this.stream){
-      this.air.add(this.stream.effect.look,Math.max(0,ml-this.stream.lastGasMl),performance.now());
+      this.air.add(this.stream.effect.look,Math.max(0,ml-this.stream.lastMl),performance.now());
     }
     this.contents=contents;
     this.setLayers(contents.layers);
@@ -384,7 +385,7 @@ export class CupView {
       if(elapsed>=1)this.setLayers([this.mixing.target]);
       else this.mixing.progress=elapsed*elapsed*(3-2*elapsed);
     }
-    const streamSample=!this.reduced&&this.stream?.layer.ml>0?this.dropSample:null;
+    const streamSample=!this.reduced&&this.stream?.lastMl>0?this.dropSample:null;
     const showingGauge=!this.transfer&&this.tool==='cup';
     const occupied=showingGauge?this.physics.occupiedVolume():0;
     const displaced=showingGauge?Math.max(0,Math.round(occupied-this.physics.volume)):0;

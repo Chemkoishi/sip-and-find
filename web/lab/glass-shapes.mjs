@@ -19,7 +19,6 @@ const shapes=[
   {id:'snifter',name:'白兰地杯',capacity:340,profile:[[59,37],[79,45],[111,61],[143,67],[165,59],[183,35],[193,8]],rounded:true,wall:2.1,stand:[224,44]}
 ];
 
-const resolution=128;
 const clamp=(value,low,high)=>Math.min(high,Math.max(low,value));
 
 export function glassRadius(glass,y,profile=glass.profile){
@@ -81,8 +80,9 @@ function makeBands(glass){
   let cumulative=0;
   for(let i=1;i<cuts.length;i++){
     const bottom=cuts[i-1],top=cuts[i],lower=glassRadius(glass,bottom),upper=glassRadius(glass,top);
-    bands.push({top,bottom,lower,slope:(upper-lower)/(bottom-top),cumulative});
-    cumulative+=frustum(bottom-top,lower,upper);
+    const end=cumulative+frustum(bottom-top,lower,upper);
+    bands.push({top,bottom,lower,slope:(upper-lower)/(bottom-top),cumulative,end});
+    cumulative=end;
   }
   return {bands,mlPerUnit:glass.capacity/cumulative};
 }
@@ -94,22 +94,6 @@ export function volumeAtLevel(glass,y){
   const height=band.bottom-y;
   const upper=band.lower+height*band.slope;
   return (band.cumulative+frustum(height,band.lower,upper))*glass.mlPerUnit;
-}
-
-function makeLevels(glass){
-  const levels=new Float32Array(resolution+1);
-  levels[0]=glass.floor;
-  levels[resolution]=glass.fillTop;
-  for(let i=1;i<resolution;i++){
-    const target=glass.capacity*i/resolution;
-    let top=glass.fillTop,bottom=glass.floor;
-    for(let pass=0;pass<17;pass++){
-      const y=(top+bottom)/2;
-      if(volumeAtLevel(glass,y)>target)top=y;else bottom=y;
-    }
-    levels[i]=(top+bottom)/2;
-  }
-  return levels;
 }
 
 function withLevels(shape){
@@ -124,7 +108,7 @@ function withLevels(shape){
   // into stage half-widths and back into their displaced volume in mL.
   const halfUnitsPerMm=Math.cbrt(Math.PI/(1000*glass.mlPerUnit))/2;
   const contact=glass.stand??[shellFloor,shellBottomHalf];
-  return {...glass,shellProfile,shellFloor,shellMaxHalf,contact,halfUnitsPerMm,levels:makeLevels(glass)};
+  return {...glass,shellProfile,shellFloor,shellMaxHalf,contact,halfUnitsPerMm};
 }
 
 export const glasses=shapes.map(withLevels);
@@ -137,10 +121,15 @@ export const glassById=id=>byId.get(id)??byId.get(DEFAULT_GLASS);
 export const isServingGlass=id=>byId.has(id);
 
 export function liquidLevel(glass,volume){
-  const index=clamp(volume/glass.capacity,0,1)*resolution;
-  const lower=Math.floor(index);
-  if(lower>=resolution)return glass.levels[resolution];
-  return glass.levels[lower]+(glass.levels[lower+1]-glass.levels[lower])*(index-lower);
+  if(volume<=0)return glass.floor;
+  if(volume>=glass.capacity)return glass.fillTop;
+  const units=volume/glass.mlPerUnit;
+  const band=glass.bands.find(item=>units<=item.end)??glass.bands.at(-1);
+  const inside=units-band.cumulative,{lower,slope}=band;
+  // Within a band, r³ grows by 3 * slope * volume. Dividing by the
+  // frustum's mean area also works when the walls are nearly vertical.
+  const upper=Math.cbrt(lower**3+3*slope*inside);
+  return band.bottom-3*inside/(lower*lower+lower*upper+upper*upper);
 }
 
 export function glassHasRoom(glass,milliliters){

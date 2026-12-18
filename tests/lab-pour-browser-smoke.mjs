@@ -3,7 +3,7 @@ import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {dragTool,enterTool} from './lab-tool-gestures.mjs';
 import {GlassProjection,boundedView,VESSEL_FRAME} from '../web/lab/glass-view.mjs';
-import {STAGE,glassById,glassRadius,liquidLevel,toolGlasses} from '../web/lab/glass-shapes.mjs';
+import {STAGE,glassById,glassRadius,liquidLevel,toolGlasses,volumeAtLevel} from '../web/lab/glass-shapes.mjs';
 import {liquidCapacity} from '../web/lab/liquid-volume.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.SIP_PLAYWRIGHT_MODULE||'playwright');
@@ -95,6 +95,36 @@ try{
     assert.equal(await ml(desktop),41.25);
     assert.equal(await ml(desktop,'#lab-volume'),41.25);
     assert.match(await get(desktop,'#lab-pours').innerText(),/41\.25 mL/);
+  });
+  await verify('尖底杯的少量倒入和 1 比 2 加量按体积显示，换杯后液量一致',async()=>{
+    await desktop.emulateMedia({reducedMotion:'reduce'});
+    await click(desktop,'[data-lab-action="reset"]');
+    const selector=get(desktop,'#lab-glass'),canvas=get(desktop,'#lab-canvas');
+    const martini=glassById('martini'),collins=glassById('collins');
+    const level=async()=>Number(await canvas.getAttribute('data-liquid-level'));
+    const checkVolume=async(glass,expected)=>{
+      const measured=volumeAtLevel(glass,await level());
+      assert.ok(Math.abs(measured-expected)<0.025,`${glass.id}: ${measured} mL vs ${expected} mL`);
+      assert.equal(await ml(desktop,'#lab-volume'),expected);
+      return measured;
+    };
+    await selector.selectOption(martini.id);
+    await fixed(desktop,'base','bourbon',0.35);
+    await checkVolume(martini,0.35);
+    await fixed(desktop,'base','bourbon',29.65);
+    const small=await checkVolume(martini,30);
+    const smallHeight=martini.floor-await level();
+    await get(desktop,'.lab-station').screenshot({path:'test-output/lab-liquid-proportion-30ml.png'});
+    await fixed(desktop,'base','bourbon',30);
+    const large=await checkVolume(martini,60);
+    assert.ok(Math.abs(large/small-2)<0.003);
+    assert.ok(martini.floor-await level()<smallHeight*1.45);
+    assert.equal(await canvas.getAttribute('data-layers'),'1');
+    await get(desktop,'.lab-station').screenshot({path:'test-output/lab-liquid-proportion-60ml.png'});
+    await selector.selectOption(collins.id);
+    await checkVolume(collins,60);
+    await selector.selectOption(glassById().id);
+    await desktop.emulateMedia({reducedMotion:'no-preference'});
   });
   await verify('杯中不同颜色确实分层，搅拌时像素颜色逐步收敛',async()=>{
     await click(desktop,'[data-lab-action="reset"]');

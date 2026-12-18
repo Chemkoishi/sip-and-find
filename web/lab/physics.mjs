@@ -132,8 +132,9 @@ export class CupPhysics {
     // At the surface, the calibrated volume below that plane equals the
     // measured liquid plus just the part of the ice below the same plane.
     let low=liquid,high=Math.min(this.glass.capacity,liquid+this.solidIceMl);
-    if(this.displacedAt(liquid)<0.001)high=liquid;
-    for(let pass=0;pass<12&&high-low>0.025;pass++){
+    if(this.displacedAt(liquid)===0)high=liquid;
+    const precision=Math.min(0.005,liquid*0.02);
+    for(let pass=0;pass<22&&high-low>precision;pass++){
       const middle=(high+low)/2;
       if(middle-this.displacedAt(middle)<liquid)low=middle;else high=middle;
     }

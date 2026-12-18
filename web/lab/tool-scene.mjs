@@ -1,6 +1,6 @@
 import {STAGE,glassRadius,liquidLevel} from './glass-shapes.mjs';
 import {drawBench,drawVessel} from './cup-scene.mjs';
-import {mixedLayer} from './liquid-layers.mjs';
+import {splitLayersAtVolume} from './liquid-layers.mjs';
 import {opticalSample} from './optics.mjs';
 import {shakerChamber} from './shaker-liquid.mjs';
 import {spoonPoints} from './tool-motion.mjs';
@@ -203,8 +203,12 @@ export function drawTransfer(ctx,transfer,data,volume,time){
   drawBench(ctx,to);
   ctx.save();
   frameVessels(ctx);
-  transferVessel(ctx,from,data,source,volume*(1-poured),transfer.displacedMl*(1-poured),fromTool,ease(progress/0.25));
-  transferVessel(ctx,to,data,target,volume*poured,transfer.displacedMl*poured,toTool,1-ease((progress-0.77)/0.23));
+  const remaining=volume*(1-poured);
+  const layers=splitLayersAtVolume(data.layers,remaining);
+  transferVessel(ctx,from,{...data,layers:layers.source},source,remaining,
+    transfer.displacedMl*(1-poured),fromTool,ease(progress/0.25));
+  transferVessel(ctx,to,{...data,layers:layers.receiver},target,volume-remaining,
+    transfer.displacedMl*poured,toTool,1-ease((progress-0.77)/0.23));
   if(fromTool==='stir'&&approach<1){
     ctx.save();transform(ctx,source);ctx.globalAlpha=1-approach;
     ctx.translate(0,-58*approach);
@@ -217,9 +221,8 @@ export function drawTransfer(ctx,transfer,data,volume,time){
     ctx.restore();
   }
   const streamStrength=Math.sin(Math.PI*poured);
-  const combined=streamStrength>0.01?mixedLayer(data.layers):null;
-  if(combined){
-    const {rgb,alpha}=opticalSample(combined.optics,0.91);
+  if(streamStrength>0.01&&layers.outlet){
+    const {rgb,alpha}=opticalSample(layers.outlet.optics,0.91);
     ctx.save();ctx.lineCap='round';ctx.beginPath();ctx.moveTo(spout.x,spout.y);
     ctx.quadraticCurveTo(spout.x+28,spout.y+3,receiver.x,receiver.y+6);
     ctx.strokeStyle=`rgba(${rgb.map(Math.round).join(',')},${Math.min(0.96,alpha+0.29)})`;
