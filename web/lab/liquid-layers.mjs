@@ -1,3 +1,5 @@
+import {opticForColor} from './optics.mjs';
+
 export const MAX_LIQUID_LAYERS=8;
 export const paints=[
   [184,218,202],[231,236,219],[231,171,75],[178,103,67],[239,116,81],
@@ -8,6 +10,14 @@ export const paints=[
 const isLiquid=effect=>effect?.phase==='liquid'&&effect.visibleMl>0;
 const toLayer=effect=>({ml:effect.visibleMl,density:effect.density??1,
   optics:effect.look?.optics??opticForColor(paints[effect.color]??paints[0])});
+const layerTolerance=1e-9;
+
+function sameLiquid(first,second){
+  if(!first||Math.abs(first.density-second.density)>layerTolerance)return false;
+  const a=first.optics,b=second.optics;
+  return a===b||(Math.abs(a.haze-b.haze)<=layerTolerance&&a.absorption.every((value,index)=>
+    Math.abs(value-b.absorption[index])<=layerTolerance&&Math.abs(a.scatter[index]-b.scatter[index])<=layerTolerance));
+}
 
 export function mixedLayer(layers) {
   let ml=0, density=0, haze=0;
@@ -27,7 +37,12 @@ export function mixedLayer(layers) {
 }
 
 function boundedLayers(layers,limit) {
-  const result=[...layers].sort((a,b)=>b.density-a.density);
+  const result=[];
+  for(const layer of [...layers].sort((a,b)=>b.density-a.density)){
+    const previous=result.at(-1);
+    if(sameLiquid(previous,layer))result[result.length-1]={...previous,ml:previous.ml+layer.ml};
+    else result.push(layer);
+  }
   while(result.length>limit){
     let best=0;
     for(let index=1;index<result.length-1;index++){
@@ -55,10 +70,35 @@ export function liquidLayers(effects,mixedThrough=0) {
 
 export function layersWithStream(layers,effect) {
   const stream={...toLayer(effect),ml:0};
-  const committed=boundedLayers(layers,MAX_LIQUID_LAYERS-1);
-  let index=committed.findIndex(layer=>layer.density<stream.density);
+  const lighterThanStream=layer=>layer.density<stream.density-layerTolerance;
+  let committed=boundedLayers(layers,MAX_LIQUID_LAYERS);
+  let index=committed.findIndex(lighterThanStream);
   if(index<0)index=committed.length;
+  const previous=committed[index-1];
+  if(sameLiquid(previous,stream)){
+    stream.ml=previous.ml;
+    committed[index-1]=stream;
+    return {layers:committed,stream,baselineMl:previous.ml};
+  }
+  if(committed.length===MAX_LIQUID_LAYERS){
+    committed=boundedLayers(committed,MAX_LIQUID_LAYERS-1);
+    index=committed.findIndex(lighterThanStream);
+    if(index<0)index=committed.length;
+  }
   committed.splice(index,0,stream);
-  return {layers:committed,stream};
+  return {layers:committed,stream,baselineMl:0};
 }
-import {opticForColor} from './optics.mjs';
+
+// Layers are ordered from the bottom. The source retains its lower volume
+// while lighter liquid at the top moves into the receiving vessel first.
+export function splitLayersAtVolume(layers,remainingMl){
+  const source=[],receiver=[];
+  let remaining=Math.max(0,remainingMl);
+  for(const layer of layers){
+    const kept=Math.min(remaining,layer.ml),moved=layer.ml-kept;
+    if(kept>0)source.push(kept===layer.ml?layer:{...layer,ml:kept});
+    if(moved>0)receiver.push(moved===layer.ml?layer:{...layer,ml:moved});
+    remaining-=kept;
+  }
+  return {source,receiver,outlet:source.at(-1)??receiver[0]};
+}

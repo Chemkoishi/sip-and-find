@@ -6,7 +6,7 @@ import {servingGlassOptions} from '../web/lab/serving-glass.mjs';
 import {glassHasRoomForIce,iceHalfHeight,iceHalfWidth,iceShapeByCode,iceShapeById} from '../web/lab/ice-shapes.mjs';
 import {CupPhysics,MAX_PARTICLES,MAX_CUP_PARTICLES,MAX_BUBBLES,MAX_ICE_BODIES,glassHalfWidth,SCENE} from '../web/lab/physics.mjs';
 import {createPourMeter,readPour} from '../web/lab/pour-meter.mjs';
-import {liquidLayers,mixedLayer,layersWithStream,MAX_LIQUID_LAYERS,paints} from '../web/lab/liquid-layers.mjs';
+import {liquidLayers,mixedLayer,layersWithStream,splitLayersAtVolume,MAX_LIQUID_LAYERS,paints} from '../web/lab/liquid-layers.mjs';
 import {blendOptics,liquidAppearance,opticalSample} from '../web/lab/optics.mjs';
 import {AirEffects,airIngredients} from '../web/lab/air-effects.mjs';
 import {visualDose} from '../web/lab/ingredients.mjs';
@@ -224,6 +224,13 @@ test('按视觉密度叠层，搅拌逐渐靠近加权颜色，后倒入的液�
   assert.equal(preview.layers.length,MAX_LIQUID_LAYERS);
   assert.equal(mixedLayer(preview.layers).ml,141);
   assert.equal(mixedLayer(capped).ml,128);
+  const same=effect(30,0.95,2),once=liquidLayers([same]);
+  const refill=layersWithStream(once,same);
+  assert.equal(refill.baselineMl,30);
+  refill.stream.ml=refill.baselineMl+30;
+  assert.deepEqual(refill.layers.map(layer=>layer.ml),[60]);
+  assert.deepEqual(once.map(layer=>layer.ml),[30]);
+  assert.deepEqual(liquidLayers([same,same]).map(layer=>layer.ml),[60]);
 });
 
 test('清澈基酒、琥珀酒和果汁保留不同透光效果，清水确实稀释混色',()=>{
@@ -341,17 +348,34 @@ test('标准器型保留直壁、浅碟和 V 形特征，杯间冰块体积采�
 });
 
 test('刻度与空杯体积互算，窄杯的同量液体柱更高',()=>{
-  for(const glass of glasses){
+  for(const glass of [...glasses,...Object.values(toolGlasses)]){
     assert.equal(volumeAtLevel(glass,glass.floor),0);
     assert.equal(volumeAtLevel(glass,glass.fillTop),glass.capacity);
-    for(const fraction of [0.01,0.1,0.33,0.6,0.92,1]){
-      const ml=glass.capacity*fraction;
-      assert.ok(Math.abs(volumeAtLevel(glass,liquidLevel(glass,ml))-ml)<0.3,glass.id);
+    const portions=[0.01,0.1,0.35,0.79,1,2,7,30,60].filter(ml=>ml<glass.capacity);
+    for(const ml of [...portions,...[0.1,0.33,0.6,0.92,1].map(fraction=>glass.capacity*fraction)]){
+      assert.ok(Math.abs(volumeAtLevel(glass,liquidLevel(glass,ml))-ml)<0.000001,`${glass.id} ${ml} mL`);
     }
   }
   const rocks=glassById('rocks'),collins=glassById('collins'),coupe=glassById('coupe');
   assert.ok(collins.floor-liquidLevel(collins,60)>(rocks.floor-liquidLevel(rocks,60))*1.2);
   assert.ok(coupe.floor-liquidLevel(coupe,30)>liquidLevel(coupe,90)-liquidLevel(coupe,120));
+});
+
+test('分层液体从上层流出，转移中每种液体的毫升数守恒',()=>{
+  const dense={ml:20,optics:liquidAppearance('grenadine').optics};
+  const light={ml:60,optics:liquidAppearance('gin').optics};
+  const original=[dense,light];
+  const early=splitLayersAtVolume(original,70);
+  assert.deepEqual(early.source.map(layer=>layer.ml),[20,50]);
+  assert.deepEqual(early.receiver.map(layer=>layer.ml),[10]);
+  assert.equal(early.receiver[0].optics,light.optics);
+  assert.equal(early.outlet.optics,light.optics);
+  const late=splitLayersAtVolume(original,7.3);
+  assert.deepEqual(late.source.map(layer=>layer.ml),[7.3]);
+  assert.deepEqual(late.receiver.map(layer=>layer.ml),[12.7,60]);
+  assert.equal(late.outlet.optics,dense.optics);
+  assert.deepEqual(splitLayersAtVolume(original,0).receiver,original);
+  assert.deepEqual(original.map(layer=>layer.ml),[20,60]);
 });
 
 test('入液后的冰按浸没部分排水，刻度额外占用量与实倒量分别计算',()=>{
@@ -367,8 +391,11 @@ test('入液后的冰按浸没部分排水，刻度额外占用量与实倒量�
   assert.equal(cup.volume,60);
   assert.ok(cup.levelAt()<clearLevel-8);
   assert.ok(displaced>10&&displaced<cup.solidIceMl);
-  assert.ok(Math.abs(occupied-cup.displacedAt(occupied)-cup.volume)<0.08);
-  assert.ok(Math.abs(volumeAtLevel(glass,cup.levelAt())-occupied)<0.1);
+  for(const ml of [0.07,0.35,1,15,40,cup.volume]){
+    const withIce=cup.occupiedVolume(ml);
+    assert.ok(Math.abs(withIce-cup.displacedAt(withIce)-ml)<0.006);
+  }
+  assert.ok(Math.abs(volumeAtLevel(glass,cup.levelAt())-occupied)<0.000001);
   assert.ok(liquidCapacity(glass,[cube])<250);
   assert.equal(submergedIceFraction({id:'sphere'},0,10,5),0.15625);
   assert.equal(submergedIceFraction({id:'cube'},0,10,5),0.25);
