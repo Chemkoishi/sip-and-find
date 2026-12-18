@@ -6,7 +6,9 @@ import {drawIcePiece} from './render-ice.mjs';
 import {iceShapeByCode} from './ice-shapes.mjs';
 import {drawStudioAmbience,drawStudioReflection} from './studio.mjs';
 import {shakerBand} from './shaker-liquid.mjs';
-import {drawBarStage,drawPourBottle} from './bar-scene.mjs';
+import {drawBarStage} from './bar-scene.mjs';
+import {sourcePose,drawSource} from './pour-art.mjs';
+import {squeezeStroke} from './pour-meter.mjs';
 import {frameVessels} from './glass-view.mjs';
 
 const rgb=(color,alpha)=>'rgba('+color.map(Math.round).join(',')+','+alpha+')';
@@ -188,8 +190,35 @@ function pourSurface(ctx,physics,layers,mixing,view){
   return visibleSurface;
 }
 
-function fallingStream(ctx,physics,sample,view,rate){
-  const sway=Math.sin(physics.time*11)*2.6;
+function juiceJets(ctx,from,end,sample,elapsed,flow){
+  const w=Math.min(1,flow*.72);
+  const drops=flow<.32;
+  const color=rgb(sample.rgb,.82);
+  // Thin, broken jets from three perforations converge over the glass.
+  // The fixed number of beads does not consume any physics particle slots.
+  for(const direction of [-1,0,1]){
+    const x=from.x+direction*6*from.scale,y=from.y+direction*1.4*from.scale;
+    const side=direction*(3+Math.sin(elapsed*.018+direction));
+    if(!drops&&(direction===0||flow>.65)){
+      ctx.beginPath();ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x+side,y+7,end.x+side,end.y-12,end.x+direction*2,end.y);
+      ctx.lineCap='round';ctx.lineWidth=(direction ? .65 : 1.4)+w*(direction ? .9 : 1.9);
+      ctx.strokeStyle=rgb(sample.rgb,(direction ? .44 : .64)+.26*w);ctx.stroke();
+    }
+    for(let i=0;i<3;i++){
+      const p=(elapsed/365+i/3+(direction+1)*.14)%1;
+      if(drops&&i!==0)continue;
+      const t=p*p;
+      ctx.beginPath();ctx.ellipse(x+(end.x-x)*t+side*p,y+(end.y-y)*t,1.05+w*.42,1.25+2.1*p,0,0,circle);
+      ctx.fillStyle=color;ctx.fill();
+    }
+  }
+}
+
+function fallingStream(ctx,physics,sample,view,rate,pouring){
+  const {source,elapsed,strokeMs,exit,flowing,ml,still}=pouring;
+  const stroke=strokeMs?squeezeStroke(elapsed,strokeMs):null;
+  const sway=still?0:Math.sin(elapsed*.011)*(stroke ? .7 : 2.1);
   const {rim,floor,topHalf}=view.glass;
   const worldX=STAGE.center+sway;
   const endY=Math.max(rim+3,Math.min(floor-1,physics.surface(worldX)+1));
@@ -203,15 +232,19 @@ function fallingStream(ctx,physics,sample,view,rate){
     if(upper<intercept-2){intercept=upper;hit=index;}
   }
   const lip=view.worldPoint(STAGE.center+Math.min(29,topHalf*0.6),rim);
-  const from={x:lip.x+sway*0.4,y:Math.max(-20,lip.y-54)};
+  const from=sourcePose(source,lip,worldX,view.sinYaw,view.tilt,elapsed,exit);
   const end=view.worldPoint(worldX,Math.max(rim-4,intercept));
   const streamWidth=1.7+Math.min(4.8,Math.sqrt(Math.max(0,rate))*.58);
-  ctx.beginPath();ctx.moveTo(from.x,from.y);
-  ctx.bezierCurveTo(from.x-12,from.y+3,end.x+1,lip.y,end.x,end.y);
-  ctx.lineWidth=streamWidth;ctx.lineCap='round';
-  ctx.strokeStyle=rgb(sample.rgb,0.33+sample.alpha*0.42);ctx.stroke();
-  ctx.lineWidth=Math.min(1.25,streamWidth*.29);ctx.strokeStyle='rgba(255,245,222,.55)';ctx.stroke();
-  if(hit>=0){
+  if(flowing&&stroke)juiceJets(ctx,from,end,sample,elapsed,stroke.flow);
+  if(flowing&&!stroke){
+    ctx.beginPath();ctx.moveTo(from.x,from.y);
+    const reach=(from.x-end.x)*.62;
+    ctx.bezierCurveTo(from.x-reach,from.y+3,end.x+1,lip.y,end.x,end.y);
+    ctx.lineWidth=streamWidth;ctx.lineCap='round';
+    ctx.strokeStyle=rgb(sample.rgb,0.33+sample.alpha*0.42);ctx.stroke();
+    ctx.lineWidth=Math.min(1.25,streamWidth*.29);ctx.strokeStyle='rgba(255,245,222,.55)';ctx.stroke();
+  }
+  if(flowing&&hit>=0&&(!stroke||stroke.flow>.42)){
     ctx.save();
     view.band(ctx,rim,floor);ctx.clip();
     const width=physics.radius[hit],wall=glassRadius(view.glass,endY)-3;
@@ -229,7 +262,7 @@ function fallingStream(ctx,physics,sample,view,rate){
     ctx.restore();
   }
   ctx.lineCap='butt';
-  drawPourBottle(ctx,from,-0.16+view.sinYaw*0.12+sway*0.008,sample.rgb);
+  drawSource(ctx,from,source,sample,ml,stroke?.closure??0,exit);
 }
 
 function particle(ctx,physics,i,dropSample,view,plane,water){
@@ -297,7 +330,7 @@ function reflections(ctx,view){
   }
 }
 
-export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,streamRate,dropSample,air,head,look,interior}){
+export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,streamRate,pouring,dropSample,air,head,look,interior}){
   const {glass}=view;
   const {rim,floor,topHalf,shellFloor,shellMaxHalf,shellProfile,finish}=glass;
   const plane=physics.sealed?physics.shakePlaneAt():null;
@@ -349,7 +382,7 @@ export function drawVessel(ctx,physics,view,{layers,mixing,streamSample,streamRa
   ctx.strokeStyle='rgba(255,231,210,'+(0.65+look.glow*0.22)+')';ctx.lineWidth=1.35;ctx.stroke();
   ctx.beginPath();view.ringAt(ctx,rim,lip===topHalf?topHalf-2.6:topHalf,true,true);
   ctx.strokeStyle='rgba(180,221,221,.51)';ctx.lineWidth=0.85;ctx.stroke();
-  if(streamSample)fallingStream(ctx,physics,streamSample,view,streamRate);
+  if(streamSample&&pouring)fallingStream(ctx,physics,streamSample,view,streamRate,pouring);
   ctx.restore();
 }
 

@@ -508,3 +508,9 @@
  .lab-gestures button { font-size:12px; }
  .lab-gestures button .icon { display:none; }
 }
+
+.lab-pack-icon { width:19px; height:23px; flex:none; }
+.lab-ingredient .lab-material-dot { margin:0 4.5px; }
+@media (max-width: 390px) {
+  .lab-pack-icon { width:17px; height:21px; }
+}

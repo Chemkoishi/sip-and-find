@@ -5,6 +5,7 @@ import {assessFormula,assessPractice,canPracticeRecipe,doseMeasure,displayDose,m
 import {allowsContinuousPour,labCategories,labIngredientIndex,normalizeSearch,suggestedMeasure,visualDose} from './ingredients.mjs';
 import {CupView} from './cup-view.mjs';
 import {liquidLayers} from './liquid-layers.mjs';
+import {sourceIcon} from './pour-sources.mjs';
 import {createPourMeter,readPour,wholeHundredths} from './pour-meter.mjs';
 import {DEFAULT_GLASS,glasses,glassById,glassHasRoom,STAGE} from './glass-shapes.mjs';
 import {glassNames,MAX_GLASS_DEDUCTION,servingGlassOptions} from './serving-glass.mjs';
@@ -272,7 +273,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     const displayed=found.slice(state.page*pageSize,(state.page+1)*pageSize);
     $('#lab-ingredients').innerHTML=displayed.length?displayed.map(item=>`
       <button type="button" class="lab-ingredient" data-tone="${item.color}" data-lab-material="${e(item.id)}"
-        aria-pressed="${state.selected===item.id}"><span class="lab-material-dot" aria-hidden="true"></span>${e(item.name)}</button>`).join('')
+        aria-pressed="${state.selected===item.id}">${allowsContinuousPour(item)?sourceIcon(item.source):'<span class="lab-material-dot" aria-hidden="true"></span>'}${e(item.name)}</button>`).join('')
       : '<p class="help lab-no-ingredients">未找到匹配原料。</p>';
     $('#lab-catalog-page').innerHTML=pages>1?`
       <button type="button" class="text-button" data-lab-action="previous" ${state.page?'':'disabled'}>上一页</button>
@@ -288,16 +289,22 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     const holding=activePour?.mode==='hold';
     const fixed=state.mode==='fixed';
     const allowsHold=allowsContinuousPour(picked);
+    const pressing=picked?.source.kind==='press';
     $('#lab-picked').textContent=picked?.name??'先选择原料';
+    $('[data-lab-mode="fixed"]').textContent=pressing?'定量压榨':'定量倒入';
+    $('[data-lab-mode="hold"]').textContent=pressing?'按住压榨':'按住倒入';
     $('#lab-fixed-controls').hidden=!fixed;
     $('#lab-hold-controls').hidden=fixed;
     for(const button of root.querySelectorAll('[data-lab-mode]'))
       button.setAttribute('aria-pressed',String(button.dataset.labMode===state.mode));
     pourButton.disabled=transferring||!picked||!fixed||holding;
-    pourButton.textContent=busy&&fixed?'停止倒入':picked&&!allowsHold?'定量加入':'自动倒入';
+    pourButton.setAttribute('aria-busy',String(busy&&fixed));
+    pourButton.textContent=pressing?(busy&&fixed?'停止压榨':'自动压榨'):
+      busy&&fixed?'停止倒入':picked&&!allowsHold?'定量加入':'自动倒入';
     holdButton.disabled=transferring||!allowsHold||fixed||Boolean(activePour&& !holding);
     holdButton.setAttribute('aria-pressed',String(holding));
-    holdButton.textContent=holding?'正在倒入，松手即停':'按住倒入';
+    holdButton.textContent=pressing?(holding?'正在压榨，松手即停':'按住压榨'):
+      holding?'正在倒入，松手即停':'按住倒入';
     $('#lab-hold-help').textContent=picked&&!allowsHold?'冰块和固体请用定量加入。':'松手就停。键盘可按住空格。';
     quantity.disabled=!picked||!fixed||busy||transferring;unit.disabled=quantity.disabled;
     quantity.value=Number.isFinite(state.quantity)?state.quantity:'';
@@ -622,7 +629,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     }
     const available=liquidCapacity(glass,baseline.effects);
     const remaining=(available-baseline.visibleMl)*state.glassCount;
-    const meter=createPourMeter(startedAt,remaining,requested?effect.milliliters:null);
+    const meter=createPourMeter(startedAt,remaining,requested?effect.milliliters:null,effect.source?.kind==='press');
     if(!meter){
       status(requested&&available<glass.capacity?'冰块占用了杯内空间，请减少本次用量。'
         :requested?'再加就超过杯容量了，请减少本次用量。':'杯中已经满了。',true);return false;
@@ -633,7 +640,7 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
     invalidateScore();
     renderCommands();
     renderMeasure();
-    cup.startStream(perGlass(effect,state.glassCount),baseline.layers);
+    cup.startStream(perGlass(effect,state.glassCount),baseline.layers,meter);
     if(mode==='fixed'&&matchMedia('(max-width: 720px)').matches){
       const stage=canvas.getBoundingClientRect();
       const top=parseFloat(getComputedStyle(canvas).scrollMarginTop)||0;
@@ -642,7 +649,8 @@ export function mountLab(root,{state,practiceMode=false,recipes,materials,materi
         canvas.scrollIntoView({block:'start',behavior:'instant'});
       }
     }
-    status(mode==='fixed'?'正在按量倒入。':'正在倒入，松手即停。');
+    status(meter.strokeMs?(mode==='fixed'?'正在按量压榨。':'正在压榨，松手即停。'):
+      mode==='fixed'?'正在按量倒入。':'正在倒入，松手即停。');
     updatePour();
     if(activePour)pourTimer=setInterval(updatePour,33);
     return true;

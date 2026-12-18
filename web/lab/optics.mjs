@@ -67,6 +67,10 @@ const looks={
   orange:appearance([250,160,49],0.68),
   pineapple:appearance([247,210,112],0.54),
   peach:appearance([249,181,126],0.65),
+  apple:appearance([236,184,83],0.24),
+  grape:appearance([132,53,89],0.28),
+  green:appearance([188,207,103],0.39),
+  watermelon:appearance([239,93,99],0.47),
   grapefruit:appearance([249,183,158],0.59),
   tomato:appearance([204,78,54],0.87),
   coffee:appearance([88,48,28],0.61),
@@ -114,6 +118,12 @@ const namedLooks=[
   ['herbal',/chartreuse|(?:^|-)midori(?:$|-)|mint-liqueur/],['paleGold',/yellow|sherry|bitters/]
 ].map(([look,pattern])=>[looks[look],pattern]);
 
-export function liquidAppearance(id) {
+const juices={
+  apple:looks.apple,grape:looks.grape,beet:looks.burgundy,carrot:looks.orange,green:looks.green,watermelon:looks.watermelon,
+  lime:looks.lime,lemon:looks.lemon,grapefruit:looks.grapefruit,berry:looks.redFruit,
+  tomato:looks.tomato,orange:looks.orange,pineapple:looks.pineapple,peach:looks.peach,tropical:looks.pineapple
+};
+export function liquidAppearance(id,source) {
+  if(source?.juice)return juices[source.key]??looks.pineapple;
   return namedLooks.find(([,pattern])=>pattern.test(id))?.[0]??looks.clear;
 }

@@ -1,4 +1,5 @@
 import {inventoryType,inventoryLabel,stockById} from '../core/catalog.mjs';
+import {pourSource} from './pour-sources.mjs';
 import {doseMeasure} from './scoring.mjs';
 import {liquidAppearance} from './optics.mjs';
 import {iceShapeById} from './ice-shapes.mjs';
@@ -62,7 +63,8 @@ export function labIngredientIndex(materials,sourceAliases) {
     const specification=stockById.get(id)??material;
     const name=inventoryLabel(id)??material.name;
     const terms=[name,specification.english,...(specification.aliases??[]),...(sourceAliases.get(id)??[])];
-    index.set(id,{id,name,category:specification.category,color:ingredientTint(id),look:liquidAppearance(id),
+    const source=pourSource({id,name,category:specification.category});
+    index.set(id,{id,name,category:specification.category,color:ingredientTint(id),source,look:liquidAppearance(id,source),
       search:normalizeSearch(terms.join(' ')),priority:priority.get(id)??999});
   }
   return [...index.values()].sort((a,b)=>a.priority-b.priority||a.name.localeCompare(b.name,'zh-CN'));
@@ -84,7 +86,8 @@ export function suggestedMeasure(item) {
 
 export function visualDose(pour,item) {
   const amount=doseMeasure(pour.quantity,pour.unit);
-  const look=item.look??liquidAppearance(item.id);
+  const source=item.source??pourSource(item);
+  const look=item.look??liquidAppearance(item.id,source);
   if(item.id==='ice'){
     const shape=iceShapeById(pour.iceShape);
     const pieces=amount.kind==='ml'?amount.value/shape.pieceMl
@@ -99,5 +102,5 @@ export function visualDose(pour,item) {
   const milliliters=amount.kind==='ml'?amount.value:0;
   const unitEstimate=countedProtein?(amount.kind==='g'?1:30):volumes[amount.kind]??3;
   const visibleMl=milliliters||Math.min(95,amount.value*unitEstimate);
-  return {phase:'liquid',color:item.color,density:displayDensity(item),size:visibleMl,milliliters,visibleMl,look};
+  return {phase:'liquid',source,color:item.color,density:displayDensity(item),size:visibleMl,milliliters,visibleMl,look};
 }

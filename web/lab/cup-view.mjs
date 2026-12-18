@@ -36,6 +36,7 @@ export class CupView {
     this.contents={visibleMl:0,air:{protein:0,potential:0}};
     this.layers=[];
     this.stream=null;
+    this.retiring=null;
     this.mixing=null;
     this.dropSample=null;
     this.cue=null;
@@ -97,6 +98,8 @@ export class CupView {
   setLayers(layers){
     this.layers=layers;
     this.stream=null;
+    this.retiring=null;
+    delete this.canvas.dataset.pourSource;
     this.mixing=null;
     this.toolMotion.work=0;
     this.canvas.dataset.mixing='idle';
@@ -151,7 +154,15 @@ export class CupView {
       this.openUntil=performance.now()+570;
       this.physics.sealed=false;
     }
-    this.physics.add({...effect,settled});
+    // Drops and barspoons are booked once in their original unit.
+    // A short visual pour must not create a second dose or guessed mL.
+    if(effect.phase==='liquid'&&!settled){
+      const startedAt=performance.now();
+      const strokeMs=effect.source.kind==='press'?640:0;
+      this.retiring={source:effect.source,meter:{startedAt,strokeMs},lastMl:effect.visibleMl,at:startedAt+(strokeMs||365)};
+      if(this.tool==='shake')this.openUntil=this.retiring.at+210;
+    }
+    this.physics.add({...effect,settled,atSurface:effect.phase==='liquid'});
     if(settled){this.physics.settleIce();this.paint();}
     else this.wake(2350);
   }
@@ -174,13 +185,14 @@ export class CupView {
     this.paint();
   }
 
-  startStream(effect,committed){
+  startStream(effect,committed,meter){
     if(this.tool==='shake')this.physics.sealed=false;
     this.setLayers(committed);
     this.rememberDrop(effect);
     const preview=layersWithStream(committed,effect);
     this.layers=preview.layers;
-    this.stream={effect,layer:preview.stream,baselineMl:preview.baselineMl,lastDrip:-Infinity,
+    this.canvas.dataset.pourSource=effect.source.kind+'-'+effect.source.key;
+    this.stream={effect,meter,layer:preview.stream,baselineMl:preview.baselineMl,lastDrip:-Infinity,
       lastEmissionMl:0,lastMl:0,lastFeed:performance.now(),rate:0};
   }
 
@@ -211,14 +223,22 @@ export class CupView {
   }
 
   endStream(contents,ml){
-    if(this.stream){
+    const ended=this.stream;
+    if(ended){
       this.air.add(this.stream.effect.look,Math.max(0,ml-this.stream.lastMl),performance.now());
     }
     this.contents=contents;
     this.setLayers(contents.layers);
     this.physics.setVolume(contents.visibleMl);
     this.physics.volume=this.physics.targetVolume;
-    if(this.canAnimate())this.wake(1200);else{
+    if(this.canAnimate()){
+      if(ended&&ml>0){
+        this.retiring={source:ended.effect.source,meter:ended.meter,lastMl:ml,at:performance.now()};
+        if(this.tool==='shake')this.openUntil=this.retiring.at+220;
+      }
+      this.wake(1200);
+      this.paint();
+    }else{
       this.physics.settleIce();
       this.paint();
     }
@@ -226,6 +246,7 @@ export class CupView {
 
   transferTo(tool,done){
     if(tool===this.tool){done?.();return;}
+    this.retiring=null;
     this.settleLiquid();
     this.end=0;
     this.cue=null;
@@ -385,7 +406,15 @@ export class CupView {
       if(elapsed>=1)this.setLayers([this.mixing.target]);
       else this.mixing.progress=elapsed*elapsed*(3-2*elapsed);
     }
-    const streamSample=!this.reduced&&this.stream?.lastMl>0?this.dropSample:null;
+    if(this.retiring&&(now-this.retiring.at>=210||!this.canAnimate()))this.retiring=null;
+    const active=this.stream??this.retiring;
+    const streamSample=active?this.dropSample:null;
+    const pouring=active?{
+      source:this.stream?active.effect.source:active.source,ml:active.lastMl,
+      elapsed:this.reduced?460:Math.max(0,Math.min(this.retiring?.at??now,now)-active.meter.startedAt),
+      strokeMs:active.meter.strokeMs,exit:this.retiring?Math.max(0,now-this.retiring.at)/210:0,
+      flowing:(!!this.stream||now<this.retiring.at)&&active.lastMl>0,still:this.reduced
+    }:null;
     const showingGauge=!this.transfer&&this.tool==='cup';
     const occupied=showingGauge?this.physics.occupiedVolume():0;
     const displaced=showingGauge?Math.max(0,Math.round(occupied-this.physics.volume)):0;
@@ -412,7 +441,7 @@ export class CupView {
     }
     this.ctx.setTransform(CANVAS_WIDTH/SCENE.width,0,0,CANVAS_HEIGHT/SCENE.height,0,0);
     const data={
-      layers:this.layers,mixing:this.mixing,streamSample,streamRate:this.stream?.rate??0,dropSample:this.dropSample,air:this.air,head:foam,look
+      layers:this.layers,mixing:this.mixing,pouring,streamSample,streamRate:this.stream?.rate??0,dropSample:this.dropSample,air:this.air,head:foam,look
     };
     if(this.transfer)drawTransfer(this.ctx,this.transfer,data,this.physics.volume,now);
     else if(this.tool==='cup')drawCupScene(this.ctx,this.physics,this.projection,data);

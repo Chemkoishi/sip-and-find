@@ -104,7 +104,8 @@ function drawShakerFrame(ctx,view){
 
 function drawLid(ctx,view,open){
   const {rim,topHalf:width}=view.glass;
-  const x=STAGE.center+34*open,y=view.height(rim)-27*open;
+  // Park the lid clear of the right-hand pouring area and open throat.
+  const x=STAGE.center-(width+47)*open,y=view.height(rim)-27*open;
   const scale=view.heightScale;
   const collar=y-18*scale,cap=collar-13*scale;
   const metal=steel(ctx,x,width,view.yaw);
