@@ -148,6 +148,117 @@ export const interfacePairs = `微醺手册|Sip & Find
 调酒记录|Mixing log
 记下评分和心得，慢慢找到喜欢的比例。|Save ratings and notes as you find the proportions you like.
 配方|Recipe
+个人图鉴|My collection
+按酒名收集，同名版本共享标记。|Collect by name. Editions of the same drink share collection tags.
+标记可多选，未标记的酒列在“未尝试”。写入日记会自动计入“调过”。|Choose multiple tags. Untagged drinks appear under Untried. Logging a drink marks it as Made.
+搜索个人图鉴|Search my collection
+输入中文名或原名|Search by Chinese or original name
+没有符合条件的酒，试试切换到“全部”。|Try switching to All.
+未尝试|Untried
+想喝|Want to try
+调过|Made
+喜欢|Liked
+已掌握|Mastered
+显示更多|Show more
+风味档案|Taste profile
+设置我的偏好|Set preferences
+已设置偏好|Saved preferences
+我的口味|My taste
+甜|Sweet
+酸|Sour
+苦|Bitter
+烈|Strong
+柑橘|Citrus
+果香|Fruity
+草本|Herbal
+花香|Floral
+木质|Woody
+香料|Spiced
+烘焙|Roasted
+奶香|Creamy
+保存喜欢的风味，在酒谱中寻找相近的一杯。|Save your preferences and find similar drinks.
+0 表示没有，5 表示很强。酒感是主观感受。|0 means none and 5 means intense. Strength is subjective.
+保存偏好|Save preferences
+清除偏好|Clear preferences
+风味相近|Similar flavours
+合口味|Taste match
+来自品鉴|From your notes
+原料估计|Ingredient estimate
+保存后也会用于首页推荐。酒感不表示实际酒精度。|Your home recommendations will use these settings. Perceived strength is not ABV.
+保存你的口味后，这里会显示推荐酒款。|Save your preferences to see recommendations.
+同款优先使用最近一次品鉴记录，其余按原料粗略估计。相近度只反映风味偏好，不检查酒柜。|We prefer your latest tasting notes and otherwise estimate from ingredients. Matches here ignore your stock.
+风味档案已保存。|Taste profile saved.
+成品照片（选填）|Drink photo (optional)
+自动缩小后保存在本机，随个人备份导出。|A smaller copy stays on this device and is included in your backup.
+照片已压缩，仅保存缩小后的副本。|Only the smaller copy will be saved.
+移除照片|Remove photo
+实调用量|Actual measures
+这批合计|Batch total
+本次用到这项可选材料|Include this optional ingredient
+移除这项原料|Remove this ingredient
+＋ 添加原料|+ Add ingredient
+比例调整|Recipe changes
+品鉴心得|Tasting notes
+这次调整|Changes
+记录这杯的风味|Rate the flavours
+按这次用量另存配方|Save these measures as a recipe
+编辑调酒日记|Edit journal entry
+可改原料或用量，移除未使用的可选项。改份数仅换算可识别的数量，请核对适量项。|Change amounts or ingredients. Check open-ended quantities after scaling.
+配方演变|Recipe history
+这次修改的评价（选填）|Rate this revision (optional)
+暂未品鉴|Not yet tasted
+修改原因与效果|Reason and result
+以此版为基础编辑|Edit from this version
+来源版本|Source version
+变化|Changes
+查看当时的配方|View saved recipe
+当前|Current
+从|From
+到|To
+这两个版本的配方内容相同。|The recipes are identical.
+智能补料|Stock suggestions
+优先看有“想喝”的建议|Show suggestions for drinks on my wish list
+查看更多建议|Show more suggestions
+管理酒柜|Manage bar
+调酒课堂|Mixing lessons
+先看步骤，再试调。练习数据和真实调酒日记分别保存。|Review the method, then practise. Practice and real drinks have separate records.
+选择课程|Choose lesson
+杯中兑和|Build in glass
+加冰搅拌|Stir with ice
+摇和与过滤|Shake and strain
+分层与渐变|Layering
+组合技法|Combined techniques
+查看原方与步骤|Open original recipe and method
+进入实验台|Practise at the bar
+再练一次|Practise again
+继续下一课|Next lesson
+按本版做 1 份，达到 85 分、选料齐全、杯型符合且操作核对全部通过。评分后点“保存本次练习”记录进度。|Make one serving. Score at least 85, match all ingredients and glassware, and pass all technique checks. Save your practice to record progress.
+聚会酒单|Party menu
+＋ 聚会酒单|+ Party menu
+按人数安排每款的杯数，共用材料合并备料。|Plan drinks per guest and combine shared ingredients.
+准备第一场聚会|Plan a first party
+聚会名称|Party name
+人数|Guests
+新加的酒默认每人一杯，可改为固定杯数。|New drinks default to one per guest. You can choose a fixed total.
+创建酒单|Create menu
+当前酒单|Current menu
+新建酒单|New menu
+安排饮品|Plan drinks
+备料合计|Ingredient totals
+搜索酒名添加|Search by drink name
+查找酒单配方|Find a recipe
+搜索中文或原名，选择要加入的配方版本。|Search by Chinese or original name and pick an edition.
+分配方式|Allocation
+每人|Per guest
+固定|Fixed
+人均杯数|Per guest
+总杯数|Total drinks
+原方出杯|Recipe yield
+导出酒单|Export menu
+查看清单|View shopping list
+库存充足|Enough in stock
+用量待核对|Check amount
+可选材料与装饰|Optional ingredients and garnishes
 个人配方|Personal recipes
 记录自己的创作，或在保留原版的基础上修订。|Record your own creations or save an adaptation of an existing recipe.
 清单|List
