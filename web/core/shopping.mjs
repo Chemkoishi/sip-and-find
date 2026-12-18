@@ -1,17 +1,43 @@
 import {matchRecipe} from './matching.mjs';
 import {inventoryType} from './catalog.mjs';
 import {parseAmount,scaleAmount,formatNumber} from './units.mjs';
-export function shoppingSuggestions(recipes,materials,materialMap){
- const counts=new Map(),selected=new Set(materials);
- for(const r of recipes){const m=matchRecipe(r,selected,materialMap);if(!m.missing.length||!m.coreOverlap)continue;
-  const candidates=new Set(m.missing.flatMap(i=>i.anyOf??[i.id]).map(inventoryType));
-  for(const id of candidates){
-   if(!matchRecipe({ingredients:m.missing},[id],materialMap).complete)continue;
-   if(!counts.has(id))counts.set(id,new Set());
-   counts.get(id).add(r.familyId??r.id);
-  }
+import {withAmounts,stockLevels,shoppingGaps} from './stock.mjs';
+
+// Net new drinks under a single purchase. A second source for a drink
+// already possible in this cabinet does not count as an unlock.
+export function restockOptions(recipes,materials,materialMap,profile,marks={}){
+ const selected=new Set(materials),levels=stockLevels(profile,selected);
+ const ready=new Set(),byProduct=new Map();
+ if(!selected.size)return [];
+ for(const r of recipes){
+   const family=r.familyId??r.id;
+   if(ready.has(family))continue;
+   const basic=matchRecipe(r,selected,materialMap);
+   const missing=basic.missing;
+   if(missing.length>1&&!missing[0].anyOf&&missing.every(i=>!i.anyOf)&&
+     missing.some(i=>materialMap[i.id]?.category!==materialMap[missing[0].id]?.category))continue;
+   const m=withAmounts(basic,levels);
+   if(!m.gaps){ready.add(family);continue;}
+   const gaps=shoppingGaps(m);
+   const requirements=gaps.map(g=>g.item);
+   const candidates=new Set(requirements.flatMap(i=>i.anyOf??[i.id]).map(inventoryType));
+   for(const id of candidates){
+     if(!matchRecipe({ingredients:requirements},[id],materialMap).complete)continue;
+     if(!byProduct.has(id))byProduct.set(id,new Map());
+     const versions=byProduct.get(id);
+     if(!versions.has(family))versions.set(family,{recipe:r,items:requirements,wanted:marks[family]?.includes('want')??false});
+   }
  }
- return [...counts].map(([id,families])=>({id,count:families.size})).sort((a,b)=>b.count-a.count||a.id.localeCompare(b.id));
+ const result=[];
+ for(const [id,variants] of byProduct){
+   const drinks=[...variants].filter(([family])=>!ready.has(family)).map(([,item])=>item)
+     .sort((a,b)=>Number(b.wanted)-Number(a.wanted));
+   if(drinks.length)result.push({id,drinks,count:drinks.length,wanted:drinks.filter(x=>x.wanted).length});
+ }
+ return result.sort((a,b)=>b.count-a.count||b.wanted-a.wanted||a.id.localeCompare(b.id));
+}
+export function shoppingSuggestions(recipes,materials,materialMap){
+ return restockOptions(recipes,materials,materialMap).map(({id,count})=>({id,count}));
 }
 export function addShopping(list,ingredient,{factor=1,recipeName='',id=ingredient.id}={}){
  const amount=scaleAmount(ingredient,factor,'original').text,parsed=parseAmount(amount);

@@ -111,7 +111,7 @@ export function detailTemplate({r,match,versions,related,series,materials,escape
       </details>
       <div class="toolbar">
         <button data-action="edit-recipe" data-id="${r.id}">${personal?'编辑个人配方':'建立个人修订版'}</button>
-        ${personal ? `<button class="danger" data-action="delete-recipe" data-id="${r.id}">删除个人配方</button>` : ''}
+        ${personal ? `<button data-action="timeline" data-id="${e(r.id)}">配方演变</button><button class="danger" data-action="delete-recipe" data-id="${r.id}">删除个人配方</button>` : ''}
       </div>
     </div>`;
 }

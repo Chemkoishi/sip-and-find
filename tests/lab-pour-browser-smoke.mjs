@@ -140,11 +140,16 @@ try{
     const sample=layerSample(toolGlasses.stir);
     const toolBefore=await desktop.evaluate(colorDifference,sample);
     assert.ok(toolBefore>0.035,`The liquid arrived in separate layers: ${toolBefore}`);
-    await dragTool(desktop,'stir');
-    assert.equal(await canvas.getAttribute('data-mixing'),'active');
-    assert.equal(await canvas.getAttribute('data-layers'),'2');
-    await desktop.waitForTimeout(750);
-    const middle=await desktop.evaluate(colorDifference,sample);
+    // Mixing starts partway through the drag. Sampling from mouse-up
+    // can miss the transition entirely on a slow or busy renderer.
+    const sampleDuringMix=async()=>{
+      await desktop.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.mixing==='active');
+      await desktop.waitForTimeout(750);
+      assert.equal(await canvas.getAttribute('data-mixing'),'active');
+      assert.equal(await canvas.getAttribute('data-layers'),'2');
+      return desktop.evaluate(colorDifference,sample);
+    };
+    const [middle]=await Promise.all([sampleDuringMix(),dragTool(desktop,'stir')]);
     assert.ok(middle>0.008&&middle<toolBefore,`Expected a visible intermediate blend: ${toolBefore} → ${middle}`);
     await desktop.waitForFunction(()=>document.querySelector('#lab-canvas')?.dataset.mixing==='idle');
     assert.equal(await canvas.getAttribute('data-layers'),'1');

@@ -16,6 +16,7 @@ const protocols={
   'moscow-mule':{mode:'stir',direct:true},
   'old-fashioned':{mode:'stir',direct:true},
   mojito:{mode:'stir',direct:true},
+  'ba-b-52':{mode:'layer',ordered:['coffee-liqueur','liqueur-irish-cream','orange-brandy-liqueur']},
   'tequila-sunrise':{mode:'layer',iceFirst:true,last:'grenadine'},
   'gin-fizz':{mode:'shake',top:'soda'},
   daiquiri:{mode:'shake',first:'stir'},
@@ -82,6 +83,11 @@ export function techniqueReview(recipe,doses,actions=[]){
     }
   }else if(p.mode==='layer'){
     check('保持分层',!valid.length&&doses.filter(d=>d.id!=='ice').length>1,'按顺序加入至少两种原料，不要搅拌或摇和');
+    if(p.ordered){
+      const sequence=doses.filter(d=>d.id!=='ice').map(d=>inventoryType(d.id));
+      const blocks=sequence.filter((id,i)=>id!==sequence[i-1]);
+      check('加料顺序',blocks.join('|')===p.ordered.join('|'),'依次倒入咖啡、奶油、橙味白兰地利口酒');
+    }
     if(p.last)check('加料顺序',doses.filter(d=>d.id!=='ice').at(-1)?.id===p.last,'最后加入红石榴糖浆');
   }
   return {checks,ungraded:p.ungraded,score:checks.length?Math.round(checks.filter(c=>c.pass).length*100/checks.length):null};

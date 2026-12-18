@@ -1,3 +1,10 @@
+import {mountParties} from './party-view.mjs';
+import {courseView} from './lessons-view.mjs';
+import {lessons,checkAnswer,recordLesson,complete} from './core/lessons.mjs';
+import {journalCard,journalForm,revisionFields,timelineView} from './journal-view.mjs';
+import {addRevision,revisionsFor} from './core/journal.mjs';
+import {personalPages,hubView,atlasView,atlasList,palateView,readTaste,markButtons} from './collection-view.mjs';
+import {familyProgress,toggleMark,tasteMatches} from './core/collection.mjs';
 import {stockLevels,withAmounts,shoppingGaps,receivePurchase} from './core/stock.mjs';
 import {scaleAmount} from './core/units.mjs';
 import {servingGlassOptions} from './lab/serving-glass.mjs';
@@ -8,7 +15,8 @@ import {catalog,byId,categories,stockClasses,canonicalMaterial,inventoryType,inv
 import {findRecipes,matchRecipe,groupMatches,toolCatalog} from './core/matching.mjs';
 import {loadData,saveData,newId,exportBackup,parseBackup,validateRecipe,STORAGE_KEY} from './core/user-data.mjs';
 import {isAndroid,readNativePersonalData,storeNativePersonalData,saveExport,copyText,openExternal,exitAndroid} from './platform.mjs';
-import {shoppingSuggestions,addShopping,shoppingAmount} from './core/shopping.mjs';
+import {restockPanel} from './restock-view.mjs';
+import {addShopping,shoppingAmount} from './core/shopping.mjs';
 import {buildNameIndex,lookupDrinkNames} from './core/name-lookup.mjs';
 import {nameLookupPage,nameResultsTemplate} from './name-lookup-view.mjs';
 import {detailTemplate,versionLabel} from './detail.mjs';
@@ -27,7 +35,7 @@ const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 let nativeLoadWarning='';
 try{const snapshot=await readNativePersonalData();if(snapshot&&!localStorage.getItem(STORAGE_KEY))localStorage.setItem(STORAGE_KEY,snapshot);}catch{nativeLoadWarning='安卓资料备份暂未能读取，请检查本机保存并导出备份。';}
 const loaded=loadData(localStorage);let data=loaded.data,storageBlocked=!!loaded.corrupt;
-const state={view:'mix',quick:'',rotation:0,query:'',materialQuery:'',source:'',alcohol:'',quality:'complete',limit:40,expanded:new Set(),detailId:null,factor:1,unit:'original',editor:null,practice:null,nameQuery:'',nameDirection:'auto',nameLimit:24,historyMode:'journal'};
+const state={view:'mix',supply:'auto',supplyLimit:12,wantedOnly:false,atlas:'all',atlasQuery:'',atlasLimit:30,quick:'',rotation:0,query:'',materialQuery:'',source:'',alcohol:'',quality:'complete',limit:40,expanded:new Set(),detailId:null,factor:1,unit:'original',editor:null,practice:null,nameQuery:'',nameDirection:'auto',nameLimit:24,historyMode:'journal'};
 const publicMaterialAliases=sourceMaterialAliases(publicRecipes);
 const labDrafts={challenge:null,practice:null};
 let labMode='challenge',labController,nextLabTarget;
@@ -45,8 +53,8 @@ const personalViews=[
  ['custom','配方','个人配方','plus','记录自己的创作，或在保留原版的基础上修订。'],
  ['shopping','清单','补料清单','list','少买一项，也许就多了一杯选择。']
 ];
-const views=[...mainViews,...personalViews];
-const personalRoutes=new Set(personalViews.map(([id])=>id));
+const views=[...mainViews,...personalViews,...personalPages];
+const personalRoutes=new Set([...personalViews,...personalPages].map(([id])=>id));
 const allRecipes=()=>[...publicRecipes,...data.recipes];
 const allMaterials=()=>[...catalog,...data.materials];
 const materialMap=()=>({...byId,...Object.fromEntries(data.materials.map(m=>[m.id,m]))});
@@ -70,7 +78,7 @@ function persist(){
  }catch{toast('本机保存失败，请立即导出个人备份。');return false;}
 }
 function download(filename,content,type='application/json'){return saveExport(filename,content,type).catch(()=>{toast('导出失败，请重试并选择可写的保存位置。');return false;});}
-function showUI(title,body){$('#ui-content').innerHTML=`<div class="dialog-top"><h2 id="ui-title">${e(title)}</h2><button class="icon-button" data-action="close-ui" aria-label="关闭窗口">${icon('close')}</button></div><div class="dialog-body">${body}</div>`;if(!$('#ui-dialog').open)$('#ui-dialog').showModal();}
+function showUI(title,body){$('#ui-content').innerHTML=`<div class="dialog-top"><h2 id="ui-title">${e(title)}</h2><button class="icon-button" data-action="close-ui" aria-label="关闭窗口">${icon('close')}</button></div><div class="dialog-body">${body}</div>`;if(!$('#ui-dialog').open)$('#ui-dialog').showModal();$('#ui-dialog').scrollTop=0;}
 function fillDatalist(){ $('#material-options').innerHTML=allMaterials().filter(m=>m.category!=='method').map(m=>`<option value="${e(m.name)}">${e(m.english)} · ${e(m.id)}</option>`).join('');}
 function resolveMaterial(value){
  const term=value.trim().toLowerCase(), items=allMaterials().filter(m=>m.category!=='method');
@@ -99,8 +107,12 @@ function refreshPersonalOverview(){
   custom:`${data.recipes.length} 份配方`,shopping:`${pending} 项待购`};
  for(const label of menu.querySelectorAll('[data-mine-summary]'))label.textContent=summaries[label.dataset.mineSummary];
 }
+function parties(){
+ return mountParties({data,recipes:allRecipes(),recipe,profile,materialMap,name,e,newId,persist,toast,showUI,download,
+   go:view=>{state.view=view;render();window.scrollTo(0,0);}});
+}
 function renderMine(){
- $('#page').innerHTML=`<nav class="surface mine-menu" id="mine-menu" aria-label="我的功能">
+ $('#page').innerHTML=hubView(allRecipes(),data,lessons.filter(l=>complete(data.guide.learning,l)).length,lessons.length,icon)+`<nav class="surface mine-menu" id="mine-menu" aria-label="我的功能">
   ${personalViews.map(([id,label,,ic])=>`<button type="button" class="mine-entry" data-view="${id}">
    <span class="mine-icon">${icon(ic)}</span>
    <span class="mine-copy"><strong>${label}</strong><small data-mine-summary="${id}"></small></span>
@@ -127,6 +139,10 @@ function render(){
  if(['mix','library','favorites'].includes(state.view))renderWorkbench();
  else if(state.view==='lab')renderLab();
  else if(mine)renderMine();
+ else if(state.view==='party')$('#page').innerHTML=parties().render();
+ else if(state.view==='course')$('#page').innerHTML=courseView(data,state,recipe,e);
+ else if(state.view==='atlas')$('#page').innerHTML=atlasView(allRecipes(),data,state,e);
+ else if(state.view==='palate')$('#page').innerHTML=palateView(allRecipes(),data,materialMap(),e);
  else if(state.view==='cabinet')renderCabinet();
  else if(state.view==='history')renderHistory();
  else if(state.view==='custom')renderCustom();
@@ -150,7 +166,10 @@ async function renderLab(){
  host.id='lab-workspace';
  host.className='lab-host';
  host.innerHTML='<p class="help" role="status">正在准备调酒台…</p>';
- page.replaceChildren(modes,host);
+ const study=document.createElement('button');
+ study.className='lesson-link';study.dataset.view='course';study.textContent='调酒课堂';
+ const nav=document.createElement('div');nav.className='lab-navigation';nav.append(modes,study);
+ page.replaceChildren(nav,host);
  try{
    const {createLabState,mountLab}=await import('./lab/index.mjs');
    if(!host.isConnected||state.view!=='lab'||labMode!==mode)return;
@@ -178,7 +197,13 @@ function saveLabPractice(result,multiplier,label){
  const attempt=practiceAttempt(result,multiplier,label,newId());
  const previous=data.practiceAttempts;
  data.practiceAttempts=[attempt,...previous].slice(0,MAX_PRACTICE_ATTEMPTS);
- if(persist())return attempt;
+ const oldProgress={...data.guide.learning};
+ const passed=recordLesson(data.guide.learning,result,multiplier);
+ if(persist()){
+   if(passed!==null){state.lesson=result.recipe.id;state.response=null;toast(passed?'本课实操达标，可回调酒课堂查看进度。':'已保存，回到课堂查看达标条件。');}
+   return attempt;
+ }
+ data.guide.learning=oldProgress;
  data.practiceAttempts=previous;
  return null;
 }
@@ -260,14 +285,16 @@ function renderSuggestions(groups,has){
  const one=has?groups.filter(m=>m.versions.some(v=>v.gaps===1)):[];
  const pool=ready.length?ready:one.length?one:groups;
  const familiar=pool.filter(m=>m.recipe.source.id==='iba'&&servingGlassOptions(m.recipe).length);
- const daily=familiar.length?familiar:pool;
+ const byRecipe=new Map(pool.map(m=>[m.recipe.id,m]));
+ const preferences=data.guide.palate?tasteMatches(pool.map(m=>m.recipe),data,materialMap()).slice(0,7):[];
+ const daily=preferences.length?preferences.map(x=>byRecipe.get(x.recipe.id)):familiar.length?familiar:pool;
  const date=new Date();
  const day=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000);
  const choice=daily[(day+state.rotation)%daily.length];
  const pick=!ready.length&&one.length?choice.versions.find(v=>v.gaps===1):choice;
  const button=(k,t,n)=>`<button type="button" data-quick="${k}" aria-pressed="${state.quick===k}" ${has?'':'disabled'}>${t} <b>${has?n:'—'}</b></button>`;
  node.innerHTML=`<div class="quick-counts">${button('ready','现在能做',ready.length)}${button('one','只差一种',one.length)}</div>
- ${pick?`<div class="daily-pick"><button data-action="daily" data-id="${e(pick.recipe.id)}">${recipeArt(pick.recipe)}<span><small>今日推荐${has?(ready.length?' · 种类齐全':one.length?' · 差一种':' · 补料灵感'):''}</small><strong>${e(recipeName(pick.recipe,currentLanguage()))}</strong></span></button><button class="text-button" data-action="rotate">换一杯</button></div>`:''}`;
+ ${pick?`<div class="daily-pick"><button data-action="daily" data-id="${e(pick.recipe.id)}">${recipeArt(pick.recipe)}<span><small>今日推荐${preferences.length?' · 合口味':''}${has?(ready.length?' · 种类齐全':one.length?' · 差一种':' · 补料灵感'):''}</small><strong>${e(recipeName(pick.recipe,currentLanguage()))}</strong></span></button><button class="text-button" data-action="rotate">换一杯</button></div>`:''}`;
 }
 function renderResults(){
  const all=currentMatches(),has=Boolean(data.selection.materials.length&&state.view==='mix');
@@ -341,6 +368,10 @@ function openDetail(id,{reset=true,remember=true}={}) {
    logs:data.logs.filter(l=>l.recipeId===id).sort((a,b)=>b.at.localeCompare(a.at)),
    language:currentLanguage(),labPractice:canPracticeRecipe(r,materials)
  });
+ const extras=document.createElement('section');
+ extras.className='detail-personal';
+ extras.innerHTML=`<div class="panel-heading"><h3>个人图鉴</h3><button class="text-button" data-action="party-add-detail" data-id="${e(id)}">＋ 聚会酒单</button></div>${markButtons(r,data,e)}`;
+ $('#detail-content .ingredients-table').parentElement.after(extras);
  if(!dialog.open)dialog.showModal();
  if(!reset&&relatedOpen&&$('.series-panel'))$('.series-panel').open=true;
  dialog.scrollTop=reset?0:oldScroll;
@@ -352,13 +383,26 @@ function renderHistory(){
    <button type="button" data-action="history-practice" class="${state.historyMode==='practice'?'active':''}" aria-pressed="${state.historyMode==='practice'}">练习复盘</button></div>`;
  if(state.historyMode==='practice'){$('#page').innerHTML=tabs+practiceHistoryView(data.practiceAttempts,e,fmtDate);return;}
  const logs=[...data.logs].sort((a,b)=>b.at.localeCompare(a.at));
- $('#page').innerHTML=tabs+`<section class="surface"><div class="panel-heading"><h2>我的调酒日记</h2><span class="pill">${logs.length} 次尝试</span></div>${logs.map(l=>`<article class="log-card"><div><h3>${e(l.name)}</h3><span class="rating">${'★'.repeat(l.rating)}${'☆'.repeat(5-l.rating)}</span><p class="help">${fmtDate(l.at)} · ${l.servings} 份</p><p class="preserve">${e(l.note)||'这次还没有写心得。'}</p></div><div class="toolbar">${recipe(l.recipeId)?`<button data-open="${l.recipeId}">查看配方</button>`:'<span class="help">原个人配方已删除，记录仍保留。</span>'}<button data-action="edit-log" data-id="${l.id}">编辑记录</button><button class="text-button danger" data-action="delete-log" data-id="${l.id}">删除</button></div></article>`).join('')||'<div class="empty-state"><h3>还没有调酒记录</h3><p>打开一份配方，点击“记一次调酒”，记录评分和自己的调整。</p><button data-view="library">去看配方</button></div>'}</section>`;}
-function logForm(recipeId,logId){const old=data.logs.find(x=>x.id===logId),r=recipe(recipeId??old?.recipeId);const date=old?.at??new Date().toISOString();showUI(old?'编辑调酒记录':'记一次调酒',`<form id="log-form" data-recipe="${r?.id??old.recipeId}" data-log="${old?.id??''}"><p><b>${e(r?.name??old.name)}</b></p><div class="form-grid"><label>评分<select name="rating">${[5,4,3,2,1].map(n=>`<option value="${n}" ${(old?.rating??5)===n?'selected':''}>${n} / 5</option>`).join('')}</select></label><label>制作份数<input name="servings" type="number" min="0.1" max="100" step="0.1" value="${old?.servings??((r?.servings??1)*state.factor)}" required></label><label>日期与时间<input name="date" type="datetime-local" value="${new Date(new Date(date).getTime()-new Date(date).getTimezoneOffset()*60000).toISOString().slice(0,16)}" required></label></div><label>心得与调整<textarea name="note" rows="5" maxlength="5000" placeholder="例如：下次糖浆少放一点。">${e(old?.note??'')}</textarea></label><button class="primary-button" type="submit">保存记录</button></form>`);}
+ $('#page').innerHTML=tabs+`<section class="surface"><div class="panel-heading"><h2>我的调酒日记</h2><span class="pill">${logs.length} 次尝试</span></div>${logs.map(l=>journalCard(l,{name,recipe,e,fmtDate})).join('')||'<div class="empty-state"><h3>还没有调酒记录</h3><p>打开一份配方，点击“记一次调酒”，记录评分和自己的调整。</p><button data-view="library">去看配方</button></div>'}</section>`;}
+function logForm(recipeId,logId){
+ const old=data.logs.find(x=>x.id===logId),r=recipe(recipeId??old?.recipeId);
+ journalForm(r,old,state.factor,{e,name,showUI,resolveMaterial,materialMap});
+}
+function openTimeline(id){
+ const r=recipe(id);
+ if(!r||r.source.id!=='personal')return;
+ const {compare,html}=timelineView(r,data,recipe(r.parentId),{e,name,fmtDate});
+ showUI('配方演变',html);
+ for(const el of $$('#rev-start,#rev-end'))el.onchange=()=>{
+   $('#revision-diff').innerHTML=compare(Number($('#rev-start').value),Number($('#rev-end').value));
+ };
+}
 function renderCustom(){$('#page').innerHTML=`<section class="surface"><div class="panel-heading"><h2>我的创作与修订</h2><button class="primary-button" data-action="new-recipe">${icon('plus')}新增个人配方</button></div><p class="help">公共配方保持原样。“建立个人修订版”会另存一份，并保留原版关联。个人配方也参与匹配、版本比较和补料建议。</p><div class="result-list">${data.recipes.map(r=>card({...matchRecipe(r,selected(),materialMap()),versions:[r]},false)).join('')||'<div class="empty-state"><h3>把自己的比例记下来</h3><p>可创建全新配方，也可以从任一公共配方建立个人修订版。</p></div>'}</div></section>`;}
-function beginEditor(id){const original=recipe(id),personal=original?.source.id==='personal';state.editor=original?structuredClone(original):{name:'',english:'',ingredients:[{id:'gin',amount:'',optional:false}],steps:[''],methods:['shake'],glass:'',servings:1,notes:'',garnishes:[]};const draft=state.editor;draft.ingredients.push(...(draft.garnishes??[]).map(i=>({...i,optional:true})));draft.garnishes=[];if(draft.garnishText){draft.notes=[draft.notes,`装饰：${draft.garnishText}`].filter(Boolean).join('\n');draft.garnishText='';}draft.editId=personal?id:null;draft.parentId=personal?original.parentId:original?.id;draft.familyId=original?.familyId;draft.servings=original?.servings??1;renderEditor();}
-function renderEditor(){const r=state.editor;showUI(r.editId?'编辑个人配方':r.parentId?'建立个人修订版':'新增个人配方',`<form id="recipe-form"><div class="form-grid"><label>中文名 / 酒名<input name="name" required maxlength="160" value="${e(r.name)}"></label><label>原文名（选填）<input name="english" maxlength="160" value="${e(r.english)}"></label><label>杯型<input name="glass" maxlength="160" value="${e(r.glass)}" placeholder="例如：古典杯"></label><label>原配方份数<input name="servings" type="number" min="1" max="100" step="1" required value="${r.servings}"></label></div><h3>材料与用量</h3><p class="help">从材料列表选择；配方内用作主料的薄荷等不要标成可选。装饰请标为可选。替代项原样保留，重新选择材料会改为单一材料。</p><div id="editor-rows">${r.ingredients.map((i,n)=>`<div class="ingredient-editor" data-row="${n}"><label>材料<input data-field="material" list="material-options" value="${e(name(i.id))}" required></label><label>用量与单位<input data-field="amount" value="${e(i.amount)}" placeholder="例如 45 ml / 适量" maxlength="200" required></label><label class="check-label"><input data-field="optional" type="checkbox" ${i.optional?'checked':''}>可选</label><button type="button" class="text-button danger" data-action="remove-editor-row" data-index="${n}" ${r.ingredients.length===1?'disabled':''}>移除</button></div>`).join('')}</div><button type="button" data-action="add-editor-row">添加材料行</button><details><summary>材料列表里没有？登记一种新材料</summary><div class="inline-form"><label>新材料名称<input id="new-material-name" maxlength="160"></label><label>分类<select id="new-material-category">${categories.filter(c=>c.id!=='method').map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label><button type="button" data-action="add-user-material">登记并添加</button></div></details><h3>做法（可多选）</h3><div class="check-options">${catalog.filter(m=>m.category==='method').map(m=>`<label><input name="method" type="checkbox" value="${m.id}" ${r.methods.includes(m.id)?'checked':''}>${e(m.name)}</label>`).join('')}</div><label>调制步骤（每行一步）<textarea name="steps" rows="6" required>${e(r.steps.join('\n'))}</textarea></label><label>装饰与备注<textarea name="notes" rows="3" maxlength="5000">${e(r.notes??'')}</textarea></label><p id="editor-error" class="error" role="alert"></p><button class="primary-button" type="submit">保存个人配方</button></form>`);}
-function readEditor(){const f=$('#recipe-form'),r=state.editor;r.name=f.elements.name.value.trim();r.english=f.elements.english.value.trim();r.glass=f.elements.glass.value.trim();r.servings=Number(f.elements.servings.value);r.steps=f.elements.steps.value.split('\n').map(x=>x.trim()).filter(Boolean);r.notes=f.elements.notes.value.trim();r.methods=$$('input[name="method"]:checked').map(x=>x.value);r.ingredients=$$('.ingredient-editor').map((row,n)=>{const old=r.ingredients[n],value=row.querySelector('[data-field="material"]').value,id=resolveMaterial(value);return {id:id??value,amount:row.querySelector('[data-field="amount"]').value.trim(),optional:row.querySelector('[data-field="optional"]').checked,amountSpecified:true,...(old?.id===id&&old.anyOf?{anyOf:old.anyOf}:{} )};});return r;}
-function renderShopping(){const inventory=[...selected()],suggestions=data.selection.materials.length?shoppingSuggestions(allRecipes().filter(r=>r.dataQuality?.status==='complete'),inventory,materialMap()).slice(0,12):[];$('#page').innerHTML=`<div class="shopping-layout"><section class="surface"><div class="panel-heading"><h2>我的采购清单</h2><span class="pill">待购 ${data.shopping.filter(x=>!x.checked).length} 项</span></div><p class="help">勾选后点击“收入酒柜”，按清单中的毫升数补充已记录的容量。未标量或单位不同的材料请在酒柜核对。</p><form id="shopping-add" class="inline-form"><label>手动添加材料<input name="material" list="material-options" required placeholder="选择一种材料"></label><button type="submit">添加</button></form><div class="shopping-items">${data.shopping.map((item,n)=>`<article class="shopping-item ${item.checked?'checked':''}"><label class="check-label"><input type="checkbox" data-shop-check="${n}" ${item.checked?'checked':''}><b>${e(name(item.id))}</b></label><div><p>${e(shoppingAmount(item))||'按需购买'}</p><p class="help">${item.notes.map(e).join('；')}</p></div><div class="toolbar"><button data-action="shop-replace" data-index="${n}">换成替代材料</button><button class="text-button danger" data-action="shop-remove" data-index="${n}">移除</button></div></article>`).join('')||'<div class="empty-state"><h3>还没有待购材料</h3><p>在配方详情中加入缺料，或从补料建议中选择。</p></div>'}</div><div class="toolbar"><button class="primary-button" data-action="stock-purchased" ${!data.shopping.some(x=>x.checked)?'disabled':''}>已购材料收入「${e(profile().name)}」</button><button data-action="export-shopping">导出文本清单</button></div></section><section class="surface suggestion-panel"><h2>补一项，多几杯</h2><p class="help">基于当前选材和用量字段完整的配方，统计再补一种材料即可齐料的酒款。同名多个版本只算一款；工具与其他筛选不参与统计。</p>${suggestions.map(s=>`<div class="suggestion"><div><b>${e(name(s.id))}</b><p class="help">可新增 ${s.count} 款齐料鸡尾酒</p></div><button data-action="shop-suggestion" data-id="${s.id}">加入清单</button></div>`).join('')||'<p class="notice">先在选材页选一些已有材料；目前没有只补一项即可齐料的建议。</p>'}<button data-view="mix">调整我的选材</button></section></div>`;}
+function beginEditor(id,seed,asCopy=false){const original=seed??recipe(id),personal=!asCopy&&recipe(id)?.source.id==='personal';state.editor=original?structuredClone(original):{name:'',english:'',ingredients:[{id:'gin',amount:'',optional:false}],steps:[''],methods:['shake'],glass:'',servings:1,notes:'',garnishes:[]};const draft=state.editor;draft.ingredients.push(...(draft.garnishes??[]).map(i=>({...i,optional:true})));draft.garnishes=[];if(draft.garnishText){draft.notes=[draft.notes,`装饰：${draft.garnishText}`].filter(Boolean).join('\n');draft.garnishText='';}draft.editId=personal?id:null;draft.parentId=personal?original.parentId:original?.id;draft.familyId=original?.familyId;draft.servings=original?.servings??1;renderEditor();}
+function renderEditor(){const r=state.editor;showUI(r.editId?'编辑个人配方':r.parentId?'建立个人修订版':'新增个人配方',`<form id="recipe-form"><div class="form-grid"><label>中文名 / 酒名<input name="name" required maxlength="160" value="${e(r.name)}"></label><label>原文名（选填）<input name="english" maxlength="160" value="${e(r.english)}"></label><label>杯型<input name="glass" maxlength="160" value="${e(r.glass)}" placeholder="例如：古典杯"></label><label>原配方份数<input name="servings" type="number" min="0.1" max="100" step="0.1" required value="${r.servings}"></label></div><h3>材料与用量</h3><p class="help">从材料列表选择；配方内用作主料的薄荷等不要标成可选。装饰请标为可选。替代项原样保留，重新选择材料会改为单一材料。</p><div id="editor-rows">${r.ingredients.map((i,n)=>`<div class="ingredient-editor" data-row="${n}"><label>材料<input data-field="material" list="material-options" value="${e(name(i.id))}" required></label><label>用量与单位<input data-field="amount" value="${e(i.amount)}" placeholder="例如 45 ml / 适量" maxlength="200" required></label><label class="check-label"><input data-field="optional" type="checkbox" ${i.optional?'checked':''}>可选</label><button type="button" class="text-button danger" data-action="remove-editor-row" data-index="${n}" ${r.ingredients.length===1?'disabled':''}>移除</button></div>`).join('')}</div><button type="button" data-action="add-editor-row">添加材料行</button><details><summary>材料列表里没有？登记一种新材料</summary><div class="inline-form"><label>新材料名称<input id="new-material-name" maxlength="160"></label><label>分类<select id="new-material-category">${categories.filter(c=>c.id!=='method').map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></label><button type="button" data-action="add-user-material">登记并添加</button></div></details><h3>做法（可多选）</h3><div class="check-options">${catalog.filter(m=>m.category==='method').map(m=>`<label><input name="method" type="checkbox" value="${m.id}" ${r.methods.includes(m.id)?'checked':''}>${e(m.name)}</label>`).join('')}</div><label>调制步骤（每行一步）<textarea name="steps" rows="6" required>${e(r.steps.join('\n'))}</textarea></label><label>装饰与备注<textarea name="notes" rows="3" maxlength="5000">${e(r.notes??'')}</textarea></label>${revisionFields(r,e)}<p id="editor-error" class="error" role="alert"></p><button class="primary-button" type="submit">保存个人配方</button></form>`);}
+function readEditor(){const f=$('#recipe-form'),r=state.editor;r.revisionRating=Number(f.elements.versionRating.value);r.revisionReview=f.elements.versionReview.value;
+ r.name=f.elements.name.value.trim();r.english=f.elements.english.value.trim();r.glass=f.elements.glass.value.trim();r.servings=Number(f.elements.servings.value);r.steps=f.elements.steps.value.split('\n').map(x=>x.trim()).filter(Boolean);r.notes=f.elements.notes.value.trim();r.methods=$$('input[name="method"]:checked').map(x=>x.value);r.ingredients=$$('.ingredient-editor').map((row,n)=>{const old=r.ingredients[n],value=row.querySelector('[data-field="material"]').value,id=old?.id&&name(old.id)===value?old.id:resolveMaterial(value);return {id:id??value,amount:row.querySelector('[data-field="amount"]').value.trim(),optional:row.querySelector('[data-field="optional"]').checked,amountSpecified:true,...(old?.id===id&&old.anyOf?{anyOf:old.anyOf}:{} )};});return r;}
+function renderShopping(){$('#page').innerHTML=`<div class="shopping-layout"><section class="surface"><div class="panel-heading"><h2>我的采购清单</h2><span class="pill">待购 ${data.shopping.filter(x=>!x.checked).length} 项</span></div><p class="help">勾选后点击“收入酒柜”，按清单中的毫升数补充已记录的容量。未标量或单位不同的材料请在酒柜核对。</p><form id="shopping-add" class="inline-form"><label>手动添加材料<input name="material" list="material-options" required placeholder="选择一种材料"></label><button type="submit">添加</button></form><div class="shopping-items">${data.shopping.map((item,n)=>`<article class="shopping-item ${item.checked?'checked':''}"><label class="check-label"><input type="checkbox" data-shop-check="${n}" ${item.checked?'checked':''}><b>${e(name(item.id))}</b></label><div><p>${e(shoppingAmount(item))||'按需购买'}</p><p class="help">${item.notes.map(e).join('；')}</p></div><div class="toolbar"><button data-action="shop-replace" data-index="${n}">换成替代材料</button><button class="text-button danger" data-action="shop-remove" data-index="${n}">移除</button></div></article>`).join('')||'<div class="empty-state"><h3>还没有待购材料</h3><p>在配方详情中加入缺料，或从补料建议中选择。</p></div>'}</div><div class="toolbar"><button class="primary-button" data-action="stock-purchased" ${!data.shopping.some(x=>x.checked)?'disabled':''}>已购材料收入「${e(profile().name)}」</button><button data-action="export-shopping">导出文本清单</button></div></section>${restockPanel(data,profile(),allRecipes(),materialMap(),selected(),state,name,e)}</div>`;}
 function compare(id, scope='same') {
  const r=recipe(id);
  const all=allRecipes();
@@ -426,6 +470,8 @@ function about() {
    <h3>按规格选材</h3><p>白朗姆、金朗姆、黑朗姆等规格分开选择。搜索品牌可找到对应规格，原方写法保留在配方详情。旧版未细分库存可在选材页重新确认。</p>
    <h3>比较配方</h3><p>在配方详情展开“配方对照”，可切换同名版本或选两至四份同系列变体进行对比。</p>
    <h3>调酒实验台</h3><p>选好原料后可定量倒入，也可按住连续倒入。松手就停，每次记录实际倒入量。可选择杯型并拖动画面转动视角，最多偏离正面 45°。液体可分层，搅拌或摇和后逐渐混合。</p>
+   <h3>个人图鉴与日记</h3><p>在“我的”设置风味偏好，按酒名标记进度。在配方详情记一次调酒，日记可以保留实调用量、品鉴和一张压缩照片。个人配方每次保存会保留一个版本。</p>
+   <h3>学习与聚会</h3><p>课堂需要完成随堂题并保存达标的单份练习。聚会酒单按杯数汇总需求，再核对当前酒柜。单位或份数待核对时，请结合原配方调整。</p>
    <h3>个人资料</h3><p>酒柜、收藏、调酒记录和个人配方保存在当前设备，可导出备份。匹配时会核对酒柜里的已知余量，未知数量会单独提示。</p>
  `);
 }
@@ -440,6 +486,30 @@ document.addEventListener('click',event=>{
      $(`[data-lab-workspace="${mode}"]`)?.focus({preventScroll:true});
    }
    return;
+ }
+ if(b.dataset.answer!==undefined){
+   const lesson=lessons.find(x=>x.id===b.dataset.lesson),index=Number(b.dataset.answer);
+   state.lesson=lesson.id;state.response={id:lesson.id,index,correct:checkAnswer(data.guide.learning,lesson,index)};
+   if(state.response.correct)persist();
+   $('#page').innerHTML=courseView(data,state,recipe,e);return;
+ }
+ if(b.dataset.supply){
+   state.supply=b.dataset.supply;state.supplyLimit=12;renderShopping();return;
+ }
+ if(b.dataset.unlock!==undefined){
+   const option=state.suggestions[Number(b.dataset.unlock)],choice=option.drinks[Number(b.dataset.index)];
+   for(const item of choice.items)addShopping(data.shopping,item,{id:option.id,recipeName:choice.recipe.name});
+   persist();renderShopping();toast('已按所选配方补入缺口。');return;
+ }
+ if(b.dataset.mark){
+   toggleMark(data.guide,b.dataset.family,b.dataset.mark);persist();
+   if(state.view==='atlas')$('#page').innerHTML=atlasView(allRecipes(),data,state,e);
+   if($('#detail-dialog').open)openDetail(state.detailId,{reset:false,remember:false});
+   return;
+ }
+ if(b.dataset.atlas){
+   state.atlas=b.dataset.atlas;state.atlasLimit=30;
+   $('#page').innerHTML=atlasView(allRecipes(),data,state,e);return;
  }
  if(b.dataset.view){state.quick='';state.view=b.dataset.view;if(state.view==='favorites'){state.quality='';state.alcohol='';}else if(state.view==='mix'||state.view==='library')state.quality='complete';state.limit=40;state.query='';state.source='';state.series='';render();window.scrollTo(0,0);return;}
  if(b.dataset.recipeLanguage){
@@ -476,7 +546,20 @@ document.addEventListener('click',event=>{
  if(b.dataset.mode){state.quick='';data.preferences.mode=b.dataset.mode;persist();renderWorkbench();return;}
  if(b.dataset.tool){const p=profile();p.tools=p.tools.includes(b.dataset.tool)?p.tools.filter(x=>x!==b.dataset.tool):[...p.tools,b.dataset.tool];persist();renderCabinet();return;}
  const action=b.dataset.action,id=b.dataset.id,n=Number(b.dataset.index);
- if(action==='daily')openDetail(id);
+ if(action?.startsWith('party-')||action==='remove-drink'){
+   try{parties().action(action,id,b);}catch(err){toast(err.message);}
+   return;
+ }
+ if(action==='start-lesson'||action==='confirm-lesson'){
+   state.lesson=id;
+   if(action==='start-lesson'&&labDrafts.practice?.doses.length){
+     showUI('开始新练习',`<p>练习杯里还有原料。开始课程将清空练习杯，挑战模式的杯子会保留。</p><button data-action="confirm-lesson" data-id="${e(id)}">清空练习杯并开始</button>`);
+   }else startLabTarget(id,{fresh:true,glassId:servingGlassOptions(recipe(id))[0]});
+ }
+ else if(action==='next-lesson'){state.lesson=id;state.response=null;render();window.scrollTo(0,0);}
+ else if(action==='atlas-more'){state.atlasLimit+=30;$('#atlas-list').innerHTML=atlasList(familyProgress(allRecipes(),data),data,state,e);}
+ else if(action==='taste-clear'){data.guide.palate=null;persist();render();}
+ else if(action==='daily')openDetail(id);
  else if(action==='rotate'){state.rotation++;renderResults();}
  else if(action==='home'){state.view='mix';render();}
  else if(action==='about')about();
@@ -522,13 +605,30 @@ document.addEventListener('click',event=>{
  else if(action==='favorite'){data.favorites=data.favorites.includes(id)?data.favorites.filter(x=>x!==id):[...data.favorites,id];persist();if($('#detail-dialog').open)openDetail(state.detailId,{reset:false,remember:false});if(['mix','library','favorites'].includes(state.view))renderResults();else if(state.view==='custom')renderCustom();}
  else if(action==='show-recent'||action==='show-favorites'){state.recent=action==='show-recent';renderWorkbench();}
  else if(action==='log')logForm(id);
+ else if(action==='photo'){
+   const log=data.logs.find(x=>x.id===id);
+   if(log?.photo)showUI(log.name,`<img class="full-photo" alt="调酒日记成品" src="${e(log.photo)}">`);
+ }
+ else if(action==='remix'){
+   const log=data.logs.find(x=>x.id===id);
+   if(log?.mix)beginEditor(log.recipeId,{...log.mix,notes:[log.mix.notes,log.change,log.note].filter(Boolean).join('\n').slice(0,5000)},true);
+ }
+ else if(action==='timeline')openTimeline(id);
+ else if(action==='restore-revision'){
+   const r=recipe(id);
+   const seed=b.dataset.version==='original'?recipe(r.parentId):revisionsFor(data.guide,id).find(v=>v.id===b.dataset.version)?.recipe;
+   if(seed)beginEditor(id,{...seed,parentId:r.parentId,familyId:r.familyId});
+ }
  else if(action==='edit-log')logForm(null,id);
  else if(action==='delete-log'){const old=data.logs.find(l=>l.id===id);data.logs=data.logs.filter(l=>l.id!==id);persist();renderHistory();showUI('记录已删除',`<p>已移除「${e(old.name)}」的记录。</p><button data-action="undo-log">撤销删除</button>`);state.deletedLog=old;}
  else if(action==='undo-log'){if(state.deletedLog)data.logs.push(state.deletedLog);state.deletedLog=null;persist();$('#ui-dialog').close();renderHistory();}
  else if(action==='new-recipe')beginEditor();
  else if(action==='edit-recipe')beginEditor(id);
- else if(action==='delete-recipe')showUI('删除个人配方',`<p>删除「${e(recipe(id).name)}」？调酒记录会保留。</p><button class="danger" data-action="confirm-delete-recipe" data-id="${id}">确认删除个人配方</button>`);
- else if(action==='confirm-delete-recipe'){data.recipes=data.recipes.filter(r=>r.id!==id);data.favorites=data.favorites.filter(x=>x!==id);data.recent=data.recent.filter(x=>x.recipeId!==id);persist();$('#ui-dialog').close();$('#detail-dialog').close();render();}
+ else if(action==='delete-recipe')showUI('删除个人配方',`<p>删除「${e(recipe(id).name)}」及其演变记录，并将其从聚会酒单移除？已保存的调酒日记会保留。</p><button class="danger" title="删除个人配方及其演变记录" data-action="confirm-delete-recipe" data-id="${id}">确认删除个人配方</button>`);
+ else if(action==='confirm-delete-recipe'){
+   data.guide.versions=data.guide.versions.filter(v=>v.recipe.id!==id);
+   for(const plan of data.guide.parties)plan.drinks=plan.drinks.filter(d=>d.id!==id);
+   data.recipes=data.recipes.filter(r=>r.id!==id);data.favorites=data.favorites.filter(x=>x!==id);data.recent=data.recent.filter(x=>x.recipeId!==id);persist();$('#ui-dialog').close();$('#detail-dialog').close();render();}
  else if(action==='add-editor-row'){readEditor();state.editor.ingredients.push({id:'gin',amount:'',optional:false});renderEditor();}
  else if(action==='remove-editor-row'){readEditor();state.editor.ingredients.splice(n,1);renderEditor();}
  else if(action==='add-user-material'){const value=$('#new-material-name').value.trim(),category=$('#new-material-category').value;if(!value)return toast('请填写新材料名称');if(resolveMaterial(value))return toast('已有同名材料，请从列表选择');readEditor();const m={id:`user-${newId()}`,name:value,english:'',aliases:[],category};data.materials.push(m);state.editor.ingredients.push({id:m.id,amount:'',optional:false});persist();fillDatalist();renderEditor();}
@@ -547,6 +647,7 @@ document.addEventListener('click',event=>{
    for(const {item,deficit} of gaps)addShopping(data.shopping,item,{factor:deficit?1:state.factor,recipeName:r.name});
    persist();toast(`已加入 ${gaps.length} 项缺料，已知库存只补差额。`);if(state.view==='shopping')renderShopping();
  }
+ else if(action==='more-supply'){state.supplyLimit+=12;renderShopping();}
  else if(action==='shop-suggestion'){addShopping(data.shopping,{id,amount:'按需购买'},{recipeName:'补一项建议'});persist();renderShopping();}
  else if(action==='shop-check'){}
  else if(action==='shop-remove'){data.shopping.splice(n,1);persist();renderShopping();}
@@ -561,11 +662,26 @@ document.addEventListener('click',event=>{
  else if(action==='export'){download(`微醺手册-个人备份-${new Date().toISOString().slice(0,10)}.json`,exportBackup(data)).then(saved=>{if(saved)toast('已导出酒柜、收藏、记录、个人配方和补料清单。');});}
  else if(action==='export-recovery')download('微醺手册-原始资料-待修复.json',localStorage.getItem('sip-and-find.user.v2')??'');
  else if(action==='import'){$('#import-file').value='';$('#import-file').click();}
- else if(action==='confirm-import'){data=state.pendingImport;state.pendingImport=null;storageBlocked=false;persist();$('#ui-dialog').close();$('#detail-dialog').close();pauseTimer();$('#practice-dialog').close();fillDatalist();render();toast('备份已导入。');}
+ else if(action==='confirm-import'){
+   const before=data,blocked=storageBlocked;
+   data=state.pendingImport;storageBlocked=false;
+   if(!persist()){
+     data=before;storageBlocked=blocked;refreshPersonalOverview();
+     showUI('未能导入','<p>设备存储空间不足或暂时不可用，原有资料已保留。</p>');return;
+   }
+   state.pendingImport=null;state.response=null;state.lesson=null;state.stockUndo=null;state.deletedLog=null;
+   labDrafts.challenge=null;labDrafts.practice=null;$('#ui-dialog').close();$('#detail-dialog').close();pauseTimer();$('#practice-dialog').close();fillDatalist();render();toast('备份已导入。');}
 });
-document.addEventListener('input',event=>{const t=event.target;if(t.id==='material-search'){state.materialQuery=t.value;renderCategories();}else if(t.id==='recipe-search'){state.query=t.value;state.limit=40;renderResults();}else if(t.id==='name-query'){state.nameQuery=t.value;state.nameLimit=24;renderNameResults();}});
+document.addEventListener('input',event=>{const t=event.target;
+ if(t.id==='party-query'){parties().search(t.value);return;}
+ if(t.dataset.taste){t.nextElementSibling.textContent=t.value;return;}
+ if(t.id==='atlas-query'){state.atlasQuery=t.value;state.atlasLimit=30;$('#atlas-list').innerHTML=atlasList(familyProgress(allRecipes(),data),data,state,e);return;}
+ if(t.id==='material-search'){state.materialQuery=t.value;renderCategories();}else if(t.id==='recipe-search'){state.query=t.value;state.limit=40;renderResults();}else if(t.id==='name-query'){state.nameQuery=t.value;state.nameLimit=24;renderNameResults();}});
 document.addEventListener('change',async event=>{
  const t=event.target;
+ if(t.id==='party-select'||t.dataset.partyField){parties().change(t);return;}
+ if(t.id==='lesson-select'){state.lesson=t.value;state.response=null;$('#page').innerHTML=courseView(data,state,recipe,e);return;}
+ if(t.id==='only-wanted'){state.wantedOnly=t.checked;renderShopping();return;}
  if(t.id==='name-direction'){state.nameDirection=t.value;state.nameLimit=24;renderNameResults();return;}
  if(['source-filter','quality-filter','alcohol-filter','series-filter'].includes(t.id)){state[{'source-filter':'source','quality-filter':'quality','alcohol-filter':'alcohol','series-filter':'series'}[t.id]]=t.value;state.limit=40;renderResults();}
  else if(t.id==='max-missing'){state.quick='';data.preferences.maxMissing=t.value;persist();renderResults();}
@@ -578,14 +694,32 @@ document.addEventListener('change',async event=>{
  else if(t.id==='step-done'){const p=state.practice;p.checked=t.checked?[...new Set([...p.checked,p.index])]:p.checked.filter(x=>x!==p.index);renderPractice();}
  else if(t.dataset.prep!==undefined){const p=state.practice,n=Number(t.dataset.prep);p.prepared=t.checked?[...(p.prepared??[]),n]:(p.prepared??[]).filter(x=>x!==n);}
  else if(t.dataset.shopCheck!==undefined){data.shopping[Number(t.dataset.shopCheck)].checked=t.checked;persist();renderShopping();}
- else if(t.id==='import-file'&&t.files[0]){try{if(t.files[0].size>10*1024*1024)throw new Error('备份不能超过 10 MB');state.pendingImport=parseBackup(await t.files[0].text());showUI('导入个人备份',`<p>已校验：${state.pendingImport.profiles.length} 个酒柜、${state.pendingImport.favorites.length} 个收藏、${state.pendingImport.logs.length} 条记录、${state.pendingImport.recipes.length} 份个人配方。</p><p class="notice warn">导入将替换当前个人资料。可先导出现有资料再继续。</p><div class="toolbar"><button data-action="export">先导出现有备份</button><button class="primary-button" data-action="confirm-import">确认替换并导入</button></div>`);}catch(error){toast(`导入失败：${error.message}`);}}
+ else if(t.id==='import-file'&&t.files[0]){try{if(t.files[0].size>10*1024*1024)throw new Error('备份不能超过 10 MB');state.pendingImport=parseBackup(await t.files[0].text());showUI('导入个人备份',`<p>已校验：${state.pendingImport.profiles.length} 个酒柜、${state.pendingImport.favorites.length} 个收藏、${state.pendingImport.logs.length} 条记录、${state.pendingImport.recipes.length} 份个人配方，${state.pendingImport.guide.versions.length} 个修订版本，${state.pendingImport.guide.parties.length} 份聚会酒单。</p><p class="notice warn">导入将替换当前个人资料。可先导出现有资料再继续。</p><div class="toolbar"><button data-action="export">先导出现有备份</button><button class="primary-button" data-action="confirm-import">确认替换并导入</button></div>`);}catch(error){toast(`导入失败：${error.message}`);}}
 });
 document.addEventListener('submit',event=>{const f=event.target;event.preventDefault();
+ if(f.id==='party-form'){parties().submit(f);return;}
+ if(f.id==='palate-form'){data.guide.palate=readTaste(f);if(persist()){render();toast('风味档案已保存。');}return;}
  if(f.id==='name-lookup-form'){state.nameQuery=$('#name-query').value;state.nameLimit=24;renderNameResults();return;}
  if(f.id==='cabinet-add'||f.id==='shopping-add'||f.id==='replace-shopping'){const id=resolveMaterial(f.elements.material.value);if(!id)return toast('请从材料列表中选择已登记材料');if(f.id==='cabinet-add'){profile().materials=[...new Set([...profile().materials,id])];persist();renderCabinet();}else if(f.id==='shopping-add'){addShopping(data.shopping,{id,amount:'按需购买'});persist();renderShopping();}else {data.shopping[Number(f.dataset.index)].id=id;persist();$('#ui-dialog').close();renderShopping();}}
  else if(f.id==='profile-form'){const name=f.elements.name.value.trim();if(!name)return;if(f.dataset.new==='true'){if(data.profiles.length>=50)return toast('最多保存 50 个酒柜');const p={id:newId(),name,materials:[],quantities:{},tools:[]};data.profiles.push(p);data.activeProfileId=p.id;}else profile().name=name;persist();$('#ui-dialog').close();renderCabinet();}
- else if(f.id==='log-form'){const old=data.logs.find(x=>x.id===f.dataset.log),r=recipe(f.dataset.recipe),rating=Number(f.elements.rating.value),servings=Number(f.elements.servings.value),at=new Date(f.elements.date.value);if(!Number.isFinite(servings)||servings<=0||servings>100||Number.isNaN(at.getTime()))return toast('请检查份数和日期');const log={id:old?.id??newId(),recipeId:f.dataset.recipe,name:r?.name??old?.name,at:at.toISOString(),rating,servings,note:f.elements.note.value.trim()};data.logs=data.logs.filter(l=>l.id!==log.id);data.logs.push(log);persist();$('#ui-dialog').close();toast('调酒记录已保存。');if(state.view==='history')renderHistory();if($('#detail-dialog').open)openDetail(state.detailId,{reset:false,remember:false});}
- else if(f.id==='recipe-form'){try{const input=readEditor();validateRecipe(input,materialMap());const id=input.editId??`user-${newId()}`,r={id,familyId:input.familyId??id,parentId:input.parentId,name:input.name,english:input.english,order:10000+data.recipes.length,methods:input.methods,glass:input.glass,servings:input.servings,ingredients:input.ingredients,garnishes:(input.garnishes??[]).map(i=>({...i,optional:true})),garnishText:input.garnishText??'',steps:input.steps,stepLanguage:'zh',notes:input.notes,alcoholic:'unknown',source:{id:'personal',name:'个人配方',version:'用户维护'},dataQuality:{status:'complete',missingAmounts:[],review:'个人维护'},updatedAt:new Date().toISOString()};data.recipes=data.recipes.filter(x=>x.id!==id);data.recipes.push(r);persist();$('#ui-dialog').close();state.view='custom';render();openDetail(id);toast('个人配方已保存，公共原版保留。');}catch(error){$('#editor-error').textContent=error.message;}}
+ else if(f.id==='log-form'){
+   const prior=data.logs,old=prior.find(x=>x.id===f.dataset.log);
+   try{
+     const log={...f.readLog(),id:old?.id??newId()};
+     log.revisionId=old?old.revisionId:revisionsFor(data.guide,log.recipeId).at(-1)?.id;
+     data.logs=[...prior.filter(x=>x.id!==log.id),log];
+     if(!persist()){data.logs=prior;refreshPersonalOverview();throw Error('保存失败，原日记已保留。请检查存储空间或移除照片再试。');}
+     $('#ui-dialog').close();toast('调酒记录已保存。');
+     if(['history','atlas','palate'].includes(state.view))render();
+     if($('#detail-dialog').open)openDetail(state.detailId,{reset:false,remember:false});
+   }catch(err){$('#log-error').textContent=err.message;}
+ }
+ else if(f.id==='recipe-form'){try{const input=readEditor();validateRecipe(input,materialMap());const id=input.editId??`user-${newId()}`,r={id,familyId:input.familyId??id,parentId:input.parentId,name:input.name,english:input.english,order:10000+data.recipes.length,methods:input.methods,glass:input.glass,servings:input.servings,ingredients:input.ingredients,garnishes:(input.garnishes??[]).map(i=>({...i,optional:true})),garnishText:input.garnishText??'',steps:input.steps,stepLanguage:'zh',notes:input.notes,alcoholic:'unknown',source:{id:'personal',name:'个人配方',version:'用户维护'},dataQuality:{status:'complete',missingAmounts:[],review:'个人维护'},updatedAt:new Date().toISOString()};const prior=data.recipes,versionCount=data.guide.versions.length;
+   if(versionCount>=9999)throw Error('版本记录较多，请先备份整理。');
+   addRevision(data.guide,prior.find(x=>x.id===id),r,f.elements.versionReview.value.trim(),Number(f.elements.versionRating.value),newId);
+   data.recipes=[...prior.filter(x=>x.id!==id),r];
+   if(!persist()){data.recipes=prior;data.guide.versions.length=versionCount;refreshPersonalOverview();throw Error('存储空间不足，已保留之前的版本。');}
+   $('#ui-dialog').close();state.view='custom';render();openDetail(id);toast('个人配方已保存，公共原版保留。');}catch(error){$('#editor-error').textContent=error.message;}}
 });
 $('#practice-dialog').addEventListener('close',pauseTimer);
 document.addEventListener('toggle',event=>{

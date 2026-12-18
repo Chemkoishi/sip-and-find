@@ -23,6 +23,17 @@ export function sentenceAt(text,offset){
 }
 
 const numericEnglish=[
+  [/^已完成 (\d+) \/ (\d+) 课$/u,'Completed $1 of $2 lessons'],
+  [/^(\d+) \/ (\d+) 课$/u,'$1 of $2 lessons'],
+  [/^(\d+) \/ (\d+) 款$/u,'$1 of $2 drinks'],
+  [/^可新增 (\d+) 款$/u,'Unlock $1 drinks'],
+  [/^共 (\d+) 款$/u,'$1 drinks'],
+  [/^第 (\d+) 版$/u,'Revision $1'],
+  [/^第 (\d+) 章$/u,'Chapter $1'],
+  [/^调过 (\d+) 次$/u,'Made $1 time(s)'],
+  [/^(\d+) 份计划$/u,'$1 menus'],
+  [/^(\d+) 人$/u,'$1 guests'],
+  [/^(?:共 )?(\d+) 杯$/u,'$1 glasses'],
   [/^批量均分 (\d+) 杯$/u,'Split into $1 glasses'],
   [/^均分 (\d+) 杯$/u,'$1 glasses'],
   [/^每杯可装 ([\d.]+) mL$/u,'Room per glass $1 mL'],
