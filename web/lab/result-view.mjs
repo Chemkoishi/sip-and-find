@@ -14,6 +14,14 @@ export function glassAssessmentView(glass,e){
   </div>`;
 }
 
+export function methodView(result,e){
+  const t=result.technique;
+  if(!t)return '';
+  return `<section class="method-review"><b>操作核对 · ${t.score===null?'暂无可评动作':t.score+' 分'}</b>
+    ${t.checks.map(c=>`<p class="${c.pass?'good-text':'warn-text'}">${c.pass?'✓':'○'} ${e(c.label)}${c.pass?'':' · '+e(c.tip)}</p>`).join('')}
+    <small>只核对可记录的动作。${t.ungraded.length?e(t.ungraded.join('、'))+'、':''}装饰、过滤与口感未评估。</small></section>`;
+}
+
 export function resultView(outcome,active,label,e,review=null){
   if(outcome.status!=='matched'){
     return `<div class="empty-state lab-no-match">
@@ -30,7 +38,7 @@ export function resultView(outcome,active,label,e,review=null){
   const rowName=row=>row.addedId?label(row.addedId):[...new Set(row.options.map(label))].join(' / ');
   const rows=result.rows.map(row=>`
     <tr><th scope="row">${e(rowName(row))}</th><td data-label="杯中">${e(row.actual)}</td><td data-label="原方">${e(row.expected)}</td>
-      <td data-label="对照"><span class="lab-check ${row.note==='用量相符'||row.note==='按种类核对'?'good-text':row.matched?'muted':'warn-text'}">${e(row.note)}</span></td></tr>`).join('');
+      <td data-label="对照"><span class="lab-check ${row.note==='用量相符'||row.note==='按种类核对'?'good-text':row.matched?'muted':'warn-text'}">${e(row.note)}${row.shortfall?` · 差 ${e(row.shortfall)}`:''}</span></td></tr>`).join('');
   const extras=result.extras.map(row=>`<tr><th scope="row">${e(label(row.id))}</th><td data-label="杯中">${e(row.actual)}</td>
     <td data-label="原方">—</td><td data-label="对照"><span class="warn-text">多加</span></td></tr>`).join('');
   const previousScore=review?.previous?totalPoints(review.previous):null;
@@ -42,16 +50,18 @@ export function resultView(outcome,active,label,e,review=null){
         ${original&&original!==recipe.name?`<p class="lab-result-original">${e(original)}</p>`:''}
         <p class="help">${e(source)}</p>${outcome.practice?`<p class="help">练习 ${e(outcome.multiplier)} 份</p>`:''}</div>
       <div class="lab-score-ring" aria-label="${pointsLabel(result)} ${mainScore} 分">
-        <strong>${mainScore}</strong><span>${result.score===null?pointsLabel(result):'满分 100'}</span>
+        <strong>${mainScore}</strong><span>${pointsLabel(result)}</span>
       </div>
     </div>
+    ${result.glassCount>1?`<p>整批均分 ${result.glassCount} 杯 · 按整批实倒量评分</p>`:''}
     ${glassAssessmentView(result.servingGlass,e)}
+    ${methodView(result,e)}
     <div class="lab-score-breakdown">
       <div><b>选料</b><span>${scoreText(result.typeScore)}</span><meter min="0" max="100" value="${result.typeScore}" aria-label="选料得分"></meter></div>
       <div><b>用量</b><span>${scoreText(result.amountScore)}</span>${result.amountScore===null?'':`<meter min="0" max="100" value="${result.amountScore}" aria-label="用量得分"></meter>`}</div>
     </div>
     ${delta===null?'':`<p class="notice lab-review-compare"><span>同目标上次</span> <strong>${previousScore} 分</strong> · <span>本次变化</span> <strong>${delta>0?'+':''}${delta} 分</strong></p>`}
-    ${review?.focus?`<p class="notice"><strong>先调整</strong> ${e(review.focus.name)} · ${e(review.focus.note)}</p>`:''}
+    ${review?.focus?`<p class="notice"><strong>先调整</strong> ${e(review.focus.name)} · ${e(review.focus.note)}${review.focus.shortfall?`，还差 ${e(review.focus.shortfall)}`:''}</p>`:''}
     <p class="help">${result.measurable?`${result.requiredCount} 项必需用料中，${result.measurable} 项有可评分的用量，${result.comparable} 项已加入且单位可比。`:'原方用量以定性说明为主。'}
       ${result.ratioScored?'原方的“份”按比例核对。':''}</p>
     <div class="table-scroll lab-difference" tabindex="0" aria-label="杯中用料与原方对照">

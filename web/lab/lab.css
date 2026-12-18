@@ -391,3 +391,120 @@
   .lab-measure-controls { grid-template-columns: repeat(2, minmax(0,1fr)); }
   #lab-pour { grid-column: 1 / -1; min-height: 44px; }
 }
+
+/* One active serving is animated, even when preparing several glasses. */
+.batch-planner { display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; margin-top:7px; font-size:14px; }
+.batch-planner button { padding:5px 12px; min-height:38px; background:var(--wine); color:white; border-color:var(--wine); }
+.batch-planner button:hover:not(:disabled) { background:var(--wine-dark); color:white; }
+#lab-cues { margin:4px 0 0; color:var(--green,#23624e); }
+#lab-cues:empty { display:none; }
+.method-review { background:var(--paper); padding:10px 14px; border-radius:12px; margin:9px 0; }
+.method-review p { font-size:14px; margin:4px 0; }
+.method-review small { color:var(--muted); }
+.lab-workspace-switch button { min-height:50px; padding:6px 14px; }
+.lab-gestures { display:flex; gap:4px; }
+.lab-gestures button { flex:1; padding:3px; min-width:0; white-space:nowrap; }
+.lab-gestures button[data-lab-action="return"] { flex:1.3; }
+.lab-gestures button[data-lab-action="gentle"] { flex:1.28; }
+.lab-station-head { align-items:center; }
+#lab-volume { text-align:right; font-size:14px; }
+.lab-station { padding:10px; }
+.lab-measure { gap:6px; }
+.lab-pour-modes { padding:2px; }
+.lab-measure-heading b { font-size:15px; }
+.lab-presets button { flex:auto; padding:4px; }
+#lab-status:empty { display:none; }
+.lab-ice-controls { margin:5px 0; }
+#lab-canvas { margin:6px auto; }
+.lab-practice-meter { padding:0; margin:0; border:0; }
+.lab-practice-meter progress { height:6px; display:block; }
+#lab-target-reading { margin-bottom:0; }
+@media(min-width:721px){
+ .lab-layout { grid-template-columns:minmax(0,.93fr) minmax(0,1fr); }
+ .lab-practice { display:grid; grid-template-columns:minmax(200px,.95fr) minmax(0,1.6fr); gap:12px; align-items:start; }
+ .lab-layout { grid-template-areas:"setup setup" "glass dose" "glass workflow" "score score" "rules rules"; row-gap:10px; }
+ .lab-cup-column { display:contents; }
+ .lab-station { grid-area:glass; position:sticky; top:64px; min-width:0; }
+ .lab-workflow-column { grid-area:workflow; }
+ .lab-practice { grid-area:setup; }
+ .lab-results { grid-area:score; z-index:1; }
+ .lab-rules { grid-area:rules; }
+ .lab-measure { grid-area:dose; min-width:0; }
+ .lab-practice-actions { margin:0; }
+ .lab-practice-actions label { flex:1 1 85px; }
+ .lab-practice-actions details { flex:1 1 150px; }
+ .lab-practice-actions details[open] { flex-basis:100%; order:3; }
+ .lab-practice-controls { align-items:center; }
+ .lab-practice-controls label { display:flex; align-items:center; white-space:nowrap; gap:8px; }
+ .lab-practice-controls select { min-width:0; }
+ .lab-cup-column { scroll-margin-top:67px; }
+ .lab-station { padding:10px 14px; }
+ .lab-station-head h2 { font-size:17px; }
+ .lab-glass-controls { margin:0; }
+ #lab-canvas { width:min(100%,460px,55vh); }
+ .lab-measure-controls label { gap:0; }
+ .lab-measure { grid-template-columns:minmax(0,1fr) auto; align-items:center; }
+ .lab-measure-heading { grid-column:1; }
+ .lab-pour-modes { grid-column:2; }
+ .lab-pour-modes button { padding:4px 8px; min-height:34px; }
+ .lab-measure > :not(.lab-measure-heading,.lab-pour-modes) { grid-column:1/-1; }
+}
+@media(max-width:720px){
+ .lab-workspace-switch { margin-bottom:8px; gap:5px; padding:3px; border-radius:12px; background:#eaddcd; }
+ .lab-workspace-switch button { padding:5px; display:flex; align-items:center; justify-content:center; min-height:40px; background:transparent; border-color:transparent; border-radius:9px; }
+ .lab-workspace-switch button[aria-pressed="true"] { background:var(--card); border-color:transparent; box-shadow:0 1px 5px #543d3326; }
+ .lab-workspace-switch small { display:none; }
+ .lab-practice { padding:8px 10px; }
+ .lab-practice-controls { gap:6px; }
+ .lab-practice-controls label { flex:1 1 122px; display:flex; gap:5px; align-items:center; font-size:13px; white-space:nowrap; }
+ .lab-practice-controls select { min-width:0; font-size:14px; padding:5px; }
+ .lab-practice-controls > button { padding:4px 8px; min-height:39px; font-size:13px; }
+ .lab-practice-actions details { order:3; font-size:13px; flex-basis:100%; }
+ .lab-practice-actions summary { padding:4px; }
+ #lab-cues,.batch-planner { margin:2px 0; font-size:13px; }
+ .batch-planner button { font-size:13px; min-height:35px; }
+ .lab-cup-column { gap:6px; scroll-margin-top:calc(55px + var(--safe-top)); }
+ .lab-station { padding:7px 9px; }
+ .lab-station-head h2 { font-size:16px; }
+ #lab-volume { font-size:13px; padding:2px 6px; }
+ .lab-glass-controls { margin:1px 0; gap:5px; }
+ .lab-glass-controls label { gap:0; }
+ .lab-glass-controls select,.lab-camera-presets button { min-height:36px; padding:3px 2px; font-size:13px; }
+ .lab-gestures button { min-height:39px; font-size:13px; }
+ .lab-gestures button .icon { display:none; }
+ #lab-canvas { width:min(100%,32vh,340px); margin:5px auto; }
+ .lab-ice-controls { margin:3px 0; }
+ .lab-ice-options button { min-height:36px; gap:2px; padding:3px; flex-direction:row; font-size:12px; }
+ .lab-ice-heading { margin:0; font-size:12px; }
+ .lab-ice-options { gap:3px; }
+ .lab-fill-reading,.lab-capacity-note { margin:3px 0; font-size:12px; }
+ .lab-measure { padding:6px 9px; gap:4px; }
+ .lab-measure-controls { grid-template-columns:minmax(55px,.9fr) minmax(79px,1.15fr) max-content; gap:4px; }
+ .lab-measure-controls label { min-width:0; font-size:12px; gap:1px; }
+ #lab-pour { grid-column:auto; padding:3px 10px; min-height:44px; font-size:14px; }
+ .lab-measure-controls input,.lab-measure-controls select { min-width:0; font-size:14px; padding:4px 6px; }
+ .lab-measure-heading,.lab-pour-modes { min-width:0; }
+ .lab-measure-heading .lab-pantry-link { padding:1px 6px; min-height:30px; }
+ .lab-measure-heading b { font-size:14px; }
+ .lab-pour-modes button { min-height:35px; font-size:14px; padding:3px; }
+ .lab-presets { gap:4px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
+ .lab-presets button { font-size:13px; padding:3px 0; min-height:34px; }
+ .lab-flow-readout { font-size:13px; padding:2px 6px; }
+ #lab-poured-ml { font-size:14px; }
+ #lab-fixed-controls { gap:2px; }
+ .lab-ingredient-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ #lab-target-reading { font-size:13px; }
+}
+@media(max-width:360px){
+ .lab-ice-options button { flex-direction:column; }
+ .lab-gestures button { font-size:12px; }
+ .lab-glass-controls select,.lab-camera-presets button { font-size:12px; }
+}
+
+#lab-measure { scroll-margin-top:calc(66px + var(--safe-top)); }
+@media(min-width:721px) and (max-width:1160px){
+ .lab-measure { grid-template-columns:minmax(0,1fr); }
+ .lab-pour-modes { grid-column:1; }
+ .lab-gestures button { font-size:12px; }
+ .lab-gestures button .icon { display:none; }
+}

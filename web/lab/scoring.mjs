@@ -1,65 +1,9 @@
+import {measureUnits,referenceMeasure,doseMeasure,displayDose} from '../core/units.mjs';
+export {measureUnits,referenceMeasure,doseMeasure,displayDose};
 import {byId,canonicalMaterial,inventoryType,suppliesGenericType} from '../core/catalog.mjs';
-import {formatNumber,numberValue} from '../core/units.mjs';
+import {formatNumber} from '../core/units.mjs';
+import {techniqueReview} from './technique.mjs';
 import {assessServingGlass} from './serving-glass.mjs';
-
-export const measureUnits = {
-  ml:{label:'mL',kind:'ml',factor:1,aliases:['ml','毫升']},
-  oz:{label:'美制盎司',kind:'ml',factor:29.5735295625,aliases:['oz','fl oz','ounce','ounces','盎司']},
-  cl:{label:'cL',kind:'ml',factor:10,aliases:['cl','厘升']},
-  liter:{label:'升',kind:'ml',factor:1000,aliases:['l','liter','liters','litre','litres','升']},
-  tsp:{label:'茶匙',kind:'ml',factor:5,aliases:['tsp','tsps','teaspoon','teaspoons','茶匙']},
-  tbsp:{label:'大匙',kind:'ml',factor:15,aliases:['tbsp','tbsps','tblsp','tablespoon','tablespoons','大匙','汤匙']},
-  cup:{label:'美制量杯',kind:'ml',factor:236.5882365,aliases:['cup','cups','美制量杯']},
-  barspoon:{label:'吧匙',kind:'barspoon',factor:1,aliases:['barspoon','barspoons','bar spoon','bar spoons','吧匙']},
-  g:{label:'克',kind:'g',factor:1,aliases:['g','gr','gram','grams','克']},
-  drop:{label:'滴',kind:'drop',factor:1,aliases:['drop','drops','滴']},
-  dash:{label:'dash',kind:'dash',factor:1,aliases:['dash','dashes']},
-  pinch:{label:'撮',kind:'pinch',factor:1,aliases:['pinch','pinches','撮']},
-  piece:{label:'个',kind:'piece',factor:1,aliases:['pcs','pc','piece','pieces','whole','wholes','枚','个','颗']},
-  cube:{label:'块',kind:'cube',factor:1,aliases:['cube','cubes','块']},
-  slice:{label:'片',kind:'slice',factor:1,aliases:['slice','slices','wheel','wheels','片']},
-  wedge:{label:'角',kind:'wedge',factor:1,aliases:['wedge','wedges','角']},
-  sprig:{label:'枝',kind:'sprig',factor:1,aliases:['sprig','sprigs','枝']},
-  leaf:{label:'叶',kind:'leaf',factor:1,aliases:['leaf','leaves','片叶','叶']},
-  shot:{label:'shot',kind:'shot',factor:1,aliases:['shot','shots']},
-  serving:{label:'份',kind:'serving',factor:1,aliases:['份','serving','servings']}
-};
-
-const unitByAlias=new Map(Object.entries(measureUnits).flatMap(([key,value])=>value.aliases.map(alias=>[alias,key])));
-const numeric=String.raw`(?:\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)`;
-const measurePattern=new RegExp(String.raw`^(${numeric})(?:\s*(?:[-–—~～]|至|到|to)\s*(${numeric}))?\s*(.+)$`,'i');
-const knownParts=new Set(['part','parts','比例份']);
-
-function measureText(text) {
-  return String(text??'').replace(/(\d)(?=[¼½¾⅓⅔⅛⅜⅝⅞])/g,'$1 ')
-    .normalize('NFKC').replace(/⁄/g,'/').trim().replace(/\s+/g,' ');
-}
-
-/** Only compare units explicitly expressed by the recipe. */
-export function referenceMeasure(amount) {
-  const match=measureText(amount).match(measurePattern);
-  if(!match)return null;
-  const [,first,second,token]=match;
-  const alias=token.toLowerCase().replaceAll('.','').trim();
-  const unit=unitByAlias.get(alias);
-  const kind=measureUnits[unit]?.kind??(knownParts.has(alias)?'ratio':null);
-  if(!kind)return null;
-  const factor=measureUnits[unit]?.factor??1;
-  const low=numberValue(first)*factor,high=second?numberValue(second)*factor:low;
-  if(!Number.isFinite(low)||!Number.isFinite(high)||low<=0||high<low)return null;
-  return {kind,unit,low,high};
-}
-
-export function doseMeasure(quantity,unit) {
-  const definition=Object.hasOwn(measureUnits,unit)?measureUnits[unit]:null;
-  if(!definition||typeof quantity!=='number'||!Number.isFinite(quantity)||quantity<=0)return null;
-  const value=quantity*definition.factor;
-  return Number.isFinite(value)?{kind:definition.kind,value}:null;
-}
-
-export function displayDose(quantity,unit) {
-  return formatNumber(quantity)+' '+(measureUnits[unit]?.label??unit);
-}
 
 function preparedStock(doses) {
   const stock=new Map();
@@ -183,7 +127,7 @@ function evaluate(recipe,stock,materials,{practice=false,multiplier=1,glassId}={
   const matchedWeight=[...pairs.keys()].reduce((n,index)=>n+groups[index].weight,0);
   const types=matchedWeight?Math.round(100*(0.7*matchedWeight/requiredWeight+0.3*matchedWeight/(matchedWeight+extraWeight))):0;
   const ratio=compareRatio(groups,pairs);
-  let quantityWeight=0,quantityPoints=0,measurable=0,comparable=0;
+  let worstFit=1,quantityWeight=0,quantityPoints=0,measurable=0,comparable=0;
   const portions=typeof recipe.servings==='number'&&recipe.servings>0 ? recipe.servings : 1;
   const rows=groups.map((group,index)=>{
     const added=pairs.get(index);
@@ -195,6 +139,7 @@ function evaluate(recipe,stock,materials,{practice=false,multiplier=1,glassId}={
     if(graded){
       const scale=ratioGroup?ratio.scale:1;
       const fit=reading&&scale ? amountFit(reading,reference.low*scale,reference.high*scale,ratioGroup?'ml':reference.kind):0;
+      worstFit=Math.min(worstFit,fit);
       quantityWeight+=group.weight;
       quantityPoints+=fit*group.weight;
       measurable++;
@@ -210,6 +155,8 @@ function evaluate(recipe,stock,materials,{practice=false,multiplier=1,glassId}={
     }
     const row={id:group.id,options:group.ids,addedId:added?.id,actual:presentDose(added),
       expected:referenceLabel(group,portions,reference,multiplier),note,matched:Boolean(added)};
+    if(graded&&!ratioGroup&&reading&&reading<reference.low&&note==='用量偏少')
+      row.shortfall=displayDose(reference.low-reading,reference.kind);
     if(practice)row.measure=graded&&!ratioGroup?{...reference,reading:reading??null}:null;
     return row;
   });
@@ -218,7 +165,9 @@ function evaluate(recipe,stock,materials,{practice=false,multiplier=1,glassId}={
   const comparesVolume=groups.some(group=>group.id!=='ice'&&group.ref?.kind==='ml')||ratio.indices.size>0;
   const volumePurity=comparesVolume&&extraVolume>0?matchedVolume/(matchedVolume+extraVolume):1;
   const amountScore=quantityWeight?Math.round(100*quantityPoints/quantityWeight*volumePurity):null;
-  const recipeScore=amountScore===null?null:Math.round(0.65*types+0.35*amountScore);
+  // A token splash of an essential ingredient must not receive full credit
+  // for its presence. Cap similarity by the worst comparable dose.
+  const recipeScore=amountScore===null?null:Math.min(Math.round(.45*types+.55*amountScore),Math.round(55+45*worstFit));
   const servingGlass=assessServingGlass(recipe,glassId,recipeScore??types);
   const score=recipeScore===null?null:recipeScore-(servingGlass?.deduction??0);
   return {recipe,typeScore:types,amountScore,score,servingGlass,shared,measurable,comparable,requiredCount:groups.length,
@@ -231,12 +180,26 @@ export function totalPoints(result){
 }
 
 export function pointsLabel(result){
-  if(result.score!==null)return '总分';
+  if(result.score!==null)return result.technique?.score!=null?'练习分':'配方匹配';
   return result.servingGlass?.expected.length?'选料与杯型':'选料分';
 }
 
-export function assessPractice(recipe,doses,materials=byId,multiplier=1,glassId){
+export function assessFormula(recipe,doses,materials=byId,multiplier=1,glassId){
   return evaluate(recipe,preparedStock(doses),materials,{practice:true,multiplier,glassId});
+}
+
+export function assessPractice(recipe,doses,materials=byId,multiplier=1,glassId,actions=[]){
+  const result=assessFormula(recipe,doses,materials,multiplier,glassId);
+  if(!result)return null;
+  const technique=techniqueReview(recipe,doses,actions);
+  if(result.score!==null&&technique.score!==null){
+    // Missing operations can cost up to a quarter of the formula score.
+    // Correct technique never compensates for wrong ingredients.
+    const beforeGlass=Math.round(result.rank*(.75+.25*technique.score/100));
+    result.servingGlass=assessServingGlass(recipe,glassId,beforeGlass);
+    result.score=beforeGlass-(result.servingGlass?.deduction??0);
+  }
+  return {...result,technique};
 }
 
 export function matchesPracticeIngredient(id,options){
@@ -258,7 +221,8 @@ export function rankCocktails(recipes,doses,materials=byId,{limit=3,glassId}={})
   // Once there's a recipe with two shared ingredients, one-ingredient
   // overlaps should no longer compete with it for the top result.
   const shortlist=found.some(match=>match.shared>=2)?found.filter(match=>match.shared>=2):found;
-  shortlist.sort((a,b)=>b.rank-a.rank||b.typeScore-a.typeScore||b.comparable-a.comparable||
+  // Identify the intended recipe independently from the stricter dosing grade.
+  shortlist.sort((a,b)=>Number(b.typeScore===100)-Number(a.typeScore===100)||b.rank-a.rank||b.typeScore-a.typeScore||b.comparable-a.comparable||
     Number(b.recipe.source?.id==='iba')-Number(a.recipe.source?.id==='iba')||(a.recipe.order??0)-(b.recipe.order??0));
   const families=new Set(),matches=[];
   for(const row of shortlist){

@@ -1,5 +1,5 @@
 import {practiceFocus} from './practice-review.mjs';
-import {glassAssessmentView} from './result-view.mjs';
+import {glassAssessmentView,methodView} from './result-view.mjs';
 import {pointsLabel,totalPoints} from './scoring.mjs';
 
 export function practiceHistoryView(attempts,e,date){
@@ -14,14 +14,14 @@ export function practiceHistoryView(attempts,e,date){
 
 export function practiceReviewView(attempt,e,date,retry){
   const focus=practiceFocus(attempt.rows,attempt.extras);
-  const rows=attempt.rows.map(row=>`<tr><th scope="row">${e(row.name)}</th><td>${e(row.actual)}</td><td>${e(row.expected)}</td><td>${e(row.note)}</td></tr>`);
+  const rows=attempt.rows.map(row=>`<tr><th scope="row">${e(row.name)}</th><td>${e(row.actual)}</td><td>${e(row.expected)}</td><td>${e(row.note)}${row.shortfall?` · 差 ${e(row.shortfall)}`:''}</td></tr>`);
   const extras=attempt.extras.map(row=>`<tr><th scope="row">${e(row.name)}</th><td>${e(row.actual)}</td><td>—</td><td>多加</td></tr>`);
   return `<p class="help">${e(date(attempt.at))} · ${e(attempt.source)}</p>
     <div class="lab-score-breakdown">
       <div><b>选料</b><span>${attempt.typeScore} 分</span></div>
       <div><b>用量</b><span>${attempt.amountScore===null?'未计分':attempt.amountScore+' 分'}</span></div>
     </div>
-    ${glassAssessmentView(attempt.servingGlass,e)}
+    ${glassAssessmentView(attempt.servingGlass,e)}${methodView(attempt,e)}${attempt.glassCount?`<p>整批均分 ${attempt.glassCount} 杯</p>`:''}
     <p>${e(attempt.multiplier)} 份 · ${pointsLabel(attempt)} ${totalPoints(attempt)} 分</p>
     ${focus?`<p class="notice"><strong>先调整</strong> ${e(focus.name)} · ${e(focus.note)}</p>`:''}
     <div class="table-scroll" tabindex="0" aria-label="杯中用料与原方对照"><table>
